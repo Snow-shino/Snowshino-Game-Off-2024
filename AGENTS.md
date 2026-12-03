@@ -2,7 +2,7 @@
 
 **This file is the single shared source of truth for every AI agent working on Noir Runner** (Claude, Codex and any other). Claude reads it through [CLAUDE.md](CLAUDE.md). Agent-specific files may add tool mechanics only; if one conflicts with this file, this file wins and the conflict must be reported.
 
-Noir Runner is **Taylor's GitHub Game Off 2024 entry** (repo `Snow-shino/Snowshino-Game-Off-2024`, itch: snowshino.itch.io/noir-runner): a noir detective speedrun FPS. Timed levels: kill enemies, collect clues, reach the finish line, post a time to the leaderboard. It is a **Blueprint-only Unreal Engine 5.8 project** (upgraded from 5.4 on 2026-12-03; no C++ module). Do not confuse it with Ravenskeep (`C:\GAMEDEV\RavenskeepUE`), which is a separate project: never edit Ravenskeep from Noir Runner work.
+Noir Runner is **Taylor's GitHub Game Off 2024 entry** (repo `Snow-shino/Snowshino-Game-Off-2024`, itch: snowshino.itch.io/noir-runner): a noir detective speedrun FPS. Timed levels: kill enemies, collect clues, reach the finish line, post a time to the leaderboard. It is an **Unreal Engine 5.8 project** (upgraded from 5.4 on 2026-12-03), mostly Blueprint, with one C++ module `Source/GameOff24` for the new player (Taylor approved C++ on 2026-12-03; see [Docs/PLAYER_CONTROLLER.md](Docs/PLAYER_CONTROLLER.md)). Building needs Visual Studio with the C++ game workload. Do not confuse it with Ravenskeep (`C:\GAMEDEV\RavenskeepUE`), which is a separate project: never edit Ravenskeep from Noir Runner work.
 
 **Where to work:** `E:\GAMEDEV\NoirRunner` (the EXTY USB SSD). Project file: `GameOff24.uproject`.
 
@@ -38,10 +38,10 @@ Before significant work:
 
 | Area | Where |
 |---|---|
-| Player, game mode, controller | `Content/BPS/`: `CBP_Player`, `PC_Player`, `GM_Runner` (the global game mode), shared functions in `BPFL_Runner` |
+| Player, game mode, controller | New player: C++ `ANoirCharacter` + `UNoirMovementComponent` + `UNoirCardComponent` in `Source/GameOff24/`, Blueprint `Content/BPS/Player/BP_NoirPlayer`. Old player `CBP_Player` (being replaced level by level). `PC_Player`, `GM_Runner` (the global game mode), shared functions in `BPFL_Runner` |
 | Enemies, clues, finish line | `Content/BPS/Enemies/`, `Content/BPS/Clues/`, `Content/BPS/Goal/` (`CBP_Enemy` base) |
 | Input | `Content/BPS/IA/` (Enhanced Input actions) |
-| Weapons (fist, brass knuckles, switchblade, revolver, Tommy gun) | Data Assets in `Content/BPS/Weapons/` (`DA_*`) |
+| Weapons (fist, brass knuckles, switchblade, revolver, Tommy gun) | New: card Data Assets `Content/BPS/Player/Cards/DA_Card_*` (`UNoirCardData`). Old: `Content/BPS/Weapons/DA_*` |
 | UI (HUD, timer, clues, ammo, enemy count, pause, main menu, level select, level complete) | `Content/BPS/Widgets/` (`WBP_*`) |
 | Levels | `Content/Levels/Ch0` (tutorial, L_0-0 … L_0-3), `Content/Levels/Ch1` (L_1-0 … L_1-5), `L_prototype`; main-menu assets `GM_MM`, `P_MM`, level list `E_Levels` |
 | 2D hand-drawn arms | sprites and flipbooks in `Content/assets/`, animated with PaperZD (Fab plugin) |

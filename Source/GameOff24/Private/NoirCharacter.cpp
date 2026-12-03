@@ -1,0 +1,224 @@
+#include "NoirCharacter.h"
+
+#include "Camera/CameraComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "Engine/LocalPlayer.h"
+#include "GameFramework/PlayerController.h"
+#include "InputActionValue.h"
+#include "NoirCardComponent.h"
+#include "NoirMovementComponent.h"
+#include "PaperFlipbookComponent.h"
+
+ANoirCharacter::ANoirCharacter(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UNoirMovementComponent>(ACharacter::CharacterMovementComponentName))
+{
+	PrimaryActorTick.bCanEverTick = true;
+
+	GetCapsuleComponent()->InitCapsuleSize(40.f, 92.f);
+	bUseControllerRotationYaw = true;
+	bUseControllerRotationPitch = false;
+	bUseControllerRotationRoll = false;
+	JumpMaxCount = 1; // single jump; extra jumps come from cards
+
+	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+	Camera->SetupAttachment(GetCapsuleComponent());
+	Camera->SetRelativeLocation(FVector(0.f, 0.f, 64.f));
+	Camera->bUsePawnControlRotation = true;
+	Camera->SetFieldOfView(BaseFOV);
+
+	// Flipbooks sit in front of the camera. Paper2D draws in the X-Z plane, so face them at the camera.
+	Hands = CreateDefaultSubobject<UPaperFlipbookComponent>(TEXT("Hands"));
+	Hands->SetupAttachment(Camera);
+	Hands->SetRelativeLocation(FVector(30.f, 0.f, -12.f));
+	Hands->SetRelativeRotation(FRotator(0.f, 90.f, 0.f));
+	Hands->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Hands->SetCastShadow(false);
+
+	HotHands = CreateDefaultSubobject<UPaperFlipbookComponent>(TEXT("HotHands"));
+	HotHands->SetupAttachment(Camera);
+	HotHands->SetRelativeLocation(FVector(30.5f, 0.f, -12.f)); // just behind the weapon layer
+	HotHands->SetRelativeRotation(FRotator(0.f, 90.f, 0.f));
+	HotHands->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	HotHands->SetCastShadow(false);
+	HotHands->SetHiddenInGame(true);
+
+	CardComponent = CreateDefaultSubobject<UNoirCardComponent>(TEXT("Cards"));
+}
+
+UNoirMovementComponent* ANoirCharacter::GetNoirMovement() const
+{
+	return Cast<UNoirMovementComponent>(GetCharacterMovement());
+}
+
+void ANoirCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+	CardComponent->SetFlipbooks(Hands, HotHands);
+	Camera->SetFieldOfView(BaseFOV);
+}
+
+void ANoirCharacter::NotifyControllerChanged()
+{
+	Super::NotifyControllerChanged();
+
+	if (const APlayerController* PC = Cast<APlayerController>(Controller))
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
+		{
+			if (DefaultMappingContext)
+			{
+				Subsystem->AddMappingContext(DefaultMappingContext, 0);
+			}
+		}
+	}
+}
+
+void ANoirCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+	Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+	UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(PlayerInputComponent);
+	if (!Input)
+	{
+		return;
+	}
+	if (MoveAction) Input->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ANoirCharacter::Move);
+	if (LookAction) Input->BindAction(LookAction, ETriggerEvent::Triggered, this, &ANoirCharacter::Look);
+	if (JumpAction)
+	{
+		Input->BindAction(JumpAction, ETriggerEvent::Started, this, &ANoirCharacter::Jump);
+		Input->BindAction(JumpAction, ETriggerEvent::Completed, this, &ANoirCharacter::StopJumping);
+	}
+	if (SlideAction)
+	{
+		Input->BindAction(SlideAction, ETriggerEvent::Started, this, &ANoirCharacter::SlidePressed);
+		Input->BindAction(SlideAction, ETriggerEvent::Completed, this, &ANoirCharacter::SlideReleased);
+	}
+	if (AttackAction)
+	{
+		Input->BindAction(AttackAction, ETriggerEvent::Started, this, &ANoirCharacter::AttackPressed);
+		Input->BindAction(AttackAction, ETriggerEvent::Completed, this, &ANoirCharacter::AttackReleased);
+	}
+	if (AbilityAction) Input->BindAction(AbilityAction, ETriggerEvent::Started, this, &ANoirCharacter::AbilityPressed);
+	if (SwapAction) Input->BindAction(SwapAction, ETriggerEvent::Started, this, &ANoirCharacter::Swap);
+}
+
+// ---------- input handlers ----------
+
+void ANoirCharacter::Move(const FInputActionValue& Value)
+{
+	const FVector2D Axis = Value.Get<FVector2D>();
+	AddMovementInput(GetActorForwardVector(), Axis.Y);
+	AddMovementInput(GetActorRightVector(), Axis.X);
+}
+
+void ANoirCharacter::Look(const FInputActionValue& Value)
+{
+	const FVector2D Axis = Value.Get<FVector2D>();
+	AddControllerYawInput(Axis.X);
+	AddControllerPitchInput(Axis.Y);
+}
+
+void ANoirCharacter::SlidePressed()
+{
+	Crouch();
+	if (UNoirMovementComponent* Move = GetNoirMovement())
+	{
+		Move->bWantsToSlide = true;
+	}
+}
+
+void ANoirCharacter::SlideReleased()
+{
+	UnCrouch();
+	if (UNoirMovementComponent* Move = GetNoirMovement())
+	{
+		Move->bWantsToSlide = false;
+	}
+}
+
+void ANoirCharacter::AttackPressed() { CardComponent->StartAttack(); }
+void ANoirCharacter::AttackReleased() { CardComponent->StopAttack(); }
+void ANoirCharacter::AbilityPressed() { CardComponent->UseAbility(); }
+
+void ANoirCharacter::Swap(const FInputActionValue& Value)
+{
+	const float Axis = Value.Get<float>();
+	CardComponent->CycleCard(Axis < 0.f ? -1 : 1);
+}
+
+// ---------- jumping ----------
+
+void ANoirCharacter::Jump()
+{
+	UNoirMovementComponent* Move = GetNoirMovement();
+	if (Move && Move->TryWallJump(GetControlRotation().Vector()))
+	{
+		bJumpedSinceGrounded = true;
+		return;
+	}
+	Super::Jump();
+}
+
+bool ANoirCharacter::CanJumpInternal_Implementation() const
+{
+	const UNoirMovementComponent* Move = GetNoirMovement();
+	if (!Move)
+	{
+		return Super::CanJumpInternal_Implementation();
+	}
+	// On the ground you can always jump, crouched too (that's the slide jump).
+	if (Move->IsMovingOnGround())
+	{
+		return Move->IsJumpAllowed();
+	}
+	// Coyote time: just ran off a ledge and haven't jumped yet. Extra air jumps only come from cards.
+	return Move->IsFalling() && !bJumpedSinceGrounded && Move->CanCoyoteJump();
+}
+
+void ANoirCharacter::OnJumped_Implementation()
+{
+	Super::OnJumped_Implementation();
+	bJumpedSinceGrounded = true;
+	if (UNoirMovementComponent* Move = GetNoirMovement())
+	{
+		Move->NotifyJumped();
+	}
+}
+
+void ANoirCharacter::Landed(const FHitResult& Hit)
+{
+	Super::Landed(Hit);
+	bJumpedSinceGrounded = false;
+}
+
+// ---------- camera feel ----------
+
+void ANoirCharacter::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	const UNoirMovementComponent* Move = GetNoirMovement();
+	if (!Move)
+	{
+		return;
+	}
+
+	// Speed FOV.
+	const float Speed = GetVelocity().Size2D();
+	const float SpeedAlpha = FMath::Clamp((Speed - Move->MaxWalkSpeed) / FMath::Max(1.f, SpeedForMaxFOV - Move->MaxWalkSpeed), 0.f, 1.f);
+	const float TargetFOV = FMath::Lerp(BaseFOV, MaxFOV, SpeedAlpha);
+	Camera->SetFieldOfView(FMath::FInterpTo(Camera->FieldOfView, TargetFOV, DeltaSeconds, FOVInterpSpeed));
+
+	// Tilt away from the wall while wall running.
+	const float TargetRoll = -Move->GetWallRunSide() * WallRunCameraRoll;
+	CurrentRoll = FMath::FInterpTo(CurrentRoll, TargetRoll, DeltaSeconds, RollInterpSpeed);
+	if (AController* C = GetController())
+	{
+		FRotator Rot = C->GetControlRotation();
+		Rot.Roll = CurrentRoll;
+		C->SetControlRotation(Rot);
+	}
+}
