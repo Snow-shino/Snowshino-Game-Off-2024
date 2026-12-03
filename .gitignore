@@ -72,3 +72,7 @@ Plugins/*/Intermediate/*
 
 # Cache files for the editor to use
 DerivedDataCache/*
+
+# Affinity Designer lock files and phone photo dumps
+*.afdesign~lock~
+AssetArtwork/*.zip

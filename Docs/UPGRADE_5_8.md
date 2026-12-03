@@ -1,0 +1,26 @@
+# UE 5.4 → 5.8 upgrade (2026-12-03, branch `upgrade-5.8`)
+
+**Base:** `upgrade-5.8` starts from `cook` (`645f2cf`, "weapon swap work"), not `main`: `cook` is `main` plus the two newest commits (2025-04-05: ability respawn, display and ammo-count fixes, weapon swap work) and is the only branch with the main-menu assets (`GM_MM`, `P_MM`, `WBP_MainMenu`).
+
+## Changed
+
+- `GameOff24.uproject`: EngineAssociation 5.4 → 5.8. Added `ModelContextProtocol`, `AllToolsets` and `PythonScriptPlugin` (agent editor access). PaperZD and ActorPalette unchanged.
+- Every asset (323 files) resaved in the 5.8 format with `-run=ResavePackages -projectonly -IgnoreChangelist`. No redirectors were found to fix.
+- `Config/DefaultEngine.ini`: removed `r.Mobile.VirtualTextures` (removed from the engine; it raised an ensure at startup; `r.VirtualTextures=False` was already set). MCP analytics turned off.
+- `Config/DefaultEditorPerProjectUserSettings.ini` (new): Unreal MCP server on port 8002. `.mcp.json` (new): `noirrunner-unreal`.
+- Agent docs: `AGENTS.md`, `CLAUDE.md`, `Docs/`. README added.
+- Untracked the Affinity lock files and the two iCloud Photos zips in `AssetArtwork/` (still on disk, now ignored by `.gitignore`).
+
+## Verified
+
+- **Plugins:** PaperZD (Fab, `Engine/Plugins/Marketplace/PaperZD…`) and ActorPalette (`Engine/Plugins/Experimental`) are installed for UE 5.8. PaperZD logs a harmless warning about its own `BasePaperZD.ini` name.
+- **Blueprints:** `-run=CompileAllBlueprints` in 5.8: **0 errors, 0 warnings, 0 failed to load**, both before and after the resave.
+- **Resave:** completed with no errors.
+- **Startup noise:** "Asset Manager settings do not include an entry for assets of type GameFeatureData". It comes from engine plugins, the same in other 5.8 projects, and is harmless here.
+
+## Not done / NOT RUN
+
+- **Interactive editor open and PIE:** not run. Nothing was played; levels, PaperZD arms, post-process look, timer and leaderboard are untested in 5.8.
+- **Main menu map:** no level in the repo uses `GM_MM` or `WBP_MainMenu`, so there is no menu map to set as GameDefaultMap. GameDefaultMap and EditorStartupMap are still `L_prototype`.
+- **Leaderboard:** whatever online service it uses has not been checked.
+- **Unreal MCP:** configured, but not connected yet (needs the editor open).
