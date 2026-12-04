@@ -43,3 +43,21 @@ Events for sounds, effects and HUD (bind in Blueprint): movement `OnSlideStarted
 ## Status
 
 See the bottom of this file for the latest verified state (compile, tests, PIE).
+
+### 2026-12-03: built, assets made, PIE-verified (branch `claude/project-thread-041x02`)
+
+- **C++ build:** `GameOff24Editor Win64 Development` builds with no errors or warnings (VS 2022 14.44 toolchain). No code changes were needed.
+- **Automation tests:** `NoirRunner.Movement.SlopeJumpKeepsUphillSpeed` PASS, `NoirRunner.Movement.WallRunSurface` PASS.
+- **Blueprints:** `-run=CompileAllBlueprints`: 0 errors, 0 warnings. (The commandlet exits 1 only because of the existing `GameFeatureData` asset-manager error.)
+- **Assets made (Unreal Python):**
+  - `Content/BPS/Player/Cards/DA_Card_Cigar|Revolver|BrassKnuckles|Switchblade|TommyGun`: names, flipbooks, sprite, thumbnail, sound, tutorial text, melee/auto flags and ammo (`AddedAmmo`) copied from the old `DA_*`. Ammo: Revolver 10, Brass Knuckles 10, Switchblade 10, Tommy Gun 30, cigar unlimited. Melee range 200 cm. Ability per the mapping above.
+  - `Content/Mats/Burn/M_SpriteBurn`: lit, masked, two-sided sprite material like `MaskedLitSpriteMaterial` (clip 0.333, `SpriteTexture` × vertex colour, Metallic 1 / Roughness 0 like the Paper2D default). `Burn` 0–1 dissolves with UV-space noise; ember edge via `EdgeColor`, `EdgeIntensity`, `EdgeWidth`, `NoiseScale`.
+  - `Content/BPS/Player/BP_NoirPlayer`: inputs from `Content/BPS/IA`, cigar card, `M_SpriteBurn` on `Hands`/`HotHands`, arm placement copied from `CBP_Player` (camera-relative 50, 30, −20, yaw 90, scale 0.0475). `HotHandsFlipbook` left empty for Taylor's art.
+  - `Content/BPS/Player/BP_CardPickup`: sprite placement copied from `PBP_PickupAbility` (z 100, scale 0.26).
+  - `Content/Levels/Test/L_MoveTest` + `GM_NoirTest` (child of `GM_Runner`, pawn `BP_NoirPlayer`): ramps 15/30/40/44° (2000 long), two in-line wall-run walls with a 600 gap plus a parallel wall, a 300-high coyote ledge, one pickup per card, three `CBP_Enemy`.
+- **PIE (scripted, `Tools/Tests/noir_player_pie_test.py`): 16/16 PASS.**
+  - Spawns as `BP_NoirPlayer_C` with `GM_NoirTest_C`; walks 806 cm/s.
+  - Jump clearance above the surface at 900 cm/s: flat 158 cm, 30° 165 cm, 40° 171 cm, 44° 174 cm. Same 40° jump with the slope fix off: 14 cm. So steep-ramp jumps keep full air.
+  - Slide 900 → 1414 cm/s; wall run starts and holds 1.5 s; wall jump pushes off the wall (vel 1207, −637, 680); coyote jump works 0.05 s after the ledge and is refused at 0.3 s.
+  - Revolver pickup (10 ammo) → 10 shots → burn → cigar. Abilities: Dash, Slam, Rapid Fire and Double Jump each burn the card and return to the cigar.
+- **Not verified yet:** damage to `CBP_Enemy` (attacks use `ApplyPointDamage`; `CBP_Enemy` listens to `AnyDamage`, so it should work), how it feels with mouse and keyboard, HUD (still bound to `CBP_Player`).
