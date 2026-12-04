@@ -16,11 +16,17 @@
 - **Plugins:** PaperZD (Fab, `Engine/Plugins/Marketplace/PaperZD…`) and ActorPalette (`Engine/Plugins/Experimental`) are installed for UE 5.8. PaperZD logs a harmless warning about its own `BasePaperZD.ini` name.
 - **Blueprints:** `-run=CompileAllBlueprints` in 5.8: **0 errors, 0 warnings, 0 failed to load**, both before and after the resave.
 - **Resave:** completed with no errors.
-- **Startup noise:** "Asset Manager settings do not include an entry for assets of type GameFeatureData". It comes from engine plugins, the same in other 5.8 projects, and is harmless here.
+- **Startup noise:** "Asset Manager settings do not include an entry for assets of type GameFeatureData". It comes from engine plugins and is harmless in the editor, **but it fails the packaged build** (see below).
+
+## Tested after the upgrade (2026-12-03, recorded 2026-12-04)
+
+- **Level smoke test:** PASS 11/11. Each level loaded in PIE and ran 30 s with no input; HUD shows. Screenshots and logs `Saved/UpgradeTest/` (contact sheet `contact_sheet.png`).
+- **Packaged Win64 Shipping build:** FAIL. Cook exit 25: "Asset Manager settings do not include an entry for assets of type GameFeatureData" (`Saved/UpgradeTest/package.log`). The editor shrugs this off, the cook doesn't. Fix options in [TESTING.md](TESTING.md#known-issues).
+- **AllToolsets** Python toolsets fail to start in the editor.
 
 ## Not done / NOT RUN
 
-- **Interactive editor open and PIE:** not run. Nothing was played; levels, PaperZD arms, post-process look, timer and leaderboard are untested in 5.8.
+- **Playing with input:** nothing has been played by hand; PaperZD arms, the post-process look, the timer and the leaderboard are untested beyond loading.
 - **Main menu map:** no level in the repo uses `GM_MM` or `WBP_MainMenu`, so there is no menu map to set as GameDefaultMap. GameDefaultMap and EditorStartupMap are still `L_prototype`.
 - **Leaderboard:** whatever online service it uses has not been checked.
-- **Unreal MCP:** configured, but not connected yet (needs the editor open).
+- **Unreal MCP:** configured; a real tool call has not been recorded yet.
