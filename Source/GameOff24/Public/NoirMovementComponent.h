@@ -43,6 +43,30 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Jump", meta = (ClampMin = "0"))
 	float SlopeJumpMaxBoost = 1200.f;
 
+	/** Jump higher and farther when moving fast. Scales from SpeedJumpStartSpeed (no bonus) to SpeedJumpFullSpeed (full bonus). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Jump")
+	bool bSpeedJumpBoost = true;
+
+	/** Ground speed where the speed bonus starts (cm/s). Running is about 800-900. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Jump", meta = (ClampMin = "0"))
+	float SpeedJumpStartSpeed = 700.f;
+
+	/** Ground speed where the speed bonus is at its maximum (cm/s), e.g. a fast slide. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Jump", meta = (ClampMin = "0"))
+	float SpeedJumpFullSpeed = 1600.f;
+
+	/** Extra upward speed at full bonus (cm/s). JumpZVelocity is 700, so 250 = about 35% more launch speed (roughly 1.6x the height). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Jump", meta = (ClampMin = "0"))
+	float SpeedJumpMaxExtraUp = 250.f;
+
+	/** Extra forward speed at full bonus, as a fraction of current speed (0.15 = 15% faster). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Jump", meta = (ClampMin = "0"))
+	float SpeedJumpMaxForwardBoost = 0.15f;
+
+	/** The forward boost never pushes ground speed past this, so chained hops can't snowball forever (cm/s). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Jump", meta = (ClampMin = "0"))
+	float SpeedJumpMaxHorizontalSpeed = 2400.f;
+
 	/** Right after a jump, ignore walkable surfaces while still moving up, so the ramp can't catch you. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Jump", meta = (ClampMin = "0"))
 	float JumpLandingGraceTime = 0.15f;
@@ -169,6 +193,9 @@ public:
 
 	/** Extra upward speed needed to keep following the floor when jumping (0 when going downhill or on flat ground). */
 	static float ComputeSlopeJumpBonus(const FVector& Velocity, const FVector& FloorNormal);
+
+	/** 0 at or below StartSpeed, 1 at or above FullSpeed, linear in between. */
+	static float ComputeSpeedJumpAlpha(float GroundSpeed, float StartSpeed, float FullSpeed);
 
 	/** True if a surface with this normal counts as a runnable wall. */
 	static bool IsWallRunSurface(const FVector& Normal, float MaxNormalZ);

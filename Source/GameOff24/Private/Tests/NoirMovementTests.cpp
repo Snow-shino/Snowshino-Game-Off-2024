@@ -62,4 +62,20 @@ bool FNoirWallSurfaceTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// Taylor: jump farther and higher when moving fast.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNoirSpeedJumpTest, "NoirRunner.Movement.SpeedJumpScalesWithSpeed",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+
+bool FNoirSpeedJumpTest::RunTest(const FString& Parameters)
+{
+	TestEqual(TEXT("Standing still: no bonus"), UNoirMovementComponent::ComputeSpeedJumpAlpha(0.f, 700.f, 1600.f), 0.f);
+	TestEqual(TEXT("At the start speed: no bonus"), UNoirMovementComponent::ComputeSpeedJumpAlpha(700.f, 700.f, 1600.f), 0.f);
+	TestTrue(TEXT("Halfway: half bonus"), FMath::IsNearlyEqual(UNoirMovementComponent::ComputeSpeedJumpAlpha(1150.f, 700.f, 1600.f), 0.5f, 0.001f));
+	TestEqual(TEXT("At full speed: full bonus"), UNoirMovementComponent::ComputeSpeedJumpAlpha(1600.f, 700.f, 1600.f), 1.f);
+	TestEqual(TEXT("Faster than full: capped"), UNoirMovementComponent::ComputeSpeedJumpAlpha(3000.f, 700.f, 1600.f), 1.f);
+	TestTrue(TEXT("Faster always means at least as much bonus"),
+		UNoirMovementComponent::ComputeSpeedJumpAlpha(1400.f, 700.f, 1600.f) > UNoirMovementComponent::ComputeSpeedJumpAlpha(900.f, 700.f, 1600.f));
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

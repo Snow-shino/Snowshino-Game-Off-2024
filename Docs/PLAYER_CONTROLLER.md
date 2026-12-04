@@ -12,6 +12,7 @@ Started 2026-12-03 at Taylor's request: rebuild the player with awesome-feeling 
 - Card → ability (same mapping as the old `E_AbilityType`): Revolver = Double Jump, Brass Knuckles = Ground Slam, Switchblade = Dash/Lunge, Tommy Gun = Rapid Fire burst, Fists/cigar = none.
 - **Pickups are hand-placed** and don't respawn in normal levels (strategy like Neon White). Enemies must be cleared to progress (unchanged, `GM_Runner`).
 - **Burn-away:** the weapon flipbook dissolves (material parameter `Burn` 0 → 1) while the `HotHands` flipbook (hands shaking, "it's hot") plays underneath.
+- **Speed jump (2026-12-04, Taylor):** the faster you move, the higher and farther you jump. From `SpeedJumpStartSpeed` (700) to `SpeedJumpFullSpeed` (1600) it adds up to `SpeedJumpMaxExtraUp` (250 cm/s) upward and `SpeedJumpMaxForwardBoost` (15%) forward, capped at `SpeedJumpMaxHorizontalSpeed`. It stacks with the slope boost. Test: `NoirRunner.Movement.SpeedJumpScalesWithSpeed`.
 - **Steep-slope jump fix:** jumping while running up a ramp keeps the uphill speed, so you get full air. Covered by automation test `NoirRunner.Movement.SlopeJumpKeepsUphillSpeed`.
 
 ## Code (`Source/GameOff24/`)

@@ -37,6 +37,15 @@ float UNoirMovementComponent::ComputeSlopeJumpBonus(const FVector& Velocity, con
 	return static_cast<float>(FMath::Max(0.0, Rise));
 }
 
+float UNoirMovementComponent::ComputeSpeedJumpAlpha(float GroundSpeed, float StartSpeed, float FullSpeed)
+{
+	if (FullSpeed <= StartSpeed)
+	{
+		return GroundSpeed >= StartSpeed ? 1.f : 0.f;
+	}
+	return FMath::Clamp((GroundSpeed - StartSpeed) / (FullSpeed - StartSpeed), 0.f, 1.f);
+}
+
 bool UNoirMovementComponent::IsWallRunSurface(const FVector& Normal, float MaxNormalZ)
 {
 	return !Normal.IsNearlyZero() && FMath::Abs(Normal.Z) <= MaxNormalZ;
@@ -199,6 +208,23 @@ void UNoirMovementComponent::NotifyJumped()
 {
 	TimeSinceJump = 0.f;
 	TimeSinceGrounded = CoyoteTime + 1.f; // no second coyote jump
+
+	// Fast = higher and farther. Measured before the slope boost so ramps and speed stack.
+	if (bSpeedJumpBoost)
+	{
+		const float Alpha = ComputeSpeedJumpAlpha(static_cast<float>(Velocity.Size2D()), SpeedJumpStartSpeed, SpeedJumpFullSpeed);
+		if (Alpha > 0.f)
+		{
+			const double Speed2D = Velocity.Size2D();
+			const double Boosted = FMath::Max(Speed2D, FMath::Min(Speed2D * (1.0 + SpeedJumpMaxForwardBoost * Alpha), static_cast<double>(SpeedJumpMaxHorizontalSpeed)));
+			if (Speed2D > UE_KINDA_SMALL_NUMBER)
+			{
+				Velocity.X *= Boosted / Speed2D;
+				Velocity.Y *= Boosted / Speed2D;
+			}
+			Velocity.Z += SpeedJumpMaxExtraUp * Alpha;
+		}
+	}
 
 	if (bSlopeJumpBoost)
 	{
