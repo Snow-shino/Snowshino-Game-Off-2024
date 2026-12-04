@@ -61,4 +61,20 @@ See the bottom of this file for the latest verified state (compile, tests, PIE).
   - Jump clearance above the surface at 900 cm/s: flat 158 cm, 30° 165 cm, 40° 171 cm, 44° 174 cm. Same 40° jump with the slope fix off: 14 cm. So steep-ramp jumps keep full air.
   - Slide 900 → 1414 cm/s; wall run starts and holds 1.5 s; wall jump pushes off the wall (vel 1207, −637, 680); coyote jump works 0.05 s after the ledge and is refused at 0.3 s.
   - Revolver pickup (10 ammo) → 10 shots → burn → cigar. Abilities: Dash, Slam, Rapid Fire and Double Jump each burn the card and return to the cigar.
+
+### 2026-12-04: speed jump verified
+
+- **C++ build:** PASS (built with `-NoHotReloadFromIDE`, because another project's editor was holding the shared engine's Live Coding lock).
+- **Automation tests:** 3/3 PASS (`SlopeJumpKeepsUphillSpeed`, `SpeedJumpScalesWithSpeed`, `WallRunSurface`).
+- **PIE (`Tools/Tests/noir_player_pie_test.py`): 19/19 PASS.** All the earlier checks still pass. Flat-ground jumps:
+
+  | Takeoff | Speed (cm/s) | Up speed (cm/s) | Apex (cm) | Distance (cm) |
+  |---|---|---|---|---|
+  | Standing | 0 | 663 | 156 | 0 |
+  | Running | 900 | 716 | 182 | 907 |
+  | Slide-jump | 1415 | 863 | 300 | 1832 |
+
+  On the 40° ramp at 900 cm/s you clear 196 cm above the ramp (the 44° ramp gives 200 cm). With the slope fix off it is 14 cm.
+- **Screenshots:** `Saved/ClaudeTransfer/screens/02_speedjump_run.png`, `02_speedjump_slide.png`.
+
 - **Not verified yet:** damage to `CBP_Enemy` (attacks use `ApplyPointDamage`; `CBP_Enemy` listens to `AnyDamage`, so it should work), how it feels with mouse and keyboard, HUD (still bound to `CBP_Player`).

@@ -77,6 +77,49 @@ HALF = 92.0
 def ramp_surface(angle, x):
     return max(0.0, (x + 1000.0) * math.tan(math.radians(angle)))
 
+def speed_jump(mode, shot_name=None):
+    """Jump on flat ground standing still, at run speed, or out of a slide. Records apex and distance."""
+    teleport(-3200, -300, 120)
+    yield 0.3
+    if mode != "standing":
+        state["hold"] = V(1, 0, 0)
+        t0 = unreal.GameplayStatics.get_time_seconds(state["world"])
+        while unreal.GameplayStatics.get_time_seconds(state["world"]) - t0 < 0.7:
+            yield 0.0
+        if mode == "slide":
+            move().set_editor_property("wants_to_slide", True)
+            pawn().crouch()
+            t0 = unreal.GameplayStatics.get_time_seconds(state["world"])
+            while unreal.GameplayStatics.get_time_seconds(state["world"]) - t0 < 0.1:
+                yield 0.0
+    takeoff = loc()
+    speed = h2(vel())
+    sliding = move().is_sliding()
+    pawn().jump()
+    if mode == "slide":
+        move().set_editor_property("wants_to_slide", False)
+        pawn().un_crouch()
+    yield 0.0
+    vz = vel().z
+    best = takeoff.z
+    air = 0.0
+    shot_taken = False
+    while True:
+        yield 0.0
+        air += state["dt"]
+        best = max(best, loc().z)
+        if shot_name and not shot_taken and air > 0.3:
+            shot_taken = True
+            shot(shot_name)
+        if (move().is_moving_on_ground() and air > 0.1) or air > 4.0:
+            break
+    land = loc()
+    state["hold"] = None
+    state["last"] = {"mode": mode, "speed": round(speed), "sliding_at_takeoff": sliding, "vz": round(vz),
+                     "apex": round(best - takeoff.z, 1), "distance": round(land.x - takeoff.x, 1)}
+    if not shot_name:
+        p("SPEEDJUMP", state["last"])
+
 def jump_test(label, start, angle, trigger_rise, boost=True):
     """Run +X, jump (on the ramp once risen trigger_rise), return max clearance above the floor/ramp."""
     move().set_editor_property("slope_jump_boost", boost)
@@ -161,6 +204,22 @@ def run_tests():
     result("steep_ramp_full_air_40deg", ok40, {"flat": flat, "ramp40": r40, "ramp40_without_fix": noboost})
     r44 = ramp.get(44)
     result("steep_ramp_full_air_44deg", bool(flat and r44 and r44["clearance"] >= 0.9 * flat["clearance"]), r44)
+
+    # Speed jump: faster = higher and farther (flat ground, lane Y=-300)
+    speed = {}
+    for mode in ["standing", "run", "slide"]:
+        yield from speed_jump(mode, shot_name=None)
+        speed[mode] = state.get("last")
+    s, r, sl = speed["standing"], speed["run"], speed["slide"]
+    result("speed_jump_higher_when_faster", s["apex"] < r["apex"] < sl["apex"],
+           "apex standing %.0f / run %.0f / slide-jump %.0f cm" % (s["apex"], r["apex"], sl["apex"]))
+    result("speed_jump_farther_when_faster", s["distance"] < r["distance"] < sl["distance"],
+           "distance standing %.0f / run %.0f / slide-jump %.0f cm (takeoff speeds %d / %d / %d)" % (
+               s["distance"], r["distance"], sl["distance"], s["speed"], r["speed"], sl["speed"]))
+    RESULTS["speed_jump_numbers"] = {"pass": True, "detail": {"standing": s, "run": r, "slide": sl, "ramp40": r40}}
+    # Pictures (separate runs so the screenshot hitch can't touch the measured jumps)
+    for mode in ["run", "slide"]:
+        yield from speed_jump(mode, shot_name="02_speedjump_" + mode)
 
     # Slide
     teleport(-3200, 0, 120)
