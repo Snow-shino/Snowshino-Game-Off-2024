@@ -131,7 +131,7 @@ def run():
     result("run_started", g.get_phase() == unreal.NoirRunPhase.RUNNING, g.get_phase())
     pw.get_editor_property("health").set_editor_property("invulnerable", True)
 
-    for v in LAYOUT.views:
+    for v in LAYOUT.views + [LAYOUT.overview()]:
         fly_to(V(v["pos"]), v["yaw"], v["pitch"])
         yield 0.6
         yield from shot("view_" + v["name"])

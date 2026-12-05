@@ -137,7 +137,6 @@ def precinct_below():
     L.finish_at(12.5, 0)
     L.view("06_finish", 2, 0, 1.7, 0, -5)
 
-    L.view("90_overview", -12, -26, 22, 30, -38)
     L.case = _case(
         "Roll Call",
         "Desk Sergeant Mulroney took a pen through the eye at his own desk.\n"
@@ -259,7 +258,6 @@ def neon_graveyard():
     L.finish_at(8, 0)
     L.view("06_finish", 0, 0, 1.7, 0, -5)
 
-    L.view("90_overview", -14, 30, 24, -60, -40)
     L.case = _case(
         "Plot Twist",
         "Somebody dug up Father Quill and buried him again, face down, in the wrong grave.\n"
@@ -390,7 +388,6 @@ def infinite_hotel():
     L.finish_at(14.5, 0, extent=(1.0, 1.8, 1.5))
     L.view("05_finish", 8, 0, 1.7, 0, -4)
 
-    L.view("90_overview", 10, -28, 26, 70, -45)
     L.case = _case(
         "Room 1313",
         "The night manager checked out of Room 1313 through the window. All thirteen floors.\n"
@@ -494,7 +491,6 @@ def speakeasy_inferno():
     L.finish_at(8, -9)
     L.view("06_finish", 0.5, -8, 1.7, 0, -5)
 
-    L.view("90_overview", 20, 34, 20, -120, -35)
     L.case = _case(
         "Last Call",
         "Ruby Gale, the torch singer, had her voice cut out mid-song. The band played on.\n"
@@ -597,7 +593,6 @@ def morgue_express():
     car(5, c5, windows=False)
     L.view("05_engine", 0.5, 0, 1.7, 0, -4)
 
-    L.view("90_overview", -20, -14, 14, 15, -25)
     L.case = _case(
         "Last Stop",
         "The brakeman was found in a coffin in the freight car. The lid was nailed from outside.\n"

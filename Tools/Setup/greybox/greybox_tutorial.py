@@ -68,7 +68,6 @@ def t1_first_night():
     L.cross_wall(10, -4, 4, 0, 4, name="Exit_Back")
     L.finish_at(8.5, 0)
     L.view("04_exit", -1, 0, 2, 0, -6)
-    L.view("90_overview", -20, -30, 25, 50, -40)
     return L
 
 
@@ -107,7 +106,6 @@ def t2_six_bullets():
     L.art(11.5, 11.5, -2, 2, 0, 3, "Art_ExitDoor")
     L.finish_at(10.5, 0)
     L.view("03_roof", 0, 0, 1.7, 0, -6)
-    L.view("90_overview", -12, -20, 18, 40, -35)
     return L
 
 
@@ -146,7 +144,6 @@ def t3_cut_corners():
     L.finish_at(4, 0)
     L.view("01_start", 0, 0, 1.7, 0, -5)
     L.view("03_dashline", -13, 0, 1.7, 0, -4)
-    L.view("90_overview", -20, -24, 20, 40, -35)
     return L
 
 
@@ -183,7 +180,6 @@ def t4_knuckle_down():
     L.go(10)
     L.floor(0, 8, -4, 4, name="Exit")
     L.finish_at(6, 0)
-    L.view("90_overview", -18, -20, 16, 40, -35)
     return L
 
 
@@ -216,7 +212,6 @@ def t5_typewriter():
     L.floor(0, 6, -4, 4, name="Exit")
     L.finish_at(4, 0)
     L.view("02_recoil", -21, 0, 1.7, 0, -5)
-    L.view("90_overview", -24, -24, 20, 40, -35)
     return L
 
 
@@ -242,7 +237,6 @@ def t6_open_and_shut():
     L.go(16)
     L.floor(0, 6, -4, 4, name="Exit")
     L.finish_at(4, 0)
-    L.view("90_overview", -16, -24, 18, 40, -35)
     from greybox_levels import _case, _suspect
     L.case = _case(
         "Open and Shut",

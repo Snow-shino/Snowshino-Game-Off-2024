@@ -159,6 +159,24 @@ class Level:
         """A camera spot for the screenshot pass (eye position)."""
         self.views.append({"name": name, "pos": self.w(f, s, dz), "yaw": self.yaw(face), "pitch": pitch})
 
+    def overview(self):
+        """Top-down camera over the whole level (added to the screenshot pass automatically)."""
+        pts = []
+        for b in self.boxes:
+            if b["kind"] in ("water", "fire", "art"):
+                continue
+            (cx, cy, cz), (sx, sy, sz) = b["center"], b["size"]
+            r = max(sx, sy) / 2
+            pts += [(cx - r, cy - r, cz + sz / 2), (cx + r, cy + r, cz + sz / 2)]
+        x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts)
+        y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
+        top = max(p[2] for p in pts)
+        # 90 deg horizontal FOV at 16:9: the long side along the screen's width, the short one along its height.
+        along_x = (x1 - x0) >= (y1 - y0)
+        need = max(max(x1 - x0, y1 - y0) / 2.0, min(x1 - x0, y1 - y0) / 2.0 * 16 / 9)
+        return {"name": "90_overview", "pos": ((x0 + x1) / 2, (y0 + y1) / 2, top + need * 1.1 + 5),
+                "yaw": 0.0 if along_x else 90.0, "pitch": -89.0}
+
     def move(self, kind, length=0.0, dz=0.0, note=""):
         """Record a traversal the route needs, checked by check()."""
         self.moves.append({"kind": kind, "length": length, "dz": dz, "note": note,
