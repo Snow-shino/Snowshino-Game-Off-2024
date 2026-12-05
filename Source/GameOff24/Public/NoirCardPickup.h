@@ -30,7 +30,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pickup", meta = (EditCondition = "bRespawns", ClampMin = "0"))
 	float RespawnDelay = 5.f;
 
-	/** Tutorial pickups: the Blueprint child shows the card's TutorialDesc in OnPickedUp. */
+	/** Tutorial pickups: on pickup the game pauses and shows the card's CardName + TutorialDesc (ANoirPlayerController::ShowTutorial). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pickup")
 	bool bShowTutorial = false;
 

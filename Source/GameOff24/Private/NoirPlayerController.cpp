@@ -14,6 +14,7 @@ ANoirPlayerController::ANoirPlayerController()
 	StartWidgetClass = UNoirStartWidget::StaticClass();
 	LevelCompleteWidgetClass = UNoirLevelCompleteWidget::StaticClass();
 	PauseWidgetClass = UNoirPauseWidget::StaticClass();
+	TutorialWidgetClass = UNoirTutorialWidget::StaticClass();
 
 	PauseKeys = { EKeys::Escape, EKeys::P, EKeys::Gamepad_Special_Right };
 	RestartKeys = { EKeys::R, EKeys::Gamepad_Special_Left };
@@ -64,7 +65,7 @@ void ANoirPlayerController::SetupInputComponent()
 
 void ANoirPlayerController::HandleAnyKey(FKey Key)
 {
-	if (bMenuPaused || PauseKeys.Contains(Key) || RestartKeys.Contains(Key))
+	if (bMenuPaused || bTutorialShowing || PauseKeys.Contains(Key) || RestartKeys.Contains(Key))
 	{
 		return;
 	}
@@ -79,13 +80,18 @@ void ANoirPlayerController::HandleAnyKey(FKey Key)
 
 void ANoirPlayerController::HandlePauseKey()
 {
+	if (bTutorialShowing)
+	{
+		HideTutorial(); // Esc closes the tip instead of opening the pause menu over it
+		return;
+	}
 	TogglePause();
 }
 
 void ANoirPlayerController::HandleRestartKey()
 {
 	const ANoirGameMode* GM = ANoirGameMode::Get(this);
-	if (!bMenuPaused && (!GM || GM->GetPhase() != ENoirRunPhase::Completed))
+	if (!bMenuPaused && !bTutorialShowing && (!GM || GM->GetPhase() != ENoirRunPhase::Completed))
 	{
 		RestartRun();
 	}
@@ -155,7 +161,7 @@ void ANoirPlayerController::SetMenuPaused(bool bPaused)
 	{
 		return; // the complete screen has its own buttons; death restarts by itself
 	}
-	if (bPaused == bMenuPaused)
+	if (bPaused == bMenuPaused || (bPaused && bTutorialShowing))
 	{
 		return;
 	}
@@ -187,6 +193,45 @@ void ANoirPlayerController::SetMenuPaused(bool bPaused)
 		}
 		SetUIMode(false, nullptr);
 	}
+}
+
+bool ANoirPlayerController::ShowTutorial(const FText& Title, const FText& Body)
+{
+	const ANoirGameMode* GM = ANoirGameMode::Get(this);
+	if (bMenuPaused || bTutorialShowing || !TutorialWidgetClass
+		|| (GM && (GM->GetPhase() == ENoirRunPhase::Completed || GM->GetPhase() == ENoirRunPhase::Failed)))
+	{
+		return false;
+	}
+	if (!TutorialWidget)
+	{
+		TutorialWidget = CreateWidget<UNoirTutorialWidget>(this, TutorialWidgetClass);
+		if (!TutorialWidget)
+		{
+			return false;
+		}
+	}
+	bTutorialShowing = true;
+	SetPause(true); // game time stops, so the run timer does too
+	TutorialWidget->SetTip(Title, Body);
+	TutorialWidget->AddToViewport(25);
+	SetUIMode(true, TutorialWidget);
+	return true;
+}
+
+void ANoirPlayerController::HideTutorial()
+{
+	if (!bTutorialShowing)
+	{
+		return;
+	}
+	bTutorialShowing = false;
+	if (TutorialWidget)
+	{
+		TutorialWidget->RemoveFromParent();
+	}
+	SetPause(false);
+	SetUIMode(false, nullptr);
 }
 
 void ANoirPlayerController::SetUIMode(bool bUI, UUserWidget* Focus)
