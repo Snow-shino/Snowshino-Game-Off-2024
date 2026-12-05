@@ -12,6 +12,22 @@ class UCapsuleComponent;
 class UNoirEnemyData;
 class UNoirHealthComponent;
 class UPaperFlipbookComponent;
+class UTextRenderComponent;
+
+/** Where a suspect stands in the level's case (UNoirCaseComponent sets it). Normal enemies stay NotSuspect. */
+UENUM(BlueprintType)
+enum class ENoirSuspectState : uint8
+{
+	NotSuspect,
+	/** Could be the killer. Holds fire. */
+	Suspect,
+	/** The clues ruled them out. Holds fire, greyed. */
+	Cleared,
+	/** The clues point only at them: the killer. Shoots back if the case says so. */
+	Exposed,
+	/** The killer got away after a wrong kill (cold case). Gone from the level. */
+	Fled
+};
 
 UCLASS(Blueprintable)
 class GAMEOFF24_API ANoirEnemy : public AActor
@@ -37,6 +53,22 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UNoirHealthComponent> Health;
 
+	/** Case suspects only: name and traits over their head. Hidden on normal enemies. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UTextRenderComponent> SuspectLabel;
+
+	// ---------- Case (Docs/Features/cases.md) ----------
+
+	/** Turns this enemy into a case suspect: tint, label, holds fire. Called by UNoirCaseComponent. */
+	void SetupAsSuspect(const FText& Name, const FText& TraitsLine, const FLinearColor& Tint);
+	void SetSuspectState(ENoirSuspectState NewState, bool bShootBack = true);
+
+	UFUNCTION(BlueprintPure, Category = "Enemy|Case") ENoirSuspectState GetSuspectState() const { return SuspectState; }
+	UFUNCTION(BlueprintPure, Category = "Enemy|Case") bool IsSuspect() const { return SuspectState != ENoirSuspectState::NotSuspect; }
+
+	/** Blueprint polish when the case changes this suspect (cleared puff, exposed sting, flee smoke). */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy|Case") void OnSuspectStateChanged(ENoirSuspectState NewState);
+
 	UFUNCTION(BlueprintPure, Category = "Enemy") bool IsDead() const;
 	UFUNCTION(BlueprintPure, Category = "Enemy") bool IsAlerted() const { return bAlerted; }
 
@@ -58,6 +90,16 @@ private:
 
 	UFUNCTION()
 	void HandleDied(AActor* Killer);
+
+	void RefreshSuspectLabel();
+
+	static constexpr float LabelWorldSize = 44.f;
+	ENoirSuspectState SuspectState = ENoirSuspectState::NotSuspect;
+	/** Suspects don't shoot until exposed. */
+	bool bHoldFire = false;
+	FText SuspectName;
+	FText SuspectTraits;
+	FLinearColor SuspectTint = FLinearColor::White;
 
 	bool bAlerted = false;
 	float NextShotTime = 0.f;

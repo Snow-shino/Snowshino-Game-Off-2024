@@ -7,6 +7,7 @@ One doc per system. **Read the affected pillar before any feature work, and upda
 - [Enemies](enemies.md)
 - [Run flow](run-flow.md) — game mode, enemy count, timer, finish, leaderboard
 - [Clues](clues.md)
+- [Cases](cases.md) — solve the murder: suspects, hints, closed / cold (story: [STORY.md](../STORY.md))
 - [HUD](hud.md)
 - [Menus](menus.md) — main menu, level select, pause
 - [Levels](levels.md)

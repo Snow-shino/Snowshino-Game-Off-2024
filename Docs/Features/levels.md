@@ -7,7 +7,7 @@
 | Level | Swapped (enemies / finish / clue / card pickups) | PIE 2026-12-05 | Notes |
 |---|---|---|---|
 | `L_0-0` | 0 / 1 / 1 / 0 | PASS 10/10 | No enemies: the finish is open from the start |
-| `L_0-1` | 6 / 1 / 1 / 2 + 1 tutorial (Revolver) | PASS 10/10 | |
+| `L_0-1` | 6 / 1 / 1 / 2 + 1 tutorial (Revolver) | PASS 10/10 | Has a case (`DA_Case_L_0-1`, 3 of the 6 enemies are suspects; [cases.md](cases.md)), level test re-run 10/10 2026-12-05 |
 | `L_0-2` | 4 / 1 / 1 / 7 + slide tip | PASS 10/10 | `BP_TutorialSlide` → `NoirTutorialTrigger` (same spot and text); tip test 6/6: shows, pauses, slide gets under the obstacle a standing run stops at |
 | `L_0-3` | 3 / 1 / 1 / 5 | PASS 10/10 | Enemies sit 25 cm into the floor (as the old ones did) |
 | `L_1-0` | 5 / 2 / 0 / 6 + 1 tutorial (Switchblade) | PASS 10/10 | Two finish lines, no clue (as before) |

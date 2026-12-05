@@ -146,8 +146,11 @@ def run():
     old = [a.get_class().get_name() for a in unreal.GameplayStatics.get_all_actors_of_class(world(), unreal.Actor)
            if a.get_class().get_name() in OLD_CLASSES]
     result("no_old_actors", not old, old or "none")
-    result("enemies_counted", g.get_enemies_total() == len(enemies),
-           "game mode %d, placed %d" % (g.get_enemies_total(), len(enemies)))
+    # A case's suspects count as one enemy (the killer) in total (Docs/Features/cases.md).
+    n_sus = len([e for e in enemies if e.is_suspect()])
+    want = len(enemies) - n_sus + (1 if n_sus else 0)
+    result("enemies_counted", g.get_enemies_total() == want,
+           "game mode %d, placed %d (%d suspects)" % (g.get_enemies_total(), len(enemies), n_sus))
     result("finish_present", len(finishes) > 0, "%d finish, %d clues, %d card pickups" % (len(finishes), len(clues), len(pickups)))
     ign = [pawn()]
     for a in enemies + clues + finishes:
