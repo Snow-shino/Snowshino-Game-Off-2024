@@ -13,7 +13,9 @@ import os
 import traceback
 import unreal
 
-MAKE_NIAGARA = True
+# False (2026-12-05): NS_GroundSlam is template emitters with the default soft white sprite/ribbon materials and no
+# user parameters; on top of the ink it read as grey dots and white light beams, not vector ink.
+MAKE_NIAGARA = False
 FOLDER = "/Game/Niagra/InkSlam"
 SRC = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "AssetArtwork", "FX", "InkSlam")
 TEXTURES = ["T_FX_InkSplat_01", "T_FX_InkSplat_02", "T_FX_InkSplat_03", "T_FX_InkSplat_04", "T_FX_InkRing", "T_FX_InkDrop"]
