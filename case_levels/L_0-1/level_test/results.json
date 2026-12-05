@@ -1,0 +1,42 @@
+{
+  "game_mode_and_pawn": {
+    "pass": true,
+    "detail": "NoirGameMode / BP_NoirPlayer_C"
+  },
+  "no_old_actors": {
+    "pass": true,
+    "detail": "none"
+  },
+  "enemies_counted": {
+    "pass": true,
+    "detail": "game mode 4, placed 6 (3 suspects)"
+  },
+  "finish_present": {
+    "pass": true,
+    "detail": "1 finish, 1 clues, 3 card pickups"
+  },
+  "run_started": {
+    "pass": true,
+    "detail": "<NoirRunPhase.RUNNING: 1>"
+  },
+  "revolver_kills_enemies": {
+    "pass": true,
+    "detail": "6/6 by revolver"
+  },
+  "level_cleared": {
+    "pass": true,
+    "detail": "remaining 0"
+  },
+  "clues_collected": {
+    "pass": true,
+    "detail": "1/1"
+  },
+  "level_complete": {
+    "pass": true,
+    "detail": "phase <NoirRunPhase.COMPLETED: 2>, time 7644 ms, clues 1/1, level id L_0-1"
+  },
+  "level_completed_event": {
+    "pass": true,
+    "detail": "[{'level': 'L_0-1', 'ms': 7644, 'clues': 1}]"
+  }
+}

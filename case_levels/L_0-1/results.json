@@ -1,0 +1,30 @@
+{
+  "case_bound": {
+    "pass": true,
+    "detail": "has_case True, bound 3 of 3"
+  },
+  "enemy_count": {
+    "pass": true,
+    "detail": "total 4, gunmen 3"
+  },
+  "clues_collected": {
+    "pass": true,
+    "detail": "1/1, suspects left 1, revealed ['brass key']"
+  },
+  "killer_exposed_by_clues": {
+    "pass": true,
+    "detail": "suspects left 1"
+  },
+  "case_closed_and_cleared": {
+    "pass": true,
+    "detail": "outcome <NoirCaseOutcome.CLOSED: 2>, remaining 0, forced []"
+  },
+  "innocents_alive": {
+    "pass": true,
+    "detail": ""
+  },
+  "level_complete_closed": {
+    "pass": true,
+    "detail": "phase <NoirRunPhase.COMPLETED: 2>, outcome <NoirCaseOutcome.CLOSED: 2>, killer Ma Brass, time 4.84"
+  }
+}

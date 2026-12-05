@@ -1,0 +1,30 @@
+registered /Game/Levels/Ch0/L_0-1
+RESULT game_mode_and_pawn PASS NoirGameMode / BP_NoirPlayer_C
+RESULT no_old_actors PASS none
+RESULT enemies_counted PASS game mode 4, placed 6 (3 suspects)
+RESULT finish_present PASS 1 finish, 1 clues, 3 card pickups
+placement NoirEnemy BP_NoirEnemy_C <Struct 'Vector' (0x00000206A11F7490) {x: -835.000000, y: -1445.000000, z: -3820.000000}> above floor 125
+placement NoirEnemy2 BP_NoirEnemy_C <Struct 'Vector' (0x00000206A11F7490) {x: -330.000000, y: 5085.000000, z: -2670.000000}> above floor 97
+placement NoirEnemy3 BP_NoirEnemy_C <Struct 'Vector' (0x00000206A11F7490) {x: -240.000000, y: 6070.000000, z: -2670.000000}> above floor 122
+placement NoirEnemy4 BP_NoirEnemy_C <Struct 'Vector' (0x00000206A11F7490) {x: -1545.000000, y: 7015.000000, z: -2670.000000}> above floor 97
+placement NoirEnemy5 BP_NoirEnemy_C <Struct 'Vector' (0x00000206A11F7490) {x: -300.000000, y: 11405.000000, z: -2670.000000}> above floor 97
+placement NoirEnemy6 BP_NoirEnemy_C <Struct 'Vector' (0x00000206A11F7490) {x: -1570.000000, y: 13365.000000, z: -2670.000000}> above floor 97
+placement NoirClue BP_NoirClue_C <Struct 'Vector' (0x00000206A11F7490) {x: -1030.000000, y: 3170.000000, z: 1830.000000}> above floor 141
+placement NoirFinish BP_NoirFinishLine_C <Struct 'Vector' (0x00000206F173B850) {x: -1080.000000, y: 16210.000000, z: -2685.000000}> above floor 315
+player start <Struct 'Vector' (0x00000206A11F7490) {x: -895.000000, y: -7000.000000, z: -4835.850012}>
+screenshot E:/GAMEDEV/NoirRunner_case/Saved/Tests/UserDir/Saved/Tests\levels\L_0-1/01_start.png 1280x722
+RESULT run_started PASS <NoirRunPhase.RUNNING: 1>
+enemy 0 NoirEnemy dead True by revolver True left 3
+screenshot E:/GAMEDEV/NoirRunner_case/Saved/Tests/UserDir/Saved/Tests\levels\L_0-1/02_kill.png 1280x722
+enemy 1 NoirEnemy2 dead True by revolver True left 2
+enemy 2 NoirEnemy3 dead True by revolver True left 1
+enemy 3 NoirEnemy4 dead True by revolver True left 0
+enemy 4 NoirEnemy5 dead True by revolver True left 0
+enemy 5 NoirEnemy6 dead True by revolver True left 0
+RESULT revolver_kills_enemies PASS 6/6 by revolver
+RESULT level_cleared PASS remaining 0
+RESULT clues_collected PASS 1/1
+RESULT level_complete PASS phase <NoirRunPhase.COMPLETED: 2>, time 7644 ms, clues 1/1, level id L_0-1
+RESULT level_completed_event PASS [{'level': 'L_0-1', 'ms': 7644, 'clues': 1}]
+screenshot E:/GAMEDEV/NoirRunner_case/Saved/Tests/UserDir/Saved/Tests\levels\L_0-1/03_complete.png 1280x722
+DONE L_0-1 10 / 10 passed

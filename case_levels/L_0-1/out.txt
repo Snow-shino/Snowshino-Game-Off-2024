@@ -1,0 +1,14 @@
+registered /Game/Levels/Ch0/L_0-1
+RESULT case_bound PASS has_case True, bound 3 of 3
+RESULT enemy_count PASS total 4, gunmen 3
+screenshot 01_start 1280x722
+killer NoirEnemy6 Ma Brass
+screenshot 02_clue 1280x722
+RESULT clues_collected PASS 1/1, suspects left 1, revealed ['brass key']
+RESULT killer_exposed_by_clues PASS suspects left 1
+screenshot 03_exposed 1280x722
+RESULT case_closed_and_cleared PASS outcome <NoirCaseOutcome.CLOSED: 2>, remaining 0, forced []
+RESULT innocents_alive PASS 
+RESULT level_complete_closed PASS phase <NoirRunPhase.COMPLETED: 2>, outcome <NoirCaseOutcome.CLOSED: 2>, killer Ma Brass, time 4.84
+screenshot 04_complete 1280x722
+DONE L_0-1 7 / 7 passed
