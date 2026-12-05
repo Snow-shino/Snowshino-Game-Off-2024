@@ -13,7 +13,13 @@
 | Blueprint compile (`-run=CompileAllBlueprints`) | **PASS** 2026-12-05: 0 errors, 0 warnings (exit 1 is the known GameFeatureData message) | `Saved/Tests/compile_bp.log` |
 | PIE `Tools/Tests/noir_run_pie_test.py` in `L_RunTest` | **PASS** 2026-12-05, 13/13: game mode, waiting to start, enemies registered, timer runs, finish locked until clear, enemy shoots, revolver kills all 3, clue, pause holds the timer, level complete (5.4 s, clues 1/1), `OnLevelCompleted` fired once, death → reload, main menu opens. Re-run PASS 13/13 after the HUD polish (0c784db): counter reads "Enemies 2 / 3", stale message gone, no black hand on the complete screen | `run_results.json`, `run_out.txt`, screenshots `01..10` + `contact_sheet.png` (1280×720 with UI) in `Saved/ClaudeTransfer/run_flow/` of the main checkout |
 
+| Real levels (`noir_migrate_level.py` + `noir_level_pie_test.py`) | **PASS** 2026-12-05: all 10 game levels (`L_0-0`…`L_1-5`) switched; each 10/10 in PIE (start, every enemy killed with the revolver, clues, finish, `OnLevelCompleted`). Per-level counts in [Features/levels.md](Features/levels.md) | `<userdir>/Saved/Tests/levels/<level>/`; contact sheets on branch `claude/evidence-run-flow` |
+| Standalone start (`-game`, `noir_standalone_start_test.py`) | **PASS** 2026-12-05, 2/2: opens on `L_MainMenu`, Play opens `L_0-0` with `BP_NoirPlayer` | `<userdir>/Saved/Tests/standalone/` |
+| Enemy death burst | `DA_Enemy_Gunman` `DeathEffectScale` 0.25 (2026-12-05): small puff instead of flakes across the screen; run-flow PIE still 13/13 | run-flow `05_enemy_killed.png` |
+
 Update this table with PASS / FAIL and where the evidence (logs, screenshots) is.
+
+Build note: while another project's editor (Ravenskeep) has Live Coding on, UBT refuses to build anything with the shared engine ("Unable to build while Live Coding is active"). Add `-NoHotReloadFromIDE` to `Build.bat`; it skips that check and only builds this project's own DLLs.
 
 ## How a run works
 
@@ -62,5 +68,8 @@ Leaderboard hook: bind `UNoirProgressSubsystem::OnLevelCompletedNative` (C++) or
 
 - Complete screen shows the run time only; best time / rank come from `UNoirLeaderboardSubsystem` once PR #10 and this branch are both in.
 - `GameDefaultMap` is `L_MainMenu` since 2026-12-05 (Taylor via the project chat: keep going, make the new menu the startup map). `EditorStartupMap` stays `L_prototype`.
-- No real level uses the new systems yet.
-- Seen in the 2026-12-05 PIE screenshots (polish, not blockers; the stale "still standing" message, the unlabelled counter and the black hand on the complete screen were fixed in 0c784db and verified): the enemy death burst (`NS_BulletBurst`) throws large white flakes across the screen; the test map has no noir post-process, so it looks unlike a real level.
+- All 10 game levels use the new systems (2026-12-05), checked by teleporting; nobody has played them through with mouse and keyboard yet. `L_prototype` still uses the old ones.
+- Clue names/descriptions are placeholders (the old clue data was empty): write them in `DA_NoirClue_<level>`.
+- `BP_TutorialSlide` (in `L_0-2`) is an old Blueprint left in place; its tip with the new player is untested. Tutorial card pickups have `bShowTutorial` set; showing the card's tutorial text on pickup is up to the `BP_CardPickup` graph (unverified).
+- The level PIE test's aim at an enemy occasionally misses all 6 shots (seen once in `L_1-2`, passed on re-run); it then kills the enemy by damage and reports FAIL, so a FAIL there means "look", not "broken".
+- Seen in the 2026-12-05 PIE screenshots (polish, not blockers; the stale "still standing" message, the unlabelled counter and the black hand on the complete screen were fixed in 0c784db, the death burst shrunk to 0.25): the test map has no noir post-process, so it looks unlike a real level.
