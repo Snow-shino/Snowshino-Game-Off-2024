@@ -1,0 +1,74 @@
+{
+  "closed_suspects_bound": {
+    "pass": true,
+    "detail": "has_case True, bound 4, suspect enemies 4"
+  },
+  "closed_enemy_count": {
+    "pass": true,
+    "detail": "total 3 (2 gunmen + the killer)"
+  },
+  "closed_killer_forced": {
+    "pass": true,
+    "detail": "Suspect_lefty"
+  },
+  "suspects_hold_fire": {
+    "pass": true,
+    "detail": "alerted: []"
+  },
+  "clue1_clears_two": {
+    "pass": true,
+    "detail": "left 2, revealed ['horns']"
+  },
+  "clue2_exposes_killer": {
+    "pass": true,
+    "detail": "left 1, revealed ['horns', 'hooves'], killer state <NoirSuspectState.EXPOSED: 3>"
+  },
+  "innocents_cleared": {
+    "pass": true,
+    "detail": "['<NoirSuspectState.CLEARED: 2>', '<NoirSuspectState.CLEARED: 2>', '<NoirSuspectState.CLEARED: 2>']"
+  },
+  "exposed_killer_shoots": {
+    "pass": true,
+    "detail": "alerted True"
+  },
+  "case_closed": {
+    "pass": true,
+    "detail": "outcome <NoirCaseOutcome.CLOSED: 2>, remaining 0, forced kills []"
+  },
+  "closed_result": {
+    "pass": true,
+    "detail": "phase <NoirRunPhase.COMPLETED: 2>, outcome <NoirCaseOutcome.CLOSED: 2>, killer Lefty Sauer, penalty 0.0, time 8.64 (run 8.64)"
+  },
+  "reloaded": {
+    "pass": true,
+    "detail": "level reloaded for the cold run"
+  },
+  "cold_suspects_bound": {
+    "pass": true,
+    "detail": "has_case True, bound 4, suspect enemies 4"
+  },
+  "cold_enemy_count": {
+    "pass": true,
+    "detail": "total 3 (2 gunmen + the killer)"
+  },
+  "cold_killer_forced": {
+    "pass": true,
+    "detail": "Suspect_deacon"
+  },
+  "wrong_kill_goes_cold": {
+    "pass": true,
+    "detail": "outcome <NoirCaseOutcome.COLD: 3>, killer state <NoirSuspectState.FLED: 4>, collision False"
+  },
+  "cold_exit_waits_for_gunmen": {
+    "pass": true,
+    "detail": "remaining 2"
+  },
+  "cold_then_cleared": {
+    "pass": true,
+    "detail": "remaining 0"
+  },
+  "cold_result": {
+    "pass": true,
+    "detail": "phase <NoirRunPhase.COMPLETED: 2>, outcome <NoirCaseOutcome.COLD: 3>, killer The Deacon, penalty 10.0, time 13.88 (run 3.88)"
+  }
+}
