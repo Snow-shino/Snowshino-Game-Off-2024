@@ -1,0 +1,25 @@
+// Helpers for scripted tests (editor Python calls them as unreal.NoirTestLibrary.*). Not used by gameplay.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
+#include "NoirTestLibrary.generated.h"
+
+UCLASS()
+class GAMEOFF24_API UNoirTestLibrary : public UBlueprintFunctionLibrary
+{
+	GENERATED_BODY()
+
+public:
+	/**
+	 * Saves the game viewport, UI included, as a PNG (HighResShot leaves UMG out, "shot showui" in the
+	 * editor grabs the whole editor window). Returns the saved size, or (0,0) on failure.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Noir|Test", meta = (WorldContext = "WorldContext"))
+	static FIntPoint SaveViewportWithUI(const UObject* WorldContext, const FString& FilePath);
+
+	/** Editor only: starts Play In Editor in its own window of this size (in pixels). False outside the editor. */
+	UFUNCTION(BlueprintCallable, Category = "Noir|Test")
+	static bool StartPlayInNewWindow(int32 Width = 1280, int32 Height = 720);
+};

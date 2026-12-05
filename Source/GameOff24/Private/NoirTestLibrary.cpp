@@ -1,0 +1,73 @@
+#include "NoirTestLibrary.h"
+
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
+#include "Framework/Application/SlateApplication.h"
+#include "HAL/FileManager.h"
+#include "ImageUtils.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Widgets/SViewport.h"
+
+#if WITH_EDITOR
+#include "Editor.h"
+#include "PlayInEditorDataTypes.h"
+#include "Settings/LevelEditorPlaySettings.h"
+#endif
+
+FIntPoint UNoirTestLibrary::SaveViewportWithUI(const UObject* WorldContext, const FString& FilePath)
+{
+	UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::LogAndReturnNull) : nullptr;
+	UGameViewportClient* ViewportClient = World ? World->GetGameViewport() : nullptr;
+	if (!ViewportClient || !FSlateApplication::IsInitialized())
+	{
+		return FIntPoint::ZeroValue;
+	}
+	TSharedPtr<SViewport> ViewportWidget = ViewportClient->GetGameViewportWidget();
+	if (!ViewportWidget.IsValid())
+	{
+		return FIntPoint::ZeroValue;
+	}
+
+	TArray<FColor> Pixels;
+	FIntVector Size;
+	if (!FSlateApplication::Get().TakeScreenshot(ViewportWidget.ToSharedRef(), Pixels, Size) || Pixels.Num() != Size.X * Size.Y)
+	{
+		return FIntPoint::ZeroValue;
+	}
+	for (FColor& Pixel : Pixels)
+	{
+		Pixel.A = 255;
+	}
+
+	TArray64<uint8> Png;
+	FImageUtils::PNGCompressImageArray(Size.X, Size.Y, Pixels, Png);
+	IFileManager::Get().MakeDirectory(*FPaths::GetPath(FilePath), true);
+	if (!FFileHelper::SaveArrayToFile(Png, *FilePath))
+	{
+		return FIntPoint::ZeroValue;
+	}
+	return FIntPoint(Size.X, Size.Y);
+}
+
+bool UNoirTestLibrary::StartPlayInNewWindow(int32 Width, int32 Height)
+{
+#if WITH_EDITOR
+	if (!GEditor || GEditor->PlayWorld)
+	{
+		return false;
+	}
+	ULevelEditorPlaySettings* Settings = DuplicateObject(GetDefault<ULevelEditorPlaySettings>(), GetTransientPackage());
+	Settings->NewWindowWidth = Width;
+	Settings->NewWindowHeight = Height;
+	Settings->CenterNewWindow = true;
+
+	FRequestPlaySessionParams Params; // no DestinationSlateViewport: PIE opens its own window
+	Params.EditorPlaySettings = Settings;
+	GEditor->RequestPlaySession(Params);
+	return true;
+#else
+	return false;
+#endif
+}

@@ -160,6 +160,11 @@ void ANoirPlayerController::SetMenuPaused(bool bPaused)
 	}
 	bMenuPaused = bPaused;
 	SetPause(bPaused);
+	if (HUDWidget)
+	{
+		// Hide the HUD under the pause menu: its centre message would sit under the pause title.
+		HUDWidget->SetRenderOpacity(bPaused ? 0.f : 1.f);
+	}
 
 	if (bPaused)
 	{

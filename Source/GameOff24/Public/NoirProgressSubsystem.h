@@ -22,6 +22,8 @@ class GAMEOFF24_API UNoirProgressSubsystem : public UGameInstanceSubsystem
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
+	/** The game instance's progress subsystem (also reachable from editor Python, which has no subsystem getter). */
+	UFUNCTION(BlueprintPure, Category = "Noir|Progress", meta = (WorldContext = "WorldContext", DisplayName = "Get Noir Progress"))
 	static UNoirProgressSubsystem* Get(const UObject* WorldContext);
 
 	/** Fired once per finished level, before the complete screen opens. Leaderboards bind here. */

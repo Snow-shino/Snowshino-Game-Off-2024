@@ -11,5 +11,11 @@ public class GameOff24 : ModuleRules
 			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "Paper2D",
 			"UMG", "Slate", "SlateCore", "Niagara", "DeveloperSettings"
 		});
+
+		// NoirTestLibrary::StartPlayInNewWindow (scripted PIE tests) only.
+		if (Target.bBuildEditor)
+		{
+			PrivateDependencyModuleNames.Add("UnrealEd");
+		}
 	}
 }

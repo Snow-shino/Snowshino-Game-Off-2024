@@ -143,17 +143,23 @@ def main():
     les.save_current_level()
 
     # ---- Run test map ----
+    # Save As from L_MoveTest (duplicate_asset + load_level of a world crashes the editor in 5.8).
     if not eal.does_asset_exist("/Game/Levels/Test/L_RunTest"):
-        eal.duplicate_asset("/Game/Levels/Test/L_MoveTest", "/Game/Levels/Test/L_RunTest")
+        les.load_level("/Game/Levels/Test/L_MoveTest")
+        unreal.EditorLoadingAndSavingUtils.save_map(
+            unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world(), "/Game/Levels/Test/L_RunTest")
         p("created /Game/Levels/Test/L_RunTest")
     les.load_level("/Game/Levels/Test/L_RunTest")
-    world = unreal.EditorLevelLibrary.get_editor_world()
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     world.get_world_settings().set_editor_property("default_game_mode", unreal.NoirGameMode.static_class())
 
-    # Fresh copies of the placed system actors each run.
+    # Fresh copies of the placed system actors each run; drop the old Blueprint enemies L_MoveTest has.
     for a in eas.get_all_level_actors():
-        if a.get_class().get_name() in ("BP_NoirEnemy_C", "BP_NoirClue_C", "BP_NoirFinishLine_C"):
+        if a.get_class().get_name() in ("BP_NoirEnemy_C", "BP_NoirClue_C", "BP_NoirFinishLine_C", "CBP_Enemy_C"):
             eas.destroy_actor(a)
+    for a in eas.get_all_level_actors():
+        if isinstance(a, unreal.PlayerStart):
+            p("player start", a.get_actor_location(), a.get_actor_rotation())
 
     def ground(x, y, lift):
         hit = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(x, y, 3000), unreal.Vector(x, y, -3000),
@@ -171,11 +177,13 @@ def main():
     for i, (x, y) in enumerate(spots["enemy"]):
         a = eas.spawn_actor_from_class(enemy.generated_class(), ground(x, y, 100), unreal.Rotator(0, 0, 180))
         a.set_actor_label("NoirEnemy_%d" % i)
+        p("enemy", i, a.get_actor_location())
     a = eas.spawn_actor_from_class(clue.generated_class(), ground(*spots["clue"], lift=60), unreal.Rotator())
     a.set_editor_property("clue", clue_da)
     a.set_actor_label("NoirClue_Test")
     a = eas.spawn_actor_from_class(fin.generated_class(), ground(*spots["finish"], lift=150), unreal.Rotator())
     a.set_actor_label("NoirFinish")
+    p("finish", a.get_actor_location())
     les.save_current_level()
     p("L_RunTest set up")
 
