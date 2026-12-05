@@ -77,5 +77,6 @@ DerivedDataCache/*
 *.afdesign~lock~
 AssetArtwork/*.zip
 
+# Python bytecode from the editor scripts
 __pycache__/
 *.pyc

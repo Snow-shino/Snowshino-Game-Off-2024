@@ -7,6 +7,10 @@
 #   /Game/BPS/Bosses/DA_Boss_Coroner      UNoirBossData: prototype boss, 9 hits, 3 phases
 #   /Game/BPS/Bosses/BP_NoirBoss          ANoirBoss child (placeholder art: the gunman flipbooks, bigger)
 #   /Game/BPS/Bosses/BP_NoirBossArena     ANoirBossArena child
+#   /Game/BPS/Bosses/BP_NoirBossBullet    ANoirEnemyProjectile child: red unlit M_BossBullet, scale 0.28
+#   /Game/BPS/Bosses/M_BossBullet         unlit red (1, 0.05, 0.02) x 4
+#   /Game/BPS/Bosses/M_Greybox            lit grey (0.35) for greybox walls and blocks
+#   /Game/BPS/Bosses/M_GreyboxFloor       lit dark grey (0.08) for greybox floors
 #   /Game/Levels/Test/L_BossTest          greybox morgue arena (flat cubes/planes), B&W post process copied
 #                                         from L_0-0, boss + arena, respawning card pickups
 # Log: <saved>/ClaudeScripts/boss_setup_out.txt
@@ -69,12 +73,45 @@ def cdo(bp):
     return unreal.get_default_object(bp.generated_class())
 
 
+def flat_material(name, color, unlit=False, emissive=1.0, roughness=0.9):
+    """A one-colour material: unlit (emissive) for things that must read through the B&W pass, lit for greybox."""
+    path = FOLDER + "/" + name
+    mel = unreal.MaterialEditingLibrary
+    if eal.does_asset_exist(path):
+        m = load(path)
+        mel.delete_all_material_expressions(m)
+    else:
+        m = tools.create_asset(name, FOLDER, unreal.Material, unreal.MaterialFactoryNew())
+        p("created", path)
+    c = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 0)
+    c.set_editor_property("constant", unreal.LinearColor(color[0] * emissive, color[1] * emissive, color[2] * emissive, 1.0))
+    if unlit:
+        m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+        mel.connect_material_property(c, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    else:
+        m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
+        mel.connect_material_property(c, "", unreal.MaterialProperty.MP_BASE_COLOR)
+        r = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 200)
+        r.set_editor_property("r", roughness)
+        mel.connect_material_property(r, "", unreal.MaterialProperty.MP_ROUGHNESS)
+        s = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 300)
+        s.set_editor_property("r", 0.0)  # no sky reflection hotspot on the floor
+        mel.connect_material_property(s, "", unreal.MaterialProperty.MP_SPECULAR)
+    mel.recompile_material(m)
+    eal.save_loaded_asset(m)
+    return m
+
+
 def finish_bp(bp):
     unreal.BlueprintEditorLibrary.compile_blueprint(bp)
     eal.save_loaded_asset(bp)
 
 
-def attack(kind, windup=0.6, recovery=1.0, count=3, interval=0.2, spread=40.0, speed=0.0, minions=2, callout=""):
+H = unreal.NoirBulletHeight
+
+
+def attack(kind, windup=0.6, recovery=1.0, count=3, interval=0.2, spread=40.0, speed=0.0, minions=2, callout="",
+           waves=1, wave_interval=0.45, wave_yaw=7.5, arms=2, spin=12.0, width=2400.0, gap=260.0, height=None):
     a = unreal.NoirBossAttack()
     a.set_editor_property("type", kind)
     a.set_editor_property("windup", windup)
@@ -84,6 +121,14 @@ def attack(kind, windup=0.6, recovery=1.0, count=3, interval=0.2, spread=40.0, s
     a.set_editor_property("spread_degrees", spread)
     a.set_editor_property("projectile_speed", speed)
     a.set_editor_property("minion_count", minions)
+    a.set_editor_property("waves", waves)
+    a.set_editor_property("wave_interval", wave_interval)
+    a.set_editor_property("wave_yaw_step", wave_yaw)
+    a.set_editor_property("arms", arms)
+    a.set_editor_property("spin_degrees", spin)
+    a.set_editor_property("curtain_width", width)
+    a.set_editor_property("gap_width", gap)
+    a.set_editor_property("height", height if height is not None else H.CHEST)
     if callout:
         a.set_editor_property("callout", unreal.Text(callout))
     return a
@@ -143,29 +188,52 @@ def make_assets():
     da.set_editor_property("hit_effect", burst)
     da.set_editor_property("death_effect", burst)
     da.set_editor_property("effect_scale", 0.35)
+    # Boss bullets: red, unlit and a bit bigger so they read on the white floor through the B&W pass
+    # (custom depth stencil 1 on the mesh keeps them in colour). The shared BP_NoirEnemyBullet is untouched.
+    red = flat_material("M_BossBullet", (1.0, 0.05, 0.02), unlit=True, emissive=4.0)
+    boss_bullet = blueprint("BP_NoirBossBullet", unreal.NoirEnemyProjectile)
+    bb = cdo(boss_bullet)
+    mesh = bb.get_editor_property("mesh")
+    mesh.set_editor_property("override_materials", [red])
+    mesh.set_editor_property("relative_scale3d", unreal.Vector(0.28, 0.28, 0.28))
     if bullet_bp:
-        da.set_editor_property("projectile_class", bullet_bp.generated_class())
+        bb.set_editor_property("impact_effect", cdo(bullet_bp).get_editor_property("impact_effect"))
+    else:
+        bb.set_editor_property("impact_effect", burst)
+    finish_bp(boss_bullet)
+    da.set_editor_property("projectile_class", boss_bullet.generated_class())
     if enemy_bp:
         da.set_editor_property("minion_class", enemy_bp.generated_class())
     da.set_editor_property("minion_data", stitch)
     da.set_editor_property("max_minions_alive", 4)
     da.set_editor_property("revive_minions", True)
     da.set_editor_property("revive_delay", 6.0)
+    # Bullet hell (Taylor, 2026-12-05): circles and streams you run, jump and slide through; phase 2 goes crazy.
     da.set_editor_property("phases", [
-        # 1: shoots and moves when hit. Learn the telegraph (red flash).
+        # 1: learn the telegraph (red flash) and the patterns, one at a time.
         phase("On the slab", 1.0, [
-            attack(T.AIMED_BURST, windup=0.7, recovery=1.0, count=3, interval=0.22),
-            attack(T.FAN, windup=0.8, recovery=1.2, count=5, spread=50.0),
+            attack(T.AIMED_BURST, windup=0.7, recovery=0.9, count=3, interval=0.22),
+            attack(T.RING, windup=0.8, recovery=1.0, count=14, speed=1500.0, waves=2, wave_interval=0.6, wave_yaw=12.0),
+            attack(T.SPIRAL, windup=0.8, recovery=1.0, count=24, interval=0.09, arms=2, spin=14.0, speed=1500.0),
+            attack(T.FAN, windup=0.7, recovery=1.0, count=5, spread=50.0, waves=2, wave_interval=0.5),
         ]),
-        # 2: hides behind his stitched dead. Kill them before he sews them back up, then hit him.
+        # 2: CRAZY. Shielded behind his stitched dead while the room fills with bullets.
         phase("Shielded by his dead. Put them down fast.", 0.66, [
-            attack(T.AIMED_BURST, windup=0.6, recovery=1.0, count=3, interval=0.2),
-            attack(T.SUMMON, windup=1.0, recovery=1.0, minions=2, callout="Back on your feet."),
-            attack(T.FAN, windup=0.7, recovery=1.0, count=7, spread=70.0),
-        ], minions_on_enter=3, shielded=True),
-        # 3: faster; rings you jump over, and a charge.
+            attack(T.SPIRAL, windup=0.7, recovery=0.6, count=40, interval=0.07, arms=4, spin=11.0, speed=1400.0,
+                   height=H.ALTERNATE, callout="Hold still for the stitches."),
+            attack(T.RING, windup=0.6, recovery=0.6, count=18, speed=1500.0, waves=5, wave_interval=0.4, wave_yaw=10.0,
+                   height=H.ALTERNATE),
+            attack(T.CURTAIN, windup=0.7, recovery=0.7, count=24, speed=1400.0, waves=4, wave_interval=0.7,
+                   width=3200.0, gap=320.0),
+            attack(T.FAN, windup=0.5, recovery=0.6, count=7, spread=70.0, waves=3, wave_interval=0.35),
+            attack(T.SUMMON, windup=0.9, recovery=0.8, minions=2, callout="Back on your feet."),
+        ], minions_on_enter=3, shielded=True, tempo=0.85, random_order=True),
+        # 3: last stand: walls you jump or slide, a double spiral, and a charge.
         phase("Last cut.", 0.33, [
-            attack(T.RING, windup=0.8, recovery=0.8, count=16, speed=1600.0),
+            attack(T.CURTAIN, windup=0.6, recovery=0.6, count=26, speed=1300.0, waves=4, wave_interval=0.8,
+                   width=3400.0, gap=0.0, height=H.ALTERNATE, callout="Jump. Slide. Jump."),
+            attack(T.SPIRAL, windup=0.6, recovery=0.6, count=36, interval=0.06, arms=3, spin=-13.0, speed=1600.0),
+            attack(T.RING, windup=0.6, recovery=0.6, count=16, speed=1600.0, waves=3, wave_interval=0.45),
             attack(T.AIMED_BURST, windup=0.5, recovery=0.6, count=5, interval=0.15),
             attack(T.CHARGE, windup=0.9, recovery=1.0, callout="Hold still."),
             attack(T.SUMMON, windup=0.8, recovery=0.8, minions=2),
@@ -195,13 +263,23 @@ def copy_post_process_settings():
     Returned as exported text: a settings struct held across the level switch points at
     objects from the unloaded level and crashed the editor (2026-12-05)."""
     les.load_level("/Game/Levels/Ch0/L_0-0")
+    look = {"pp": None, "sun": None, "sky": None}
     for a in eas.get_all_level_actors():
-        if isinstance(a, unreal.PostProcessVolume) and a.get_editor_property("unbound"):
+        if isinstance(a, unreal.PostProcessVolume) and a.get_editor_property("unbound") and look["pp"] is None:
             s = a.get_editor_property("settings")
-            p("copied post process from L_0-0", a.get_name())
-            return s.export_text()
-    p("no unbound post process in L_0-0; using M-Outlinetest + MI_BNW_Cel")
-    return None
+            p("copied post process from L_0-0", a.get_name(), "exposure method override",
+              s.get_editor_property("override_auto_exposure_method"), s.get_editor_property("auto_exposure_method"),
+              "bias", s.get_editor_property("auto_exposure_bias"))
+            look["pp"] = s.export_text()
+        elif isinstance(a, unreal.DirectionalLight) and look["sun"] is None:
+            look["sun"] = (a.light_component.get_editor_property("intensity"), a.get_actor_rotation())
+            p("L_0-0 sun", a.get_name(), "intensity", look["sun"][0], "rotation", look["sun"][1])
+        elif isinstance(a, unreal.SkyLight) and look["sky"] is None:
+            look["sky"] = a.light_component.get_editor_property("intensity")
+            p("L_0-0 sky light intensity", look["sky"])
+    if look["pp"] is None:
+        p("no unbound post process in L_0-0; using M-Outlinetest + MI_BNW_Cel")
+    return look
 
 
 def make_post_process_settings(text):
@@ -224,12 +302,20 @@ def make_post_process_settings(text):
 
 
 CUBE = "/Engine/BasicShapes/Cube"
+GREYBOX = None  # mid-grey lit material, made in build_map; the engine's default grid read as near-white
+GREYBOX_FLOOR = None
+SKY_INTENSITY = 3.0
+SUN_PITCH = -30.0
+EXPOSURE_BIAS = -1.0
 
 
 def box(label, center, size, folder="Greybox"):
     """Flat greybox block: center and size in cm (the engine cube is 100 cm)."""
     a = eas.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(*center), unreal.Rotator())
     a.static_mesh_component.set_static_mesh(load(CUBE))
+    mat = GREYBOX_FLOOR if label.endswith("Floor") else GREYBOX
+    if mat:
+        a.static_mesh_component.set_material(0, mat)
     a.set_actor_scale3d(unreal.Vector(size[0] / 100.0, size[1] / 100.0, size[2] / 100.0))
     a.set_actor_label(label)
     a.set_folder_path(folder)
@@ -237,6 +323,9 @@ def box(label, center, size, folder="Greybox"):
 
 
 def build_map(boss_bp, arena_bp):
+    global GREYBOX, GREYBOX_FLOOR
+    GREYBOX = flat_material("M_Greybox", (0.35, 0.35, 0.35))
+    GREYBOX_FLOOR = flat_material("M_GreyboxFloor", (0.08, 0.08, 0.08))
     pp = copy_post_process_settings()
     if eal.does_asset_exist(MAP):
         les.load_level(MAP)
@@ -250,15 +339,30 @@ def build_map(boss_bp, arena_bp):
     world.get_world_settings().set_editor_property("default_game_mode", unreal.NoirGameMode.static_class())
 
     # Light and look.
-    sun = eas.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 2000), unreal.Rotator(-20, -50, 0))
+    # The look goes through auto exposure + cel bands, so only relative brightness matters. A steep sun made the
+    # floor the brightest thing (white band); L_0-0's grazing sun (pitch 2) left the floor black. A mid sun,
+    # some sky fill and a floor darker than the walls aim for a mid-grey floor with readable walls (2026-12-05).
+    sun = eas.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 2000),
+                                     unreal.Rotator(roll=0.0, pitch=SUN_PITCH, yaw=-50.0))
     sun.set_actor_label("Sun")
     sky = eas.spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 2000), unreal.Rotator())
     sky.light_component.set_editor_property("real_time_capture", True)
+    # Not L_0-0's sky light value (81.6): with this real-time captured atmosphere it blew the floor out to white.
+    sky.light_component.set_editor_property("intensity", SKY_INTENSITY)
     sky.set_actor_label("SkyLight")
     eas.spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0), unreal.Rotator()).set_actor_label("SkyAtmosphere")
     ppv = eas.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0), unreal.Rotator())
     ppv.set_editor_property("unbound", True)
-    ppv.set_editor_property("settings", make_post_process_settings(pp))
+    s = make_post_process_settings(pp["pp"])
+    # Fixed exposure: with L_0-0's auto (histogram) exposure the open sky swung the whole arena between all
+    # white and all black from one change to the next. Manual -1 was picked from a sweep of -3..+2 (2026-12-05).
+    s.set_editor_property("override_auto_exposure_method", True)
+    s.set_editor_property("auto_exposure_method", unreal.AutoExposureMethod.AEM_MANUAL)
+    s.set_editor_property("override_auto_exposure_apply_physical_camera_exposure", True)
+    s.set_editor_property("auto_exposure_apply_physical_camera_exposure", False)
+    s.set_editor_property("override_auto_exposure_bias", True)
+    s.set_editor_property("auto_exposure_bias", EXPOSURE_BIAS)
+    ppv.set_editor_property("settings", s)
     ppv.set_actor_label("NoirPostProcess")
 
     # Greybox (Taylor draws the real buildings as flat planes later). Room: x,y -2000..2000, walls 900 high.
@@ -313,7 +417,7 @@ def build_map(boss_bp, arena_bp):
         "Switchblade": load("/Game/BPS/Player/Cards/DA_Card_Switchblade"),
     }
     spots = [("Revolver", (-2900, 0)), ("TommyGun", (-2500, 200)), ("Revolver", (-1200, 1300)), ("Revolver", (-1200, -1300)),
-             ("BrassKnuckles", (0, 0)), ("Switchblade", (-1500, 0)), ("TommyGun", (700, 1500)), ("Revolver", (700, -1500))]
+             ("BrassKnuckles", (-300, 900)), ("Switchblade", (-1500, 700)), ("TommyGun", (700, 1500)), ("Revolver", (700, -1500))]
     if pickup:
         for i, (name, (x, y)) in enumerate(spots):
             a = eas.spawn_actor_from_class(pickup.generated_class(), unreal.Vector(x, y, 90), unreal.Rotator())

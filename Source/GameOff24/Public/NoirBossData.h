@@ -31,7 +31,25 @@ enum class ENoirBossAttackType : uint8
 	/** Rushes at the player for ChargeDistance at ChargeSpeed; touching it kills. */
 	Charge,
 	/** Moves to another of the arena's boss points. */
-	Relocate
+	Relocate,
+	/** Bullet hell: Arms streams turning SpinDegrees per shot, Count shots per arm, one every Interval. */
+	Spiral,
+	/** Bullet hell: a wall of bullets toward the player, CurtainWidth wide, with one gap (GapWidth) to slip through. */
+	Curtain
+};
+
+/** Height of flat patterns (Ring, Spiral, Curtain) above the boss's feet: what the player has to do. */
+UENUM(BlueprintType)
+enum class ENoirBulletHeight : uint8
+{
+	/** Chest height: jump it, or get behind cover. */
+	Chest,
+	/** Ankle height: jump it. */
+	Low,
+	/** Head height: slide under it. */
+	High,
+	/** Low, High, Low...: per wave (Ring, Curtain) or per shot (Spiral). Jump, slide, jump. */
+	Alternate
 };
 
 USTRUCT(BlueprintType)
@@ -50,11 +68,11 @@ struct FNoirBossAttack
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attack", meta = (ClampMin = "0"))
 	float Recovery = 1.0f;
 
-	/** Bullets (AimedBurst, Fan, Ring). */
+	/** Bullets (AimedBurst, Fan, Ring, Curtain per wave; Spiral shots per arm). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attack", meta = (ClampMin = "1"))
 	int32 Count = 3;
 
-	/** AimedBurst: seconds between bullets. */
+	/** AimedBurst, Spiral: seconds between shots. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attack", meta = (ClampMin = "0.02"))
 	float Interval = 0.2f;
 
@@ -76,6 +94,39 @@ struct FNoirBossAttack
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attack", meta = (ClampMin = "100"))
 	float ChargeDistance = 1800.f;
+
+	// ---------- Bullet hell (Fan, Ring, Curtain repeat; Spiral streams) ----------
+
+	/** Fan, Ring, Curtain: fire the pattern this many times, WaveInterval apart. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attack|Bullet Hell", meta = (ClampMin = "1", ClampMax = "30"))
+	int32 Waves = 1;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attack|Bullet Hell", meta = (ClampMin = "0.05"))
+	float WaveInterval = 0.45f;
+
+	/** Ring: each wave turns this much, so the gaps move and you have to move with them. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attack|Bullet Hell")
+	float WaveYawStep = 7.5f;
+
+	/** Spiral: how many streams at once. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attack|Bullet Hell", meta = (ClampMin = "1", ClampMax = "12"))
+	int32 Arms = 2;
+
+	/** Spiral: degrees the streams turn per shot (negative = the other way). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attack|Bullet Hell")
+	float SpinDegrees = 12.f;
+
+	/** Curtain: width of the wall (cm). Count bullets spread across it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attack|Bullet Hell", meta = (ClampMin = "100"))
+	float CurtainWidth = 2400.f;
+
+	/** Curtain: width of the hole (cm), somewhere new each wave. 0 = no hole (jump or slide it). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attack|Bullet Hell", meta = (ClampMin = "0"))
+	float GapWidth = 260.f;
+
+	/** Ring, Spiral, Curtain: how high the bullets fly. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attack|Bullet Hell")
+	ENoirBulletHeight Height = ENoirBulletHeight::Chest;
 
 	/** Optional shout on the HUD when it starts ("Back on the slab!"). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attack")

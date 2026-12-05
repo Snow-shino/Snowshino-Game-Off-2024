@@ -128,9 +128,11 @@ private:
 	float Tempo() const;
 
 	ANoirEnemyProjectile* FireBullet(const FVector& Direction, float Speed, const FVector* Origin = nullptr);
-	/** Bullets of one volley spawn on top of each other; without this they block each other and pop at once. */
-	static void IgnoreEachOther(const TArray<ANoirEnemyProjectile*>& Volley);
 	FVector AimAtPlayer() const;
+	static bool IsPatternAttack(ENoirBossAttackType Type);
+	/** One shot of a stream, or one wave of a pattern. */
+	void FirePatternStep(const FNoirBossAttack& Attack);
+	FVector FlatOrigin(ENoirBulletHeight Height, int32 Step) const;
 	void Summon(int32 Count);
 	ANoirEnemy* SpawnMinion(const FVector& Spot);
 	void Relocate();
@@ -163,6 +165,9 @@ private:
 	double TintUntil = 0.0;
 	double LastShieldMessage = -100.0;
 	int32 BulletsLeft = 0;
+	int32 PatternStep = 0;
+	float PatternYaw = 0.f;
+	TArray<TWeakObjectPtr<ANoirEnemyProjectile>> LiveBullets;
 	double NextBulletTime = 0.0;
 	FVector ChargeDir = FVector::ZeroVector;
 	float ChargeLeft = 0.f;
