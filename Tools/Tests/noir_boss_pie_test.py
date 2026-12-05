@@ -242,17 +242,24 @@ def run():
     yield from shot("06_minion_revived")
 
     # Phase 2 bullet hell: the room fills up (spirals, alternating-height rings, curtains).
-    teleport(unreal.Vector(-1500, 0, 120))
-    hell = {"n": 0}
+    # Stand well back so the screenshot shows the pattern, not the boss filling the frame.
+    stand_near(b, 1600.0)
+    hell = {"n": 0, "dt": []}
 
     def hell_seen():
         look_at(b.get_actor_location())
-        hell["n"] = max(hell["n"], len(boss_bullets(b)))
+        n = len(boss_bullets(b))
+        hell["n"] = max(hell["n"], n)
+        if n >= 20:
+            hell["dt"].append(unreal.GameplayStatics.get_world_delta_seconds(world()))
         return hell["n"] >= 40
     seen_hell = yield from wait_until(hell_seen, 20.0)
     yield 0.1
     yield from shot("06b_phase2_bullet_hell")
     result("phase2_bullet_hell", seen_hell, "most boss bullets at once: %d" % hell["n"])
+    if hell["dt"]:
+        p("FRAME phase 2 with 20+ boss bullets: %d samples, avg %.1f ms, worst %.1f ms" % (
+            len(hell["dt"]), 1000.0 * sum(hell["dt"]) / len(hell["dt"]), 1000.0 * max(hell["dt"])))
 
     # Clear them fast, then hit him through phase 2.
     kill_minions()
@@ -276,16 +283,27 @@ def run():
     result("phase3_reached", b.get_phase_index() == 2, "phase %d, hits %d" % (b.get_phase_index(), b.get_hits_left()))
     teleport(unreal.Vector(-1500, 0, 120))
     ring = {"n": 0}
+    frames = []
+    # A picked-up Tommy Gun's burst kept firing after stop_attack and killed him mid-watch (2026-12-05):
+    # let it run out aimed away, then watch with the aim over his head (his bullets stay in frame below).
+    pawn().get_editor_property("card_component").stop_attack()
+    pawn().get_controller().set_control_rotation(unreal.Rotator(0, 0, 90))
+    yield 1.0
 
     def ring_seen():
         kill_minions()
-        look_at(b.get_actor_location())
-        ring["n"] = max(ring["n"], len(boss_bullets(b)))
+        look_at(b.get_actor_location() + unreal.Vector(0, 0, 350))
+        n = len(boss_bullets(b))
+        ring["n"] = max(ring["n"], n)
+        frames.append(unreal.GameplayStatics.get_world_delta_seconds(world()))
         return ring["n"] >= 20
     seen_ring = yield from wait_until(ring_seen, 15.0)
     yield 0.15
     yield from shot("08_phase3_bullet_hell")
     result("phase3_bullet_hell", seen_ring, "most boss bullets at once: %d" % ring["n"])
+    if frames:
+        p("FRAME phase 3: %d samples, avg %.1f ms, worst %.1f ms" % (
+            len(frames), 1000.0 * sum(frames) / len(frames), 1000.0 * max(frames)))
 
     # Finish him.
     guard = 0

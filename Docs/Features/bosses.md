@@ -5,10 +5,10 @@ Source present 2026-12-05 on branch `claude/project-thread-xgj0im` (stacked on t
 
 | Gate | Result | Evidence |
 |---|---|---|
-| Compile `GameOff24Editor` | PASS 2026-12-05 | `Build.bat ... -NoHotReloadFromIDE`, Result: Succeeded (before and after the fixes below) |
+| Compile `GameOff24Editor` | PASS 2026-12-05 | `Build.bat ... -NoHotReloadFromIDE`, Result: Succeeded (before and after the fixes below, and for the bullet-hell commit 4fa6a35) |
 | Automation `NoirRunner.Boss.PhaseIndexForHits` | PASS 2026-12-05 | `Automation RunTests NoirRunner`: 7/7 Success, exit 0 |
 | Editor setup `Tools/Setup/noir_boss_setup.py` | PASS 2026-12-05 | `<saved>/ClaudeScripts/boss_setup_out.txt`: DONE, L_BossTest 34 actors. First run crashed the editor (post-process struct kept across the level switch); now copied as text |
-| PIE `Tools/Tests/noir_boss_pie_test.py` in `L_BossTest` | PASS 2026-12-05, 16/16 | `<saved>/Tests/boss/boss_results.json`; screenshots 01-10 + contact sheet on branch `claude/evidence-boss`. Run 1 was 13/16: volley bullets (fan, ring) blocked each other and popped at spawn, the first relocate could pick the spot the boss already stood on, the test waited in wall time. All three fixed. Re-run 16/16 after the look fixes below (pictures in `boss-2026-12-05-v2`) |
+| PIE `Tools/Tests/noir_boss_pie_test.py` in `L_BossTest` | PASS 2026-12-05, 16/16 | `<saved>/Tests/boss/boss_results.json`; screenshots 01-10 + contact sheet on branch `claude/evidence-boss`. Run 1 was 13/16: volley bullets (fan, ring) blocked each other and popped at spawn, the first relocate could pick the spot the boss already stood on, the test waited in wall time. All three fixed. Re-run 16/16 after the look fixes below (pictures in `boss-2026-12-05-v2`). **Bullet hell (4fa6a35): 17/17**, phase 2 up to 49 boss bullets at once, phase 3 20+; pictures in `boss-2026-12-05-v3`. Frame time with 20+ boss bullets: 20-49 ms average across runs, worst 69-103 ms, measured in PIE with 3 other editors running, so not a real budget number |
 | Blueprint compile `-run=CompileAllBlueprints` | PASS 2026-12-05 | 0 errors, 0 warnings, 0 failed to load (the 2 commandlet errors are the known GameFeatureData asset-manager ones) |
 | Feel (mouse and keyboard) | NOT RUN | |
 
