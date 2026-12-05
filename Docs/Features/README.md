@@ -7,6 +7,7 @@ One doc per system. **Read the affected pillar before any feature work, and upda
 - [Enemies](enemies.md)
 - [Run flow](run-flow.md) — game mode, enemy count, timer, finish, leaderboard
 - [Clues](clues.md)
+- [Bosses](bosses.md) — boss fights, phases, attacks, arena, bottom-of-screen health bar
 - [HUD](hud.md)
 - [Menus](menus.md) — main menu, level select, pause
 - [Levels](levels.md)
