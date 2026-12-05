@@ -174,6 +174,8 @@ def open_or_create_map(level):
             continue
         removed[c] = removed.get(c, 0) + 1
         eas.destroy_actor(a)
+    # Save now, so a later failure in build_level cannot leave the template's actors in the new map.
+    les.save_current_level()
     p("created", path, "from", TEMPLATE_MAP, "kept", sorted(kept), "removed", removed)
     return path
 
@@ -310,7 +312,7 @@ def build_level(level, mis):
     if vis:
         vis.set_static_mesh(cube)
         vis.set_world_scale3d(unreal.Vector(fin["extent"][0] * 2, fin["extent"][1] * 2, 0.05))
-        vis.set_relative_location(unreal.Vector(0, 0, -fin["extent"][2] * 100 + 3))
+        vis.set_relative_location(unreal.Vector(0, 0, -fin["extent"][2] * 100 + 3), False, False)
         vis.set_material(0, mis["finish"])
         vis.set_collision_profile_name("NoCollision")
         vis.set_render_custom_depth(True)
