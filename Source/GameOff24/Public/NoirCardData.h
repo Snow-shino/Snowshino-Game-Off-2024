@@ -175,7 +175,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability", meta = (EditCondition = "Ability == ENoirAbility::Dash", EditConditionHides))
 	FNoirDashSettings Dash;
 
-	/** Slam: effect spawned at the impact (the shockwave ring). Empty = the default ANoirShockwaveRing. */
+	/** Slam: effect spawned at the impact (the shockwave ring). Empty = the default ANoirInkSlamEffect (green ink ripples and splats). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability", meta = (EditCondition = "Ability == ENoirAbility::Slam", EditConditionHides))
 	TSubclassOf<AActor> SlamEffectClass;
 

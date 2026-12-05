@@ -73,6 +73,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera") float RollInterpSpeed = 10.f;
 	/** How fast the camera springs back after an impact dip (ground slam). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera") float ImpactRecoverSpeed = 9.f;
+	/** FOV punch per cm of impact dip (degrees). The slam's 18 cm dip = about +6 degrees for a moment. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera") float ImpactFOVPerCm = 0.35f;
 
 	/** Dip the camera down by this much (cm) and spring back. The slam uses it; Blueprints can too. */
 	UFUNCTION(BlueprintCallable, Category = "Camera")
@@ -110,6 +112,8 @@ private:
 
 	float CameraBaseZ = 64.f;
 	float CameraImpact = 0.f;
+	float FOVKick = 0.f;
+	float SmoothFOV = 0.f;
 
 	bool bJumpedSinceGrounded = false;
 	float CurrentRoll = 0.f;

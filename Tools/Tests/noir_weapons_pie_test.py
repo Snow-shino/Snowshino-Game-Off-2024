@@ -128,7 +128,7 @@ def enemies():
 
 
 def rings():
-    return list(unreal.GameplayStatics.get_all_actors_of_class(world(), unreal.NoirShockwaveRing))
+    return list(unreal.GameplayStatics.get_all_actors_of_class(world(), unreal.NoirInkSlamEffect))
 
 
 LANE = V(-3200, 0, 120)  # flat run lane in L_MoveTest / L_RunTest, +X
@@ -311,17 +311,33 @@ def run():
         t0 = now()
         while not move().is_moving_on_ground() and now() - t0 < 2.0:
             yield 0.0
-        yield 0.06
+        yield 0.05
         ring_n = len(rings())
-        yield from shot("05_knuckles_slam_ring")
-        yield 0.12
-        yield from shot("06_knuckles_slam_ring_late")
+        fx = rings()
+        pieces = fx[0].get_piece_count() if fx else 0
+        visible = fx[0].get_visible_piece_count() if fx else 0
+        yield from shot("05_knuckles_slam_ink_a")
+        yield 0.1
+        yield from shot("06_knuckles_slam_ink_b")
+        yield 0.2
+        yield from shot("06b_knuckles_slam_ink_c")
+        result("ink_slam_effect_builds", pieces > 20 and visible > 5, "pieces %d, visible right after impact %d" % (pieces, visible))
         slam_at = cards().get_last_slam_location()
         result("knuckles_air_slam", vz < -3000 and ring_n > before and e.is_dead(),
                "slam vz %.0f, ring spawned %s, enemy %.0f cm away dead %s" % (vz, ring_n > before,
                h2(target - slam_at), e.is_dead()))
-        yield 0.5
-        result("knuckles_slam_burns", active() == "DA_Card_Cigar" and not rings(), "then %s, rings left %d" % (active(), len(rings())))
+        yield 2.2
+        result("knuckles_slam_burns", active() == "DA_Card_Cigar" and not rings(), "then %s, ink effects left %d" % (active(), len(rings())))
+
+        # Showcase: the same effect seen from the side, 700 cm in front of the camera.
+        teleport(LANE, 0, -12)
+        yield 0.4
+        ground = loc() - V(0, 0, 90)
+        # Python has no deferred spawn; the test library sets EndRadius before the effect builds.
+        unreal.NoirTestLibrary.spawn_ink_slam_effect(world(), ground + V(750, 0, 0), 520.0)
+        for i, wait_s in enumerate([0.04, 0.08, 0.12, 0.3, 0.9]):
+            yield wait_s
+            yield from shot("06%s_ink_showcase" % "cdefg"[i])
 
     # ---------------- Switchblade ----------------
     yield from give("DA_Card_Switchblade")
