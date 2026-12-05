@@ -174,7 +174,7 @@ class Level:
         # 90 deg horizontal FOV at 16:9: the long side along the screen's width, the short one along its height.
         along_x = (x1 - x0) >= (y1 - y0)
         need = max(max(x1 - x0, y1 - y0) / 2.0, min(x1 - x0, y1 - y0) / 2.0 * 16 / 9)
-        return {"name": "90_overview", "pos": ((x0 + x1) / 2, (y0 + y1) / 2, top + need * 1.1 + 5),
+        return {"name": "90_overview", "pos": ((x0 + x1) / 2, (y0 + y1) / 2, top + need * 0.6 + 5),
                 "yaw": 0.0 if along_x else 90.0, "pitch": -89.0}
 
     def move(self, kind, length=0.0, dz=0.0, note=""):

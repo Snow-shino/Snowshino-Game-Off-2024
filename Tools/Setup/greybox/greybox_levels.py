@@ -40,7 +40,7 @@ def precinct_below():
     L = Level("L_2-0", "Roll Call", "The Precinct Below", 2, "precinct", kill_z=-8.0)
     W = 5.0  # half width of the big rooms
     # Flood water under everything (no collision: you sink through it and die at kill z).
-    L.box(-20, 150, -30, 30, -1.6, -1.5, "water", "FloodWater")
+    L.box(-20, 150, -30, 30, -2.7, -2.6, "water", "FloodWater")
 
     # --- Lobby -------------------------------------------------------------------------------------
     L.floor(-2, 14, -W, W, name="Lobby_Floor")

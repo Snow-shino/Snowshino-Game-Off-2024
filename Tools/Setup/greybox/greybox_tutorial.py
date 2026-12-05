@@ -8,9 +8,9 @@ from greybox_layout import Level
 
 
 def _tut(level_id, name, idx):
-    L = Level(level_id, name, "Intake", 1, "intake", kill_z=-8.0)
+    L = Level(level_id, name, "Intake", 1, "intake", kill_z=-14.0)
     L.folder = "ChT"
-    L.box(-20, 130, -40, 40, -3.1, -3.0, "water", "VoidHaze")
+    L.box(-20, 130, -40, 40, -9.1, -9.0, "water", "VoidHaze")  # below the T-4 pit (-4 m)
     return L
 
 
