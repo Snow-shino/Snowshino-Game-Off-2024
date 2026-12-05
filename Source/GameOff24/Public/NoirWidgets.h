@@ -99,6 +99,8 @@ public:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TitleText;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> LevelNameText;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TimeText;
+	/** "RANK A | S at 0:40.000 (2.31 s faster)". From UNoirRankLibrary. */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> RankText;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> CluesText;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> NextButton;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> RestartButton;

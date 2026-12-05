@@ -13,6 +13,7 @@ Agents start here. **The repository is the memory:** decisions (dated, with who 
 | [CURRENT_GOAL.md](CURRENT_GOAL.md) | Checklist for the current priority; ticked only with evidence |
 | [Features/](Features/README.md) | One pillar per system (movement, cards, enemies, run flow, clues, HUD, menus, levels, look, audio) |
 | [PLAYER_CONTROLLER.md](PLAYER_CONTROLLER.md) | The new C++ player: movement, weapon cards, burn-away, tests |
+| [Features/level-ranks.md](Features/level-ranks.md) | Level ranks: S/A/B/C target times per level, old ranking system notes |
 | [Features/leaderboard.md](Features/leaderboard.md) | Steam leaderboards and local best times: API, Steamworks setup, status |
 | [GAME_SYSTEMS.md](GAME_SYSTEMS.md) | C++ run flow, enemies, clues, saved progress, HUD and menus (2026-12-05) |
 | [MCP_SETUP.md](MCP_SETUP.md) | Unreal MCP (`noirrunner-unreal`, port 8002): connecting and recovery |

@@ -9,6 +9,7 @@
 #include "Components/VerticalBoxSlot.h"
 #include "Components/VerticalBox.h"
 #include "NoirLeaderboardSubsystem.h"
+#include "NoirRankTypes.h"
 
 #define LOCTEXT_NAMESPACE "NoirLeaderboardPanel"
 
@@ -187,8 +188,9 @@ void UNoirLeaderboardPanel::ShowEntries_Implementation(const TArray<FNoirLeaderb
 	{
 		UTextBlock* Row = NoirPanel::MakeText(WidgetTree, FText::GetEmpty(), 18);
 		const FString Rank = Entry.Rank > 0 ? FString::Printf(TEXT("#%d"), Entry.Rank) : FString(TEXT("--"));
-		Row->SetText(FText::FromString(FString::Printf(TEXT("%s   %s   %s"),
-			*Rank, *Entry.PlayerName, *UNoirLeaderboardLibrary::FormatRunTime(Entry.TimeSeconds))));
+		const FString Grade = UNoirRankLibrary::RankToText(UNoirRankLibrary::GetRankForLevel(ResolvedLevelId(), Entry.TimeSeconds).Rank).ToString();
+		Row->SetText(FText::FromString(FString::Printf(TEXT("%s   %s   %s   %s"),
+			*Rank, *Entry.PlayerName, *UNoirLeaderboardLibrary::FormatRunTime(Entry.TimeSeconds), *Grade)));
 		if (Entry.bIsLocalPlayer)
 		{
 			Row->SetColorAndOpacity(LocalPlayerColor);

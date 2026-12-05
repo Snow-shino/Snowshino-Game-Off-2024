@@ -18,6 +18,7 @@
 #include "Misc/Paths.h"
 #include "NoirLeaderboardPanel.h"
 #include "NoirLeaderboardSubsystem.h"
+#include "NoirWidgets.h"
 #include "TimerManager.h"
 #include "UnrealClient.h"
 
@@ -99,6 +100,66 @@ namespace NoirLeaderboardTest
 			}), Delay + 2.f, false);
 		}
 	}
+
+	// Noir.Rank.TestComplete <seconds> [<seconds> ...] [quit]: show the level-complete screen with each
+	// time in turn (2 s apart) and screenshot it to Saved/LeaderboardTest/rank_<seconds>.png.
+	static void RunRankTest(const TArray<FString>& Args, UWorld* World)
+	{
+		APlayerController* PC = World ? World->GetFirstPlayerController() : nullptr;
+		if (!PC)
+		{
+			UE_LOG(LogNoirLeaderboardTest, Error, TEXT("Noir.Rank.TestComplete: no player controller"));
+			return;
+		}
+		const FName LevelId = UNoirLeaderboardSubsystem::GetCurrentLevelId(World);
+		const FString Dir = FPaths::ProjectSavedDir() / TEXT("LeaderboardTest");
+		float Delay = 1.f;
+		for (const FString& Arg : Args)
+		{
+			if (Arg == TEXT("quit"))
+			{
+				continue;
+			}
+			const float Seconds = FCString::Atof(*Arg);
+			TWeakObjectPtr<APlayerController> WeakPC(PC);
+			FTimerHandle ShowHandle, ShotHandle;
+			World->GetTimerManager().SetTimer(ShowHandle, FTimerDelegate::CreateWeakLambda(PC, [WeakPC, LevelId, Seconds]()
+			{
+				if (!WeakPC.IsValid()) { return; }
+				static TWeakObjectPtr<UUserWidget> Previous;
+				if (Previous.IsValid()) { Previous->RemoveFromParent(); }
+				FNoirLevelResult Result;
+				Result.LevelId = LevelId;
+				Result.LevelName = FText::FromName(LevelId);
+				Result.TimeSeconds = Seconds;
+				Result.TimeMilliseconds = UNoirLeaderboardLibrary::SecondsToMs(Seconds);
+				UNoirLevelCompleteWidget* Widget = CreateWidget<UNoirLevelCompleteWidget>(WeakPC.Get(), UNoirLevelCompleteWidget::StaticClass());
+				Widget->AddToViewport(200 + static_cast<int32>(Seconds));
+				Widget->SetResult(Result);
+				Previous = Widget;
+				const FNoirRankResult Rank = UNoirRankLibrary::GetRankForLevel(LevelId, Seconds);
+				UE_LOG(LogNoirLeaderboardTest, Display, TEXT("Rank test %s %.3f s: %s"), *LevelId.ToString(), Seconds,
+					*UNoirRankLibrary::DescribeRank(Rank).ToString());
+			}), Delay, false);
+			World->GetTimerManager().SetTimer(ShotHandle, FTimerDelegate::CreateWeakLambda(PC, [Dir, Seconds]()
+			{
+				const FString File = Dir / FString::Printf(TEXT("rank_%.1f.png"), Seconds);
+				FScreenshotRequest::RequestScreenshot(File, true, false);
+				UE_LOG(LogNoirLeaderboardTest, Display, TEXT("Screenshot %s"), *File);
+			}), Delay + 1.f, false);
+			Delay += 2.f;
+		}
+		if (Args.Contains(TEXT("quit")))
+		{
+			FTimerHandle QuitHandle;
+			World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateWeakLambda(PC, [PC]() { PC->ConsoleCommand(TEXT("quit")); }), Delay + 1.f, false);
+		}
+	}
+
+	static FAutoConsoleCommandWithWorldAndArgs RankCommand(
+		TEXT("Noir.Rank.TestComplete"),
+		TEXT("Noir.Rank.TestComplete <seconds> [<seconds> ...] [quit]: show the level-complete screen for each time and screenshot it."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&RunRankTest));
 
 	static FAutoConsoleCommandWithWorldAndArgs Command(
 		TEXT("Noir.Leaderboard.Test"),

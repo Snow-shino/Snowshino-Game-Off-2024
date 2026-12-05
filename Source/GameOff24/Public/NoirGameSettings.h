@@ -26,6 +26,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Levels")
 	TSoftObjectPtr<UWorld> MainMenuMap;
 
+	/** Rank times for levels that don't set their own RankTargets. */
+	UPROPERTY(Config, EditAnywhere, Category = "Levels")
+	FNoirRankTargets DefaultRankTargets;
+
 	/** Off: a level unlocks once the one before it is finished. */
 	UPROPERTY(Config, EditAnywhere, Category = "Levels")
 	bool bUnlockAllLevels = true;
