@@ -1,0 +1,36 @@
+registered
+tuning DA_Card_TommyGun ammo 40 ability <NoirAbility.RAPID_FIRE: 4> lunge 0.0 air_recoil 85.0 hover 120.0
+tuning DA_Card_BrassKnuckles ammo 8 ability <NoirAbility.SLAM: 2> lunge 1100.0 air_recoil 0.0 hover 0.0
+tuning DA_Card_Switchblade ammo 10 ability <NoirAbility.DASH: 3> lunge 0.0 air_recoil 0.0 hover 0.0
+tuning DA_Card_Revolver ammo 6 ability <NoirAbility.DOUBLE_JUMP: 1> lunge 0.0 air_recoil 0.0 hover 0.0
+screenshot E:/GAMEDEV/NoirRunner_weapons/Saved/Tests/UserDir/Saved/Tests\weapons/01_tommy_ground_run_and_gun.png 1280x722
+RESULT tommy_ground_no_recoil PASS run speed 900 -> 900 while firing
+screenshot E:/GAMEDEV/NoirRunner_weapons/Saved/Tests/UserDir/Saved/Tests\weapons/02_tommy_air_fire_forward.png 1280x722
+screenshot E:/GAMEDEV/NoirRunner_weapons/Saved/Tests/UserDir/Saved/Tests\weapons/03_tommy_air_fire_backward.png 1280x722
+TOMMY {'baseline': {'vx_before': 930, 'vx_after': 930, 'vz_before': 0, 'vz_after': 0, 'min_vz': -740, 'dz': -90, 'dx': 771, 'still_airborne': False, 'ammo_left': 73}, 'fire_forward': {'vx_before': -5, 'vx_after': -5, 'vz_before': -120, 'vz_after': -120, 'min_vz': -120, 'dz': -14, 'dx': 427, 'still_airborne': True, 'ammo_left': 102}, 'fire_backward': {'vx_before': 1695, 'vx_after': 1695, 'vz_before': -118, 'vz_after': -118, 'min_vz': -120, 'dz': 84, 'dx': 1272, 'still_airborne': True, 'ammo_left': 131}}
+RESULT tommy_air_forward_pushes_back PASS vx after 1 s: baseline 930, firing forward -5
+RESULT tommy_air_backward_pushes_further PASS distance in the window: baseline 771, firing backward 1272 cm (vx 1695 vs 930)
+RESULT tommy_air_backward_lifts_and_hovers PASS height change: baseline -90, firing backward 84 cm; slowest fall -120 cm/s
+RESULT tommy_air_backward_stays_up PASS {'vx_before': 1695, 'vx_after': 1695, 'vz_before': -118, 'vz_after': -118, 'min_vz': -120, 'dz': 84, 'dx': 1272, 'still_airborne': True, 'ammo_left': 131}
+RESULT tommy_hover_while_sweeping PASS airborne True after 1.2 s sweeping fire, slowest fall -120
+screenshot E:/GAMEDEV/NoirRunner_weapons/Saved/Tests/UserDir/Saved/Tests\weapons/04_knuckles_punch_lunge.png 1280x722
+RESULT knuckles_punch_lunges PASS standing punch: speed 0 -> 1100, moved 124 cm
+RESULT knuckles_8_punches_then_burn PASS ammo 8, punches 8, burned True, then DA_Card_Cigar
+enemies 3 [('BP_NoirEnemy_C_3', <Struct 'Vector' (0x00000185DE4D65E0) {x: -1200.000000, y: -500.000000, z: 100.000000}>), ('BP_NoirEnemy_C_4', <Struct 'Vector' (0x00000185DE4D6950) {x: -1200.000000, y: 500.000000, z: 100.000000}>), ('BP_NoirEnemy_C_5', <Struct 'Vector' (0x00000185DE4D44C0) {x: -600.000000, y: 0.000000, z: 100.000000}>)]
+RESULT knuckles_punch_kills PASS enemy dead True
+screenshot E:/GAMEDEV/NoirRunner_weapons/Saved/Tests/UserDir/Saved/Tests\weapons/05_knuckles_slam_ring.png 1280x722
+screenshot E:/GAMEDEV/NoirRunner_weapons/Saved/Tests/UserDir/Saved/Tests\weapons/06_knuckles_slam_ring_late.png 1280x722
+RESULT knuckles_air_slam PASS slam vz -3626, ring spawned True, enemy 300 cm away dead True
+RESULT knuckles_slam_burns PASS then DA_Card_Cigar, rings left 0
+screenshot E:/GAMEDEV/NoirRunner_weapons/Saved/Tests/UserDir/Saved/Tests\weapons/07_knife_dash.png 1280x722
+RESULT knife_dash_straight_line PASS dash 895 cm, peak speed 3400, height wobble 0.0 cm (start z 94)
+RESULT knife_dash_burns PASS DA_Card_Cigar
+RESULT knife_stab_kills PASS enemy dead True
+no live enemy left for the dash-through check (all killed above)
+screenshot E:/GAMEDEV/NoirRunner_weapons/Saved/Tests/UserDir/Saved/Tests\weapons/08_revolver_held.png 1280x722
+RESULT revolver_6_shots_then_burn PASS ammo 6, shots 6, burned True, then DA_Card_Cigar
+double jump: pending launch None, frame 0.020 s
+screenshot E:/GAMEDEV/NoirRunner_weapons/Saved/Tests/UserDir/Saved/Tests\weapons/09_revolver_double_jump.png 1280x722
+RESULT revolver_double_jump PASS vz 115 -> 1050, rose another 351 cm
+RESULT revolver_double_jump_burns PASS DA_Card_Cigar
+DONE 17 / 17 passed
