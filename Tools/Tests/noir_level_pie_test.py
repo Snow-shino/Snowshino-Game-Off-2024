@@ -1,5 +1,5 @@
 # Scripted PIE check that a real level runs on the C++ systems (after Tools/Setup/noir_migrate_level.py).
-#   UnrealEditor.exe GameOff24.uproject <level path> -userdir=<own dir> -ExecCmds="py Tools/Tests/noir_level_pie_test.py <level path>"
+#   UnrealEditor.exe GameOff24.uproject -nosound <level path> -userdir=<own dir> -ExecCmds="py Tools/Tests/noir_level_pie_test.py <level path>"
 # Checks: NoirGameMode + BP_NoirPlayer, enemies counted = enemies placed, no old Blueprint actors left, run starts,
 # every enemy killed with the revolver (teleport to a clear spot near it, aim, shoot), every clue collected,
 # finish reached -> Completed. Teleporting makes this a functional check, not a movement check; the log notes how

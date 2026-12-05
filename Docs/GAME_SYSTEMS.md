@@ -16,7 +16,7 @@
 | Real levels (`noir_migrate_level.py` + `noir_level_pie_test.py`) | **PASS** 2026-12-05: all 10 game levels (`L_0-0`…`L_1-5`) switched; each 10/10 in PIE (start, every enemy killed with the revolver, clues, finish, `OnLevelCompleted`). Per-level counts in [Features/levels.md](Features/levels.md) | `<userdir>/Saved/Tests/levels/<level>/`; contact sheets on branch `claude/evidence-run-flow` |
 | Standalone start (`-game`, `noir_standalone_start_test.py`) | **PASS** 2026-12-05, 2/2: opens on `L_MainMenu`, Play opens `L_0-0` with `BP_NoirPlayer` | `<userdir>/Saved/Tests/standalone/` |
 | B&W cel merge (PR 8, `dded488`) | **PASS** 2026-12-05: merged into this branch; the 10 maps conflicted (binary), took the B&W versions and re-ran `noir_migrate_level.py`; level PIE all pass again | merge `1de91fe` |
-| Tutorial tips (`ANoirTutorialTrigger`, tutorial card pickups) | **PASS** 2026-12-05: `L_0-2` slide tip 6/6 (walk in â†’ tip shows, game paused, timer holds; Continue closes; standing run stops 1715 cm past the tip, a slide gets 6106 cm, under the low obstacle); card tips `DA_Card_Revolver` (`L_0-1`) and `DA_Card_Switchblade` (`L_1-0`) show their text | `Tools/Tests/noir_tutorial_pie_test.py`, `<userdir>/Saved/Tests/tutorial/<level>/` |
+| Tutorial tips (`ANoirTutorialTrigger`, tutorial card pickups) | **PASS** 2026-12-05: `L_0-2` slide tip 6/6 (walk in → tip shows, game paused, timer holds; Continue closes; standing run stops 1715 cm past the tip, a slide gets 6106 cm, under the low obstacle); card tips `DA_Card_Revolver` (`L_0-1`) and `DA_Card_Switchblade` (`L_1-0`) show their text | `Tools/Tests/noir_tutorial_pie_test.py`, `<userdir>/Saved/Tests/tutorial/<level>/` |
 | Enemy death burst | `DA_Enemy_Gunman` `DeathEffectScale` 0.25 (2026-12-05): small puff instead of flakes across the screen; run-flow PIE still 13/13 | run-flow `05_enemy_killed.png` |
 
 Update this table with PASS / FAIL and where the evidence (logs, screenshots) is.
@@ -48,8 +48,8 @@ Design defaults chosen by Claude (tunable, tell Taylor): one-hit death with inst
 | `ANoirEnemyProjectile` | enemy bullet: damages pawns, ignores enemies, pops on walls |
 | `ANoirFinishLine` | exit trigger; opens on clear; `OnOpenChanged` for BP polish |
 | `ANoirClue` + `UNoirClueData` | clue pickup; already-found clues show faded |
-| `UNoirHUDWidget`, `UNoirStartWidget`, `UNoirLevelCompleteWidget`, `UNoirPauseWidget`, `UNoirMainMenuWidget`, `UNoirLevelEntryWidget` | screens; each builds a default layout in code; make a `WBP_` child and name widgets like the `BindWidgetOptional` properties to restyle |
-| `ANoirTutorialTrigger` | tutorial tip in a level (replaces `BP_TutorialSlide`): walk in â†’ `ANoirPlayerController::ShowTutorial` pauses the game and shows `UNoirTutorialWidget` until Continue |
+| `UNoirHUDWidget`, `UNoirStartWidget`, `UNoirLevelCompleteWidget`, `UNoirPauseWidget` (`NoirWidgets.h`); `UNoirMainMenuWidget`, `UNoirLevelEntryWidget`, `UNoirMenuButton`, `UNoirScreenWipeWidget` (`NoirMenuWidgets.h`, noir menu design in [Features/menus.md](Features/menus.md)) | screens; each builds a default layout in code; make a `WBP_` child and name widgets like the `BindWidgetOptional` properties to restyle |
+| `ANoirTutorialTrigger` | tutorial tip in a level (replaces `BP_TutorialSlide`): walk in → `ANoirPlayerController::ShowTutorial` pauses the game and shows `UNoirTutorialWidget` until Continue |
 | `UNoirTestLibrary` | test helpers only (PIE in a sized window, viewport screenshot with UI); no gameplay |
 
 Leaderboard hook: bind `UNoirProgressSubsystem::OnLevelCompletedNative` (C++) or `OnLevelCompleted` (Blueprint). Level id = map short name (`L_1-1`). Best times belong to `UNoirLeaderboardSubsystem` (PR #10), not to this code.

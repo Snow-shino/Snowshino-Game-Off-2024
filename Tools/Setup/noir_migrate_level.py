@@ -1,6 +1,6 @@
 # Moves a level from the old Blueprint systems to the C++ ones (2026-12-05). Re-runnable: a level with no old
 # actors left only gets its game mode checked.
-#   UnrealEditor.exe GameOff24.uproject -userdir=<own dir> -ExecCmds="py Tools/Setup/noir_migrate_level.py /Game/Levels/Ch0/L_0-1 [more levels]"
+#   UnrealEditor.exe GameOff24.uproject -nosound -userdir=<own dir> -ExecCmds="py Tools/Setup/noir_migrate_level.py /Game/Levels/Ch0/L_0-1 [more levels]"
 # Per level:
 #   World Settings GameMode Override -> NoirGameMode (pawn BP_NoirPlayer comes from Project Settings > Noir Runner)
 #   CBP_Enemy             -> BP_NoirEnemy       same spot and facing, feet on the same floor (capsule heights differ)

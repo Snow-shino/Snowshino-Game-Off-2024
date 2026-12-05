@@ -76,4 +76,6 @@ DerivedDataCache/*
 # Affinity Designer lock files and phone photo dumps
 *.afdesign~lock~
 AssetArtwork/*.zip
+
 __pycache__/
+*.pyc

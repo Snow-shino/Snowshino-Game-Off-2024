@@ -16,12 +16,12 @@
 - **Plugins:** PaperZD (Fab, `Engine/Plugins/Marketplace/PaperZD…`) and ActorPalette (`Engine/Plugins/Experimental`) are installed for UE 5.8. PaperZD logs a harmless warning about its own `BasePaperZD.ini` name.
 - **Blueprints:** `-run=CompileAllBlueprints` in 5.8: **0 errors, 0 warnings, 0 failed to load**, both before and after the resave.
 - **Resave:** completed with no errors.
-- **Startup noise:** "Asset Manager settings do not include an entry for assets of type GameFeatureData". It comes from engine plugins and is harmless in the editor, **but it fails the packaged build** (see below).
+- **Startup noise:** "Asset Manager settings do not include an entry for assets of type GameFeatureData". It comes from engine plugins, the same in other 5.8 projects, and is harmless here.
+- **Packaged build (2026-12-04):** that message was fatal for a packaged Win64 Shipping build. Fixed by adding a `GameFeatureData` entry to `[/Script/Engine.AssetManagerSettings]` in `Config/DefaultGame.ini`. BuildCookRun Win64 Shipping now succeeds (cook 0 errors; one PaperZD ini-name warning) and the exe runs into `L_prototype` with HUD and post-process (screenshot `Saved/UpgradeTest/packaged.png`, not committed). While another UE 5.8 editor has Live Coding on, package with `-nocompileeditor -unrealexe="<UE_5.8>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"`.
 
 ## Tested after the upgrade (2026-12-03, recorded 2026-12-04)
 
 - **Level smoke test:** PASS 11/11. Each level loaded in PIE and ran 30 s with no input; HUD shows. Screenshots and logs `Saved/UpgradeTest/` (contact sheet `contact_sheet.png`).
-- **Packaged Win64 Shipping build:** FAIL. Cook exit 25: "Asset Manager settings do not include an entry for assets of type GameFeatureData" (`Saved/UpgradeTest/package.log`). The editor shrugs this off, the cook doesn't. Fix options in [TESTING.md](TESTING.md#known-issues).
 - **AllToolsets** Python toolsets fail to start in the editor.
 
 ## Not done / NOT RUN

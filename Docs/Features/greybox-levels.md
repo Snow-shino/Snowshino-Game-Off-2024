@@ -12,15 +12,32 @@
 
 ## Levels
 
-| Level | Chapter (Case Files) | Case | Route |
-|---|---|---|---|
-| `/Game/Levels/Ch2/L_2-0` "Roll Call" | The Precinct Below | Desk sergeant, pen through the eye | lobby → jump → front desk → filing-cabinet wall run over the flood → bullpen (case board clue, suspects, mezzanine with clue B + switchblade) → slide under the collapsed ceiling → drop into the evidence vault → floating desks (or a dash) → interrogation room, elevator exit |
-| `/Game/Levels/Ch3/L_3-0` "Plot Twist" | Neon Graveyard | Priest buried face down | crypt roof → drop onto the tombstone roof → right turn, alley wall run between two mausoleum towers → chapel roof (altar clue, suspects, bell tower with clue B + switchblade) → slide under the fallen arch → descending slabs → crypt row → gate wall run (or dash) → cemetery gate |
-| `L_4-0` "Room 1313" | The Infinite Hotel | (layout written, not built yet) | the same square hallway three times, each lap one floor down through a hole; the painting that changed between laps is the clue; lap 3's floor is broken (wall runs) |
-| `L_5-0` "Last Call" | Speakeasy Inferno | (layout written, not built yet) | balcony → chandeliers over the fire pit → bar + VIP booth → stage → crate stairs → catwalk with a wall run → office |
-| `L_6-0` "Last Stop" | The Morgue Express | (layout written, not built yet) | five train cars: luggage, drawers (slide under a gurney), dining (suspects), flatcar (crate clue), engine |
+Play order in Case Files (Claude, 2026-12-05): **Intake** (tutorial, new) → the jam's Chapter 0 and 1 as they were → the purgatory chapters 2–6, getting harder. The Morgue Express and The Infinite Hotel swapped places (2026-12-05) so the 14-enemy hotel loop is the finale. Rank times on the `+Levels` lines are placeholders from the route length (`Level.rank_targets()`: route at 10 m/s + 0.6 s per enemy + 1.5 s per clue); Taylor tunes them after playing. `Tools/Setup/greybox/greybox_config.py` rewrites those lines.
 
-All are listed in *Project Settings > Noir Runner > Levels* with their chapter name, so the Case Files menu (PR 13) shows one column per map.
+**Intake** (Taylor, 2026-12-05: "give a tutorial on the first one, so like no weapon pickups on the first level, and then just getting used to movement, kind of like how Neon White does it ... little tutorials on each one, gradually increasing difficulty"). One new thing per level, a tip (`ANoirTutorialTrigger`) right before it, then you use it straight away:
+
+| Level | Teaches | Enemies |
+|---|---|---|
+| `/Game/Levels/ChT/L_T-1` "First Night" | run, jump, slide under beams, wall run, wall to wall. **No cards, no enemies** (the exit is open from the start) | none |
+| `L_T-2` "Six Bullets" | revolver: shoot; right click = double jump up a 3.2 m ledge | gunmen |
+| `L_T-3` "Cut Corners" | switchblade: stab; dash across an 11 m gap; a dash through three in a row | gunmen |
+| `L_T-4` "Knuckle Down" | brass knuckles: punch lunge; ground slam from a balcony into a crowd | gunmen + first strafer |
+| `L_T-5` "Typewriter" | tommy gun: hold fire; air recoil | gunmen + tommy-gun goons |
+| `L_T-6` "Open and Shut" | the first case: one clue, one killer | 3 suspects + a strafer |
+
+Tutorial levels are the only ones where a card ability is required (the card sits right before the spot; R restarts if it was wasted).
+
+**Purgatory chapters** (one level each):
+
+| Level | Chapter | Case | Route | Enemy types |
+|---|---|---|---|---|
+| `/Game/Levels/Ch2/L_2-0` "Roll Call" | The Precinct Below | Desk sergeant, pen through the eye | lobby → front desk → filing-cabinet wall run over the flood → bullpen (case board clue, suspects, mezzanine with clue B + switchblade) → slide under the collapsed ceiling → evidence vault → floating desks (or a dash) → interrogation room | gunmen, strafers |
+| `/Game/Levels/Ch3/L_3-0` "Plot Twist" | Neon Graveyard | Priest buried face down | crypt roof → tombstone roof → alley wall run between mausoleum towers → chapel roof (altar clue, bell tower clue B) → slide under the fallen arch → slabs → crypt row → gate wall run (or dash) | + a sniper, a tommy-gun goon |
+| `/Game/Levels/Ch4/L_4-0` "Last Stop" | The Morgue Express | Brakeman nailed into a coffin | five train cars: luggage, drawers (slide under a gurney), dining (suspects), flatcar (crate clue), engine | strafers, tommy-gun goons |
+| `/Game/Levels/Ch5/L_5-0` "Last Call" | Speakeasy Inferno | Torch singer's voice cut out | balcony → chandeliers over the fire pit → bar + VIP booth → stage → crate stairs → catwalk wall run → office | all four |
+| `/Game/Levels/Ch6/L_6-0` "Room 1313" | The Infinite Hotel | Night manager out the window | the same square hallway three times, one floor down through a hole each lap; the painting that changed is the clue; lap 3's floor is broken (wall runs) | all four, 14 enemies |
+
+Enemy types: [enemies.md](enemies.md) (2026-12-05 log).
 
 ## Files
 

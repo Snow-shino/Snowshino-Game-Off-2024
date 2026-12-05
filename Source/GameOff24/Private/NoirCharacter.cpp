@@ -9,6 +9,7 @@
 #include "GameFramework/PlayerController.h"
 #include "InputActionValue.h"
 #include "NoirCardComponent.h"
+#include "NoirCardData.h"
 #include "NoirGameMode.h"
 #include "NoirHealthComponent.h"
 #include "NoirMovementComponent.h"
@@ -47,6 +48,14 @@ ANoirCharacter::ANoirCharacter(const FObjectInitializer& ObjectInitializer)
 	HotHands->SetCastShadow(false);
 	HotHands->SetHiddenInGame(true);
 
+	// Stencil 2 = drawn unlit in true colour by the B&W cel post process (Docs/BW_CEL_POSTPROCESS.md),
+	// so Taylor's ink hands stay readable instead of being crushed into the dark bands.
+	for (UPaperFlipbookComponent* Layer : { Hands.Get(), HotHands.Get() })
+	{
+		Layer->SetRenderCustomDepth(true);
+		Layer->SetCustomDepthStencilValue(2);
+	}
+
 	CardComponent = CreateDefaultSubobject<UNoirCardComponent>(TEXT("Cards"));
 
 	Health = CreateDefaultSubobject<UNoirHealthComponent>(TEXT("Health"));
@@ -64,6 +73,21 @@ void ANoirCharacter::BeginPlay()
 	CardComponent->SetFlipbooks(Hands, HotHands);
 	Camera->SetFieldOfView(BaseFOV);
 	Health->OnDied.AddDynamic(this, &ANoirCharacter::HandleDied);
+	CardComponent->OnSlamLanded.AddDynamic(this, &ANoirCharacter::HandleSlamLanded);
+	CameraBaseZ = Camera->GetRelativeLocation().Z;
+}
+
+void ANoirCharacter::AddCameraImpact(float DownCm)
+{
+	CameraImpact = FMath::Max(CameraImpact, DownCm);
+}
+
+void ANoirCharacter::HandleSlamLanded(UNoirCardData* Card)
+{
+	if (Card)
+	{
+		AddCameraImpact(Card->SlamCameraKick);
+	}
 }
 
 void ANoirCharacter::FellOutOfWorld(const UDamageType& DmgType)
@@ -243,6 +267,22 @@ void ANoirCharacter::Tick(float DeltaSeconds)
 	const float SpeedAlpha = FMath::Clamp((Speed - Move->MaxWalkSpeed) / FMath::Max(1.f, SpeedForMaxFOV - Move->MaxWalkSpeed), 0.f, 1.f);
 	const float TargetFOV = FMath::Lerp(BaseFOV, MaxFOV, SpeedAlpha);
 	Camera->SetFieldOfView(FMath::FInterpTo(Camera->FieldOfView, TargetFOV, DeltaSeconds, FOVInterpSpeed));
+
+	// Impact dip (slam): drop instantly, spring back.
+	if (CameraImpact > 0.01f)
+	{
+		CameraImpact = FMath::FInterpTo(CameraImpact, 0.f, DeltaSeconds, ImpactRecoverSpeed);
+		FVector Rel = Camera->GetRelativeLocation();
+		Rel.Z = CameraBaseZ - CameraImpact;
+		Camera->SetRelativeLocation(Rel);
+	}
+	else if (CameraImpact != 0.f)
+	{
+		CameraImpact = 0.f;
+		FVector Rel = Camera->GetRelativeLocation();
+		Rel.Z = CameraBaseZ;
+		Camera->SetRelativeLocation(Rel);
+	}
 
 	// Tilt away from the wall while wall running.
 	const float TargetRoll = -Move->GetWallRunSide() * WallRunCameraRoll;

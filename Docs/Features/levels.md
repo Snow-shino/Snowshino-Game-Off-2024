@@ -8,7 +8,7 @@
 |---|---|---|---|
 | `L_0-0` | 0 / 1 / 1 / 0 | PASS 10/10 | No enemies: the finish is open from the start |
 | `L_0-1` | 6 / 1 / 1 / 2 + 1 tutorial (Revolver) | PASS 10/10 | Has a case (`DA_Case_L_0-1`, 3 of the 6 enemies are suspects; [cases.md](cases.md)), level test re-run 10/10 2026-12-05 |
-| `L_0-2` | 4 / 1 / 1 / 7 + slide tip | PASS 10/10 | `BP_TutorialSlide` â†’ `NoirTutorialTrigger` (same spot and text); tip test 6/6: shows, pauses, slide gets under the obstacle a standing run stops at |
+| `L_0-2` | 4 / 1 / 1 / 7 + slide tip | PASS 10/10 | `BP_TutorialSlide` → `NoirTutorialTrigger` (same spot and text); tip test 6/6: shows, pauses, slide gets under the obstacle a standing run stops at |
 | `L_0-3` | 3 / 1 / 1 / 5 | PASS 10/10 | Enemies sit 25 cm into the floor (as the old ones did) |
 | `L_1-0` | 5 / 2 / 0 / 6 + 1 tutorial (Switchblade) | PASS 10/10 | Two finish lines, no clue (as before) |
 | `L_1-1` | 3 / 1 / 1 / 5 | PASS 10/10 | |
@@ -34,7 +34,7 @@ Earlier: 11 levels load and run 30 s in 5.8 with no input: smoke test 11/11 PASS
 | `L_0-0` | finish | clue at (-1030, 3170, 1830): fell |
 | `L_0-1` | 4 of 6 enemies, finish | first enemy (stalled 15 m from it); clue (stalled 72 m away); enemy 2 (fell) |
 | `L_0-2` | none | clue (stalled 593 m away); every enemy and the finish: fell off the platforms |
-| `L_0-3`, `L_1-1` â€¦ `L_1-5` | none | every target: fell off the first platforms within 2â€“3 s |
+| `L_0-3`, `L_1-1` … `L_1-5` | none | every target: fell off the first platforms within 2–3 s |
 | `L_1-0` | 4 of 5 enemies | enemy 5 (fell); finish (stalled 33 m short) |
 
 What this tells: the levels are gap-jumping routes the bot cannot time, so most "fell" lines mean "needs a real jump", not "unreachable". Two findings stand out and need Taylor's eye:
