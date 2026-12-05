@@ -1,6 +1,8 @@
-// Base class for a leaderboard widget (level-complete screen, level select).
-// Make a WBP child, add a VerticalBox named "EntryList" (and optionally a TextBlock "StatusText"),
-// and it fills itself with "#3  name  1:02.345" rows. Override ShowEntries in the WBP for custom rows.
+// Leaderboard widget (level-complete screen, level select).
+// Works as-is: CreateWidget(UNoirLeaderboardPanel) builds a default layout in C++ (title, Global /
+// Around You / Friends tabs, status line, rows). For a styled version make a WBP child with a
+// VerticalBox named "EntryList" (and optionally a TextBlock "StatusText"); the C++ layout is then
+// skipped. Override ShowEntries in the WBP for custom rows.
 // Presentation only: it reads from UNoirLeaderboardSubsystem and owns no times.
 
 #pragma once
@@ -13,7 +15,7 @@
 class UVerticalBox;
 class UTextBlock;
 
-UCLASS(Abstract)
+UCLASS(Blueprintable)
 class GAMEOFF24_API UNoirLeaderboardPanel : public UUserWidget
 {
 	GENERATED_BODY()
@@ -43,6 +45,7 @@ public:
 	void SetScope(ENoirLeaderboardScope NewScope);
 
 protected:
+	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
 
@@ -56,7 +59,24 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UTextBlock> StatusText;
 
+	/** Only in the C++ default layout. */
+	UPROPERTY(Transient)
+	TObjectPtr<UTextBlock> TitleText;
+
 private:
+	/** Builds the default layout when no WBP layout exists. */
+	void BuildDefaultLayout();
+	void UpdateTitle();
+
+	UFUNCTION()
+	void OnGlobalTab() { SetScope(ENoirLeaderboardScope::Global); }
+
+	UFUNCTION()
+	void OnAroundTab() { SetScope(ENoirLeaderboardScope::AroundPlayer); }
+
+	UFUNCTION()
+	void OnFriendsTab() { SetScope(ENoirLeaderboardScope::Friends); }
+
 	UFUNCTION()
 	void HandleUploadFinished(FName UploadedLevel, bool bSuccess, int32 GlobalRank);
 

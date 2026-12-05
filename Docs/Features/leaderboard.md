@@ -11,7 +11,7 @@ Taylor (2026-12-05): "Have a leaderboard system ready for Steam. It won't be onl
 | Automation tests `NoirRunner.Leaderboard.*` | PASS 3/3 (headless, 2026-12-05); movement tests still PASS 3/3 |
 | Hooked to level complete | Source written: binds `UNoirProgressSubsystem::OnLevelCompletedNative` (PR #11) when that header is present (`__has_include`), so it compiles with or without it. Test merge with PR #11 (a5469e4) built and passed 9/9 `NoirRunner` tests on the PC, 2026-12-05. Merging both gives textual conflicts in `DefaultEngine.ini`, `Docs/README.md` and `GameOff24.Build.cs`: keep both sides. Until the new run flow is used, the Blueprint `GM_Runner` can call `SubmitRunTimeForCurrentLevel`. |
 | Steam tested (App ID 480) | NOT RUN: needs a Standalone or packaged game with Steam running. Headless run loaded Steam SDK 1.64 and fell back to offline as designed (no Steam client). |
-| Leaderboard widget asset (`WBP_*`) | Not made; C++ base `UNoirLeaderboardPanel` is ready for it. |
+| Leaderboard screen | `UNoirLeaderboardPanel` builds its own layout in C++ (title, Global / Around you / Friends tabs, status line, rows) when created without a WBP. A styled `WBP_` child is optional. |
 
 ## Owner and contract
 
@@ -22,7 +22,7 @@ Taylor (2026-12-05): "Have a leaderboard system ready for Steam. It won't be onl
 - **Steam:** one board per level, named `NoirRunner_<LevelId>` (prefix is config `BoardNamePrefix`), created on the first upload with sort **ascending**, display **time (ms)**, upload method **KeepBest**. Score = milliseconds.
 - **Reading:** `QueryLeaderboard` / Blueprint node **Query Noir Leaderboard** with scope `Global` (top N), `AroundPlayer` (N above and below you) or `Friends`. Offline it returns one row: your local best, rank 0, `bOnline` false.
 - **Outputs:** `OnRunSubmitted(LevelId, TimeSeconds, bNewLocalBest)`, `OnUploadFinished(LevelId, bSuccess, GlobalRank)`, `GetLocalBestTime`, `GetLastGlobalRank`, `IsOnline`.
-- **UI:** `UNoirLeaderboardPanel` (abstract `UUserWidget`). Make a `WBP_` child with a `VerticalBox` named `EntryList` and optionally a `TextBlock` named `StatusText`; call `SetScope` from three tab buttons. Override `ShowEntries` to draw styled rows. Widgets never store times.
+- **UI:** `UNoirLeaderboardPanel` (`UUserWidget`). `CreateWidget` it directly for the default C++ layout, or make a `WBP_` child with a `VerticalBox` named `EntryList` and optionally a `TextBlock` named `StatusText`; call `SetScope` from three tab buttons. Override `ShowEntries` to draw styled rows. Widgets never store times.
 
 ## Files
 
@@ -39,6 +39,11 @@ OnlineSubsystemSteam starts the Steam API (`SteamAPI_Init`) and pumps callbacks 
 3. Optional but tidy: in **Stats & Achievements → Leaderboards**, create one board per level named `NoirRunner_<map name>` (e.g. `NoirRunner_L_1-1`), sort **Ascending**, display **Time (milliseconds)**, *Writes: Trusted* left off. The game also creates missing boards on first upload, so this is only needed to set community visibility or names. Publish the changes.
 4. Packaged builds outside Steam need a `steam_appid.txt` with the App ID next to the `.exe` (Development builds write it automatically). Shipping through Steam doesn't need it.
 5. No anti-cheat: times are client-reported. If cheating shows up, enable "Writes: Trusted" and move uploads to a server, which is out of scope now.
+
+## Dev test command
+
+`Noir.Leaderboard.Test <seconds> [quit]` (not in Shipping, `Private/NoirLeaderboardDebug.cpp`): submits a run for the loaded level, opens the panel, screenshots each tab to `Saved/LeaderboardTest/`, logs the rows. Example, with Steam open:
+`UnrealEditor.exe GameOff24.uproject /Game/Levels/Test/L_MoveTest -game -windowed -ResX=1280 -ResY=720 -ExecCmds="Noir.Leaderboard.Test 42.5 quit"`
 
 ## Required validation
 
