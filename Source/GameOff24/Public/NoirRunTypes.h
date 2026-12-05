@@ -22,6 +22,20 @@ enum class ENoirRunPhase : uint8
 	Failed
 };
 
+/** How this level's murder case ended (Docs/Features/cases.md). */
+UENUM(BlueprintType)
+enum class ENoirCaseOutcome : uint8
+{
+	/** The level has no case. */
+	None,
+	/** Killer still out there. */
+	Open,
+	/** You got the killer. */
+	Closed,
+	/** You killed the wrong one; the killer slipped away. */
+	Cold
+};
+
 /** One playable level, in play order. Listed in Project Settings > Game > Noir Runner. */
 USTRUCT(BlueprintType)
 struct FNoirLevelInfo
@@ -79,6 +93,19 @@ struct FNoirLevelResult
 	/** Clues placed in the level. */
 	UPROPERTY(BlueprintReadOnly, Category = "Result")
 	int32 CluesTotal = 0;
+
+	// ---------- Case (added 2026-12-05; fields above unchanged, the leaderboard binds to them) ----------
+
+	UPROPERTY(BlueprintReadOnly, Category = "Result|Case")
+	ENoirCaseOutcome CaseOutcome = ENoirCaseOutcome::None;
+
+	/** The real killer's name (shown on the complete screen, closed or cold). */
+	UPROPERTY(BlueprintReadOnly, Category = "Result|Case")
+	FText CulpritName;
+
+	/** Seconds a cold case added. Already included in TimeSeconds / TimeMilliseconds. */
+	UPROPERTY(BlueprintReadOnly, Category = "Result|Case")
+	double PenaltySeconds = 0.0;
 };
 
 namespace NoirRun

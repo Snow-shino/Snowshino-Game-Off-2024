@@ -15,6 +15,8 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "NoirCardComponent.h"
 #include "NoirCardData.h"
+#include "NoirCaseComponent.h"
+#include "NoirCaseData.h"
 #include "NoirGameMode.h"
 #include "NoirPlayerController.h"
 #include "NoirProgressSubsystem.h"
@@ -130,14 +132,21 @@ void UNoirHUDWidget::BuildDefaultLayout()
 	AmmoText = MakeText(FText::GetEmpty(), 34);
 	CluesText = MakeText(FText::GetEmpty(), 22, NoirGrey);
 	MessageText = MakeText(FText::GetEmpty(), 30);
+	MessageText->SetAutoWrapText(true);
+	MessageText->SetWrapTextAt(1100.f);
 	CrosshairText = MakeText(FText::FromString(TEXT("+")), 28);
+	CaseText = MakeText(FText::GetEmpty(), 22, NoirRed);
+	CaseText->SetJustification(ETextJustify::Left);
+	CluesText->SetJustification(ETextJustify::Left);
 
 	AddAnchored(Root, TimerText, FVector2D(0.5f, 0.f), FVector2D(0.f, 24.f));
 	AddAnchored(Root, EnemiesText, FVector2D(1.f, 0.f), FVector2D(-32.f, 24.f));
 	AddAnchored(Root, CluesText, FVector2D(0.f, 0.f), FVector2D(32.f, 24.f));
+	AddAnchored(Root, CaseText, FVector2D(0.f, 0.f), FVector2D(32.f, 56.f));
 	AddAnchored(Root, CardText, FVector2D(1.f, 1.f), FVector2D(-32.f, -80.f));
 	AddAnchored(Root, AmmoText, FVector2D(1.f, 1.f), FVector2D(-32.f, -32.f));
-	AddAnchored(Root, MessageText, FVector2D(0.5f, 0.35f), FVector2D::ZeroVector);
+	// Under the timer, clear of suspects' labels at eye height.
+	AddAnchored(Root, MessageText, FVector2D(0.5f, 0.f), FVector2D(0.f, 84.f));
 	AddAnchored(Root, CrosshairText, FVector2D(0.5f, 0.5f), FVector2D::ZeroVector);
 }
 
@@ -177,7 +186,8 @@ void UNoirHUDWidget::ShowMessage(const FText& Message)
 		MessageText->SetText(Message);
 		MessageText->SetVisibility(ESlateVisibility::HitTestInvisible);
 	}
-	MessageTimeLeft = MessageDuration;
+	// Clue hints are sentences; give longer messages time to be read.
+	MessageTimeLeft = FMath::Max(MessageDuration, Message.ToString().Len() / 22.f);
 }
 
 void UNoirHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -210,6 +220,10 @@ void UNoirHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 			CluesText->SetText(GM->GetCluesTotal() == 0 ? FText::GetEmpty()
 				: FText::Format(LOCTEXT("Clues", "Clues {0} / {1}"), FText::AsNumber(GM->GetCluesFound()), FText::AsNumber(GM->GetCluesTotal())));
 		}
+		if (CaseText)
+		{
+			CaseText->SetText(BuildCaseLine(GM->Case));
+		}
 	}
 
 	const APawn* Pawn = GetOwningPlayerPawn();
@@ -227,15 +241,54 @@ void UNoirHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 	}
 }
 
+FText UNoirHUDWidget::BuildCaseLine(const UNoirCaseComponent* Case)
+{
+	if (!Case || !Case->HasCase())
+	{
+		return FText::GetEmpty();
+	}
+	switch (Case->GetOutcome())
+	{
+	case ENoirCaseOutcome::Closed:
+		return FText::Format(LOCTEXT("HudClosed", "CASE CLOSED: {0}"), Case->GetCulpritName());
+	case ENoirCaseOutcome::Cold:
+		return LOCTEXT("HudCold", "CASE COLD");
+	case ENoirCaseOutcome::Open:
+		break;
+	default:
+		return FText::GetEmpty();
+	}
+	if (Case->IsCulpritExposed())
+	{
+		return FText::Format(LOCTEXT("HudExposed", "THE KILLER: {0}"), Case->GetCulpritName());
+	}
+	const TArray<FText> Known = Case->GetRevealedTraitLabels();
+	if (Known.Num() == 0)
+	{
+		return FText::Format(LOCTEXT("HudSuspects", "Suspects {0}. Find clues."), FText::AsNumber(Case->GetSuspectsLeft()));
+	}
+	TArray<FString> Words;
+	for (const FText& T : Known)
+	{
+		Words.Add(T.ToString());
+	}
+	return FText::Format(LOCTEXT("HudKiller", "Suspects {0}. Killer: {1}"), FText::AsNumber(Case->GetSuspectsLeft()),
+		FText::FromString(FString::Join(Words, TEXT(", "))));
+}
+
 // ---------- Start prompt ----------
 
 void UNoirStartWidget::BuildDefaultLayout()
 {
 	UCanvasPanel* Root = MakeRootCanvas();
-	UVerticalBox* Column = MakeCentredColumn(Root, 0.35f);
+	UVerticalBox* Column = MakeCentredColumn(Root, 0.6f);
 	LevelNameText = MakeText(FText::GetEmpty(), 48);
 	PromptText = MakeText(LOCTEXT("PressAnyKey", "Press any key to start"), 26, NoirGrey);
+	CaseText = MakeText(FText::GetEmpty(), 24);
+	CaseText->SetAutoWrapText(true);
+	CaseText->SetWrapTextAt(900.f);
 	AddToColumn(Column, LevelNameText, 16.f);
+	AddToColumn(Column, CaseText, 24.f);
 	AddToColumn(Column, PromptText);
 }
 
@@ -249,6 +302,14 @@ void UNoirStartWidget::NativeConstruct()
 			LevelNameText->SetText(Progress->GetCurrentLevelName(this));
 		}
 	}
+	if (CaseText)
+	{
+		const ANoirGameMode* GM = GetNoirGameMode();
+		const UNoirCaseData* Data = GM && GM->Case && GM->Case->HasCase() ? GM->Case->GetCase() : nullptr;
+		CaseText->SetText(Data ? FText::Format(LOCTEXT("StartCase", "{0}\n{1}\n\nKill the killer. Only the killer."), Data->CaseTitle, Data->Brief)
+			: FText::GetEmpty());
+		CaseText->SetVisibility(Data ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	}
 }
 
 // ---------- Level complete ----------
@@ -261,10 +322,14 @@ void UNoirLevelCompleteWidget::BuildDefaultLayout()
 	LevelNameText = MakeText(FText::GetEmpty(), 28, NoirGrey);
 	TimeText = MakeText(FText::GetEmpty(), 64);
 	CluesText = MakeText(FText::GetEmpty(), 24, NoirGrey);
+	CaseText = MakeText(FText::GetEmpty(), 24);
+	CaseText->SetAutoWrapText(true);
+	CaseText->SetWrapTextAt(800.f);
 	AddToColumn(Column, TitleText, 4.f);
 	AddToColumn(Column, LevelNameText, 24.f);
 	AddToColumn(Column, TimeText, 8.f);
-	AddToColumn(Column, CluesText, 24.f);
+	AddToColumn(Column, CluesText, 16.f);
+	AddToColumn(Column, CaseText, 24.f);
 	NextButton = MakeButton(LOCTEXT("Next", "Next case"), Column);
 	RestartButton = MakeButton(LOCTEXT("Retry", "Run it again (R)"), Column);
 	MenuButton = MakeButton(LOCTEXT("Menu", "Main menu"), Column);
@@ -287,6 +352,27 @@ void UNoirLevelCompleteWidget::SetResult(const FNoirLevelResult& InResult)
 	{
 		CluesText->SetText(Result.CluesTotal == 0 ? FText::GetEmpty()
 			: FText::Format(LOCTEXT("CluesResult", "Clues {0} / {1}"), FText::AsNumber(Result.CluesFound), FText::AsNumber(Result.CluesTotal)));
+	}
+	const ANoirGameMode* GM = GetNoirGameMode();
+	const UNoirCaseData* Data = GM && GM->Case ? GM->Case->GetCase() : nullptr;
+	if (TitleText)
+	{
+		TitleText->SetText(Result.CaseOutcome == ENoirCaseOutcome::Cold ? LOCTEXT("TitleCold", "COLD CASE") : LOCTEXT("TitleClosed", "CASE CLOSED"));
+	}
+	if (CaseText)
+	{
+		FText Line;
+		if (Result.CaseOutcome == ENoirCaseOutcome::Closed)
+		{
+			Line = FText::Format(LOCTEXT("ResultClosed", "{0} did it.\n{1}"), Result.CulpritName, Data ? Data->ClosedLine : FText::GetEmpty());
+		}
+		else if (Result.CaseOutcome == ENoirCaseOutcome::Cold)
+		{
+			Line = FText::Format(LOCTEXT("ResultCold", "It was {0}, and they walked. +{1} s\n{2}"), Result.CulpritName,
+				FText::AsNumber(FMath::RoundToInt(Result.PenaltySeconds)), Data ? Data->ColdLine : FText::GetEmpty());
+		}
+		CaseText->SetText(Line);
+		CaseText->SetVisibility(Line.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 	}
 	OnResultSet(Result);
 }

@@ -2,6 +2,8 @@
 
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "NoirCaseComponent.h"
+#include "NoirCaseData.h"
 #include "NoirClue.h"
 #include "NoirClueData.h"
 #include "NoirEnemy.h"
@@ -19,6 +21,7 @@ ANoirGameMode::ANoirGameMode()
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bTickEvenWhenPaused = false;
 	PlayerControllerClass = ANoirPlayerController::StaticClass();
+	Case = CreateDefaultSubobject<UNoirCaseComponent>(TEXT("Case"));
 }
 
 ANoirGameMode* ANoirGameMode::Get(const UObject* WorldContext)
@@ -30,6 +33,9 @@ ANoirGameMode* ANoirGameMode::Get(const UObject* WorldContext)
 void ANoirGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
 {
 	Super::InitGame(MapName, Options, ErrorMessage);
+
+	// Before any level actor begins play, so suspects can bind as they register.
+	Case->LoadCaseForLevel(UNoirProgressSubsystem::GetCurrentLevelId(this));
 
 	// Project Settings > Game > Noir Runner > Player Pawn Class (BP_NoirPlayer) wins over the C++ default,
 	// so levels don't each need a Blueprint game mode just to pick the player.
@@ -72,9 +78,31 @@ void ANoirGameMode::SetPhase(ENoirRunPhase NewPhase)
 	OnRunPhaseChanged.Broadcast(Phase);
 }
 
+bool ANoirGameMode::HasActiveCase() const
+{
+	return Case && Case->HasCase() && Case->GetOutcome() != ENoirCaseOutcome::None;
+}
+
 int32 ANoirGameMode::GetEnemiesRemaining() const
 {
-	return FMath::Max(0, EnemiesTotal - EnemiesKilled);
+	// The case's killer counts as one enemy until the case is closed or goes cold.
+	const int32 KillerLeft = HasActiveCase() && !Case->IsResolved() ? 1 : 0;
+	return FMath::Max(0, EnemiesTotal - EnemiesKilled) + KillerLeft;
+}
+
+int32 ANoirGameMode::GetEnemiesTotal() const
+{
+	return EnemiesTotal + (HasActiveCase() ? 1 : 0);
+}
+
+bool ANoirGameMode::TryBindSuspect(ANoirEnemy* Enemy)
+{
+	if (Case && Case->TryBindSuspect(Enemy))
+	{
+		BroadcastEnemyCount();
+		return true;
+	}
+	return false;
 }
 
 bool ANoirGameMode::CanFinish() const
@@ -89,6 +117,7 @@ void ANoirGameMode::StartRun()
 		return;
 	}
 	RunTime = 0.0;
+	Case->BeginCase();
 	SetPhase(ENoirRunPhase::Running);
 	UE_LOG(LogNoirRun, Log, TEXT("Run started: %d enemies, %d clues."), EnemiesTotal, CluesTotal);
 }
@@ -105,15 +134,23 @@ bool ANoirGameMode::TryCompleteLevel()
 	}
 	if (!CanFinish())
 	{
-		ShowMessage(FText::Format(LOCTEXT("NotCleared", "{0} still standing. Clear them first."),
-			FText::AsNumber(GetEnemiesRemaining())));
+		const bool bOnlyKiller = HasActiveCase() && !Case->IsResolved() && EnemiesTotal == EnemiesKilled;
+		ShowMessage(bOnlyKiller ? LOCTEXT("KillerLoose", "The killer's still in here. Find them first.")
+			: FText::Format(LOCTEXT("NotCleared", "{0} still standing. Clear them first."), FText::AsNumber(GetEnemiesRemaining())));
 		return false;
 	}
 
 	LastResult = FNoirLevelResult();
 	LastResult.LevelId = UNoirProgressSubsystem::GetCurrentLevelId(this);
-	LastResult.TimeSeconds = RunTime;
-	LastResult.TimeMilliseconds = NoirRun::ToMilliseconds(RunTime);
+	if (HasActiveCase())
+	{
+		LastResult.CaseOutcome = Case->GetOutcome();
+		LastResult.CulpritName = Case->GetCulpritName();
+		LastResult.PenaltySeconds = Case->GetPenaltySeconds();
+	}
+	const double FinalTime = RunTime + LastResult.PenaltySeconds;
+	LastResult.TimeSeconds = FinalTime;
+	LastResult.TimeMilliseconds = NoirRun::ToMilliseconds(FinalTime);
 	LastResult.EnemiesKilled = EnemiesKilled;
 	LastResult.CluesFound = CluesThisRun.Num();
 	LastResult.CluesTotal = CluesTotal;
@@ -141,12 +178,17 @@ bool ANoirGameMode::TryCompleteLevel()
 
 void ANoirGameMode::NotifyPlayerDied()
 {
+	FailRun(LOCTEXT("Dead", "Dead."));
+}
+
+void ANoirGameMode::FailRun(const FText& Message)
+{
 	if (Phase == ENoirRunPhase::Completed || Phase == ENoirRunPhase::Failed)
 	{
 		return;
 	}
 	SetPhase(ENoirRunPhase::Failed);
-	ShowMessage(LOCTEXT("Dead", "Dead."));
+	ShowMessage(Message);
 	GetWorldTimerManager().SetTimer(RestartTimer, this, &ANoirGameMode::RestartLevel, FMath::Max(0.01f, RestartDelayAfterDeath));
 }
 
@@ -176,19 +218,40 @@ void ANoirGameMode::RegisterEnemy(ANoirEnemy* Enemy)
 
 void ANoirGameMode::NotifyEnemyKilled(ANoirEnemy* Enemy)
 {
-	const int32 Index = CountedEnemies.IndexOfByKey(Enemy);
-	if (Index == INDEX_NONE)
+	FText Message;
+	if (Enemy && Enemy->IsSuspect())
 	{
-		return; // not counted toward the clear
+		const bool bWasResolved = Case->IsResolved();
+		Message = Case->NotifySuspectKilled(Enemy);
+		if (!bWasResolved && Case->GetOutcome() == ENoirCaseOutcome::Cold
+			&& Case->GetCase() && Case->GetCase()->ColdCasePolicy == ENoirColdCasePolicy::FailRun)
+		{
+			FailRun(Message);
+			return;
+		}
 	}
-	CountedEnemies.RemoveAtSwap(Index);
-	++EnemiesKilled;
+	else
+	{
+		const int32 Index = CountedEnemies.IndexOfByKey(Enemy);
+		if (Index == INDEX_NONE)
+		{
+			return; // not counted toward the clear
+		}
+		CountedEnemies.RemoveAtSwap(Index);
+		++EnemiesKilled;
+	}
 	BroadcastEnemyCount();
 
-	if (IsLevelCleared())
+	if (IsLevelCleared() && !bClearAnnounced)
 	{
-		ShowMessage(LOCTEXT("Cleared", "Room clear. Get to the exit."));
+		bClearAnnounced = true;
+		Message = Message.IsEmpty() ? LOCTEXT("Cleared", "Room clear. Get to the exit.")
+			: FText::Format(LOCTEXT("ClearedAfter", "{0} Get to the exit."), Message);
 		OnLevelCleared.Broadcast();
+	}
+	if (!Message.IsEmpty())
+	{
+		ShowMessage(Message);
 	}
 }
 
@@ -213,7 +276,9 @@ bool ANoirGameMode::CollectClue(UNoirClueData* Clue)
 	}
 	CluesThisRun.Add(Clue);
 	OnClueCollected.Broadcast(Clue, CluesThisRun.Num(), CluesTotal);
-	ShowMessage(FText::Format(LOCTEXT("Clue", "Clue: {0}"), Clue->ClueName));
+	// In a case, the clue's point is what it says about the killer (Docs/Features/cases.md).
+	const FText Hint = HasActiveCase() ? Case->RevealHint() : FText::GetEmpty();
+	ShowMessage(Hint.IsEmpty() ? FText::Format(LOCTEXT("Clue", "Clue: {0}"), Clue->ClueName) : Hint);
 	return true;
 }
 
