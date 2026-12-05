@@ -18,9 +18,9 @@ Tune the look in `MI_BNW_Cel`.
 
 | Stencil | Who |
 |---|---|
-| 1 | `CBP_Enemy` (`FB_Idlef` and `Sprite0`), `BP_Clues`, `BP_EnemyBullet`, old player arms `CBP_Player` |
-| 2 | weapon card pickups `PBP_PickupAbility`, `PBP_PickupAbilityTUT`, `BP_CardPickup` |
+| 1 | `CBP_Enemy` (`FB_Idlef` and `Sprite0`), `BP_Clues`, `BP_EnemyBullet`, old player arms `CBP_Player`; C++ `ANoirEnemy`, `ANoirEnemyProjectile`, `ANoirClue`, `ANoirFinishLine` |
+| 2 | weapon card pickups `PBP_PickupAbility`, `PBP_PickupAbilityTUT`, `BP_CardPickup`, C++ `ANoirCardPickup` (added 2026-12-05 after Taylor saw grey cards in tests); new player hands `BP_NoirPlayer` (C++ `ANoirCharacter`); `ANoirTutorialTrigger` |
 
 To exempt something new, turn on Render CustomDepth Pass and set CustomDepth Stencil Value to 1 or 2 on its visible mesh or sprite component. The project needs `r.CustomDepth=3` (custom depth with stencil), which is already set.
 
-The new player's hands (`BP_NoirPlayer`) are not exempt, so they render in B&W cel.
+The new player's hands are exempt since 2026-12-05 (stencil 2).
