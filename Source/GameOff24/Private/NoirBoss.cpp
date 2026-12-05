@@ -2,6 +2,7 @@
 
 #include "Blueprint/UserWidget.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SphereComponent.h"
 #include "Engine/DamageEvents.h"
 #include "Engine/World.h"
 #include "GameFramework/DamageType.h"
@@ -448,13 +449,15 @@ void ANoirBoss::ExecuteAttack(double Now)
 		const FVector Aim = AimAtPlayer();
 		const FRotator Base = Aim.Rotation();
 		const int32 N = FMath::Max(1, Attack->Count);
+		TArray<ANoirEnemyProjectile*> Volley;
 		for (int32 i = 0; i < N; ++i)
 		{
 			const float Alpha = N > 1 ? float(i) / float(N - 1) - 0.5f : 0.f;
 			FRotator Rot = Base;
 			Rot.Yaw += Alpha * Attack->SpreadDegrees;
-			FireBullet(Rot.Vector(), Attack->ProjectileSpeed);
+			Volley.Add(FireBullet(Rot.Vector(), Attack->ProjectileSpeed));
 		}
+		IgnoreEachOther(Volley);
 		EndAttack(Now);
 		break;
 	}
@@ -464,10 +467,12 @@ void ANoirBoss::ExecuteAttack(double Now)
 		const float StartYaw = GetActorRotation().Yaw + FMath::FRandRange(0.f, 360.f / N);
 		// Chest height of someone standing on the boss's floor, so it has to be jumped.
 		const FVector Origin = GetActorLocation() - FVector(0.f, 0.f, Capsule->GetScaledCapsuleHalfHeight() - RingHeight);
+		TArray<ANoirEnemyProjectile*> Volley;
 		for (int32 i = 0; i < N; ++i)
 		{
-			FireBullet(FRotator(0.f, StartYaw + 360.f * i / N, 0.f).Vector(), Attack->ProjectileSpeed, &Origin);
+			Volley.Add(FireBullet(FRotator(0.f, StartYaw + 360.f * i / N, 0.f).Vector(), Attack->ProjectileSpeed, &Origin));
 		}
+		IgnoreEachOther(Volley);
 		EndAttack(Now);
 		break;
 	}
@@ -634,7 +639,21 @@ FVector ANoirBoss::AimAtPlayer() const
 	return (Player->GetActorLocation() - Muzzle->GetComponentLocation()).GetSafeNormal();
 }
 
-void ANoirBoss::FireBullet(const FVector& Direction, float Speed, const FVector* Origin)
+void ANoirBoss::IgnoreEachOther(const TArray<ANoirEnemyProjectile*>& Volley)
+{
+	for (ANoirEnemyProjectile* A : Volley)
+	{
+		for (ANoirEnemyProjectile* B : Volley)
+		{
+			if (A && B && A != B)
+			{
+				A->Collision->IgnoreActorWhenMoving(B, true);
+			}
+		}
+	}
+}
+
+ANoirEnemyProjectile* ANoirBoss::FireBullet(const FVector& Direction, float Speed, const FVector* Origin)
 {
 	const float UseSpeed = Speed > 0.f ? Speed : BossData->ProjectileSpeed;
 	TSubclassOf<ANoirEnemyProjectile> Class = BossData->ProjectileClass;
@@ -646,7 +665,8 @@ void ANoirBoss::FireBullet(const FVector& Direction, float Speed, const FVector*
 	FActorSpawnParameters Params;
 	Params.Owner = this;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	if (ANoirEnemyProjectile* Bullet = GetWorld()->SpawnActor<ANoirEnemyProjectile>(Class, Start, Direction.Rotation(), Params))
+	ANoirEnemyProjectile* Bullet = GetWorld()->SpawnActor<ANoirEnemyProjectile>(Class, Start, Direction.Rotation(), Params);
+	if (Bullet)
 	{
 		Bullet->Launch(Direction * UseSpeed, BossData->ProjectileDamage);
 	}
@@ -654,6 +674,7 @@ void ANoirBoss::FireBullet(const FVector& Direction, float Speed, const FVector*
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, BossData->ShootSound, Start);
 	}
+	return Bullet;
 }
 
 void ANoirBoss::Summon(int32 Count)
@@ -773,6 +794,20 @@ void ANoirBoss::Relocate()
 		return;
 	}
 	const int32 Num = Arena->BossPoints.Num();
+	if (PointIndex < 0)
+	{
+		// Placed by hand, not moved yet: count the nearest point as the one it stands on, so the first move goes elsewhere.
+		float BestDist = TNumericLimits<float>::Max();
+		for (int32 i = 0; i < Num; ++i)
+		{
+			const float Dist = FVector::DistSquared(Arena->GetBossPoint(i), GetActorLocation());
+			if (Dist < BestDist)
+			{
+				BestDist = Dist;
+				PointIndex = i;
+			}
+		}
+	}
 	int32 Next = 0;
 	if (Num > 1)
 	{

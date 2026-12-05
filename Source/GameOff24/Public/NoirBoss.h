@@ -13,6 +13,7 @@
 
 class ANoirBossArena;
 class ANoirEnemy;
+class ANoirEnemyProjectile;
 class UCapsuleComponent;
 class UNoirBossBarWidget;
 class UPaperFlipbookComponent;
@@ -126,7 +127,9 @@ private:
 	const FNoirBossAttack* GetAttack() const;
 	float Tempo() const;
 
-	void FireBullet(const FVector& Direction, float Speed, const FVector* Origin = nullptr);
+	ANoirEnemyProjectile* FireBullet(const FVector& Direction, float Speed, const FVector* Origin = nullptr);
+	/** Bullets of one volley spawn on top of each other; without this they block each other and pop at once. */
+	static void IgnoreEachOther(const TArray<ANoirEnemyProjectile*>& Volley);
 	FVector AimAtPlayer() const;
 	void Summon(int32 Count);
 	ANoirEnemy* SpawnMinion(const FVector& Spot);

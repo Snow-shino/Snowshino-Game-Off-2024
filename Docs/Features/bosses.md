@@ -5,10 +5,11 @@ Source present 2026-12-05 on branch `claude/project-thread-xgj0im` (stacked on t
 
 | Gate | Result | Evidence |
 |---|---|---|
-| Compile `GameOff24Editor` | NOT RUN | |
-| Automation `NoirRunner.Boss.PhaseIndexForHits` | NOT RUN | |
-| Editor setup `Tools/Setup/noir_boss_setup.py` | NOT RUN | `<saved>/ClaudeScripts/boss_setup_out.txt` |
-| PIE `Tools/Tests/noir_boss_pie_test.py` in `L_BossTest` | NOT RUN | `<saved>/Tests/boss/` |
+| Compile `GameOff24Editor` | PASS 2026-12-05 | `Build.bat ... -NoHotReloadFromIDE`, Result: Succeeded (before and after the fixes below) |
+| Automation `NoirRunner.Boss.PhaseIndexForHits` | PASS 2026-12-05 | `Automation RunTests NoirRunner`: 7/7 Success, exit 0 |
+| Editor setup `Tools/Setup/noir_boss_setup.py` | PASS 2026-12-05 | `<saved>/ClaudeScripts/boss_setup_out.txt`: DONE, L_BossTest 34 actors. First run crashed the editor (post-process struct kept across the level switch); now copied as text |
+| PIE `Tools/Tests/noir_boss_pie_test.py` in `L_BossTest` | PASS 2026-12-05, 16/16 | `<saved>/Tests/boss/boss_results.json`; screenshots 01-10 + contact sheet on branch `claude/evidence-boss`. Run 1 was 13/16: volley bullets (fan, ring) blocked each other and popped at spawn, the first relocate could pick the spot the boss already stood on, the test waited in wall time. All three fixed |
+| Blueprint compile `-run=CompileAllBlueprints` | PASS 2026-12-05 | 0 errors, 0 warnings, 0 failed to load (the 2 commandlet errors are the known GameFeatureData asset-manager ones) |
 | Feel (mouse and keyboard) | NOT RUN | |
 
 ## Design (Taylor, 2026-12-05)

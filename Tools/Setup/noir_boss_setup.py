@@ -190,15 +190,25 @@ def make_assets():
 
 
 def copy_post_process_settings():
-    """Read the noir B&W post process from a real level so the test arena looks like the game."""
+    """Read the noir B&W post process from a real level so the test arena looks like the game.
+
+    Returned as exported text: a settings struct held across the level switch points at
+    objects from the unloaded level and crashed the editor (2026-12-05)."""
     les.load_level("/Game/Levels/Ch0/L_0-0")
     for a in eas.get_all_level_actors():
         if isinstance(a, unreal.PostProcessVolume) and a.get_editor_property("unbound"):
             s = a.get_editor_property("settings")
             p("copied post process from L_0-0", a.get_name())
-            return s
+            return s.export_text()
     p("no unbound post process in L_0-0; using M-Outlinetest + MI_BNW_Cel")
+    return None
+
+
+def make_post_process_settings(text):
     s = unreal.PostProcessSettings()
+    if text:
+        s.import_text(text)
+        return s
     blend = []
     for path in ("/Game/Mats/M-Outlinetest", "/Game/Mats/MI_BNW_Cel"):
         m = load(path)
@@ -248,7 +258,7 @@ def build_map(boss_bp, arena_bp):
     eas.spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0), unreal.Rotator()).set_actor_label("SkyAtmosphere")
     ppv = eas.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0), unreal.Rotator())
     ppv.set_editor_property("unbound", True)
-    ppv.set_editor_property("settings", pp)
+    ppv.set_editor_property("settings", make_post_process_settings(pp))
     ppv.set_actor_label("NoirPostProcess")
 
     # Greybox (Taylor draws the real buildings as flat planes later). Room: x,y -2000..2000, walls 900 high.

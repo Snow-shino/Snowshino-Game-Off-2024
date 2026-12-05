@@ -112,13 +112,21 @@ def wait_for_world(timeout=60.0):
     return False
 
 
+def game_time():
+    w = world()
+    return unreal.GameplayStatics.get_time_seconds(w) if w else 0.0
+
+
 def wait_until(cond, timeout):
-    t = 0.0
-    while t < timeout:
+    """Timeout in game seconds: on the first fight after startup, shader hitches made game time run ~10x
+    slower than wall time and wall-clock waits gave up before the boss had attacked (2026-12-05)."""
+    start = game_time()
+    wall = 0.0
+    while game_time() - start < timeout and wall < timeout * 15.0:
         if cond():
             return True
         yield 0.05
-        t += 0.05
+        wall += 0.05
     return cond()
 
 
