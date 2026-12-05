@@ -9,6 +9,7 @@
 #include "NoirGameSettings.generated.h"
 
 class APawn;
+class UNoirCaseData;
 
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Noir Runner"))
 class GAMEOFF24_API UNoirGameSettings : public UDeveloperSettings
@@ -29,6 +30,10 @@ public:
 	/** Off: a level unlocks once the one before it is finished. */
 	UPROPERTY(Config, EditAnywhere, Category = "Levels")
 	bool bUnlockAllLevels = true;
+
+	/** Murder cases, one per level at most (each names its LevelId). Docs/Features/cases.md. */
+	UPROPERTY(Config, EditAnywhere, Category = "Cases")
+	TArray<TSoftObjectPtr<UNoirCaseData>> Cases;
 
 	/** Pawn ANoirGameMode spawns (BP_NoirPlayer). Empty = the game mode's own DefaultPawnClass. */
 	UPROPERTY(Config, EditAnywhere, Category = "Player")

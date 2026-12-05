@@ -11,6 +11,7 @@
 class ANoirEnemy;
 class ANoirClue;
 class UNoirClueData;
+class UNoirCaseComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FNoirRunPhaseChanged, ENoirRunPhase, NewPhase);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FNoirEnemyCountChanged, int32, Remaining, int32, Total);
@@ -44,6 +45,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Run", meta = (ClampMin = "0"))
 	float RestartDelayAfterDeath = 0.8f;
 
+	/** This level's murder case (empty if the level has none). Docs/Features/cases.md. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Run")
+	TObjectPtr<UNoirCaseComponent> Case;
+
 	// ---------- Events ----------
 
 	UPROPERTY(BlueprintAssignable, Category = "Run|Events") FNoirRunPhaseChanged OnRunPhaseChanged;
@@ -63,7 +68,8 @@ public:
 	/** Seconds since the run started (pauses excluded). */
 	UFUNCTION(BlueprintPure, Category = "Run") double GetRunTime() const { return RunTime; }
 	UFUNCTION(BlueprintPure, Category = "Run") int32 GetEnemiesRemaining() const;
-	UFUNCTION(BlueprintPure, Category = "Run") int32 GetEnemiesTotal() const { return EnemiesTotal; }
+	/** Normal enemies plus one for the case's killer, if the level has a case. */
+	UFUNCTION(BlueprintPure, Category = "Run") int32 GetEnemiesTotal() const;
 	UFUNCTION(BlueprintPure, Category = "Run") bool IsLevelCleared() const { return GetEnemiesRemaining() == 0; }
 	UFUNCTION(BlueprintPure, Category = "Run") bool CanFinish() const;
 	UFUNCTION(BlueprintPure, Category = "Run") int32 GetCluesFound() const { return CluesThisRun.Num(); }
@@ -80,12 +86,16 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Run") void NotifyPlayerDied();
 	/** Reload this level now (the R key). */
 	UFUNCTION(BlueprintCallable, Category = "Run") void RestartLevel();
+	/** The run fails (death, or a cold case under the FailRun rule): message, then the level reloads. */
+	UFUNCTION(BlueprintCallable, Category = "Run") void FailRun(const FText& Message);
 
 	UFUNCTION(BlueprintCallable, Category = "Run") void ShowMessage(const FText& Message);
 
 	// ---------- Registration (enemies and clues call these themselves) ----------
 
 	void RegisterEnemy(ANoirEnemy* Enemy);
+	/** True if the enemy is one of the case's suspects (then don't RegisterEnemy it). */
+	bool TryBindSuspect(ANoirEnemy* Enemy);
 	void NotifyEnemyKilled(ANoirEnemy* Enemy);
 	void RegisterClue(ANoirClue* Clue);
 	/** Returns false if this clue was already taken this run. */
@@ -101,6 +111,8 @@ protected:
 private:
 	void SetPhase(ENoirRunPhase NewPhase);
 	void BroadcastEnemyCount();
+	bool HasActiveCase() const;
+	void CheckCleared();
 
 	ENoirRunPhase Phase = ENoirRunPhase::WaitingToStart;
 	double RunTime = 0.0;
@@ -111,6 +123,8 @@ private:
 
 	int32 CluesTotal = 0;
 	UPROPERTY() TArray<TObjectPtr<UNoirClueData>> CluesThisRun;
+
+	bool bClearAnnounced = false;
 
 	FNoirLevelResult LastResult;
 	FTimerHandle RestartTimer;

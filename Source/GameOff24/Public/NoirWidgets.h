@@ -57,6 +57,8 @@ public:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> CluesText;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> MessageText;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> CrosshairText;
+	/** The case: suspects left and what the clues say about the killer. Empty when the level has no case. */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> CaseText;
 
 	/** Seconds a message stays up. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD") float MessageDuration = 2.f;
@@ -71,6 +73,7 @@ protected:
 private:
 	UFUNCTION() void HandleGameMessage(const FText& Message);
 	UFUNCTION() void HandleEnemyCountChanged(int32 Remaining, int32 Total);
+	static FText BuildCaseLine(const class UNoirCaseComponent* Case);
 	float MessageTimeLeft = 0.f;
 };
 
@@ -83,6 +86,8 @@ class GAMEOFF24_API UNoirStartWidget : public UNoirWidget
 public:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> LevelNameText;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> PromptText;
+	/** Case title and brief. Collapsed when the level has no case. */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> CaseText;
 
 protected:
 	virtual void BuildDefaultLayout() override;
@@ -100,6 +105,8 @@ public:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> LevelNameText;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TimeText;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> CluesText;
+	/** Who did it, the cold-case penalty, and the lead on your own murder. */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> CaseText;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> NextButton;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> RestartButton;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> MenuButton;

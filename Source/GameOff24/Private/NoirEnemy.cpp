@@ -1,6 +1,7 @@
 #include "NoirEnemy.h"
 
 #include "Components/CapsuleComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
@@ -41,6 +42,18 @@ ANoirEnemy::ANoirEnemy()
 	Muzzle->SetRelativeLocation(FVector(50.f, 0.f, 40.f));
 
 	Health = CreateDefaultSubobject<UNoirHealthComponent>(TEXT("Health"));
+
+	SuspectLabel = CreateDefaultSubobject<UTextRenderComponent>(TEXT("SuspectLabel"));
+	SuspectLabel->SetupAttachment(Capsule);
+	SuspectLabel->SetRelativeLocation(FVector(0.f, 0.f, 135.f));
+	SuspectLabel->SetHorizontalAlignment(EHTA_Center);
+	SuspectLabel->SetVerticalAlignment(EVRTA_TextBottom);
+	SuspectLabel->SetWorldSize(22.f);
+	SuspectLabel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	SuspectLabel->SetRenderCustomDepth(true);
+	SuspectLabel->SetCustomDepthStencilValue(1); // keep its colour through the B&W post process
+	SuspectLabel->SetHiddenInGame(true);
+	SuspectLabel->SetVisibility(false);
 }
 
 void ANoirEnemy::OnConstruction(const FTransform& Transform)
@@ -68,9 +81,10 @@ void ANoirEnemy::BeginPlay()
 	}
 	Health->OnDied.AddDynamic(this, &ANoirEnemy::HandleDied);
 
-	if (!EnemyData || EnemyData->bCountsTowardClear)
+	if (ANoirGameMode* GM = ANoirGameMode::Get(this))
 	{
-		if (ANoirGameMode* GM = ANoirGameMode::Get(this))
+		// A case suspect is bound to the case (it counts through the case, not as a normal enemy).
+		if (!GM->TryBindSuspect(this) && (!EnemyData || EnemyData->bCountsTowardClear))
 		{
 			GM->RegisterEnemy(this);
 		}
@@ -133,6 +147,12 @@ void ANoirEnemy::Tick(float DeltaSeconds)
 	// Only fight while the run is on (not before the first key press, not after the finish).
 	const ANoirGameMode* GM = ANoirGameMode::Get(this);
 	if (GM && !GM->IsRunning())
+	{
+		bAlerted = false;
+		return;
+	}
+
+	if (bHoldFire)
 	{
 		bAlerted = false;
 		return;
@@ -204,8 +224,79 @@ void ANoirEnemy::Shoot(const APawn* Target)
 	OnShot();
 }
 
+void ANoirEnemy::SetupAsSuspect(const FText& Name, const FText& TraitsLine, const FLinearColor& Tint)
+{
+	SuspectName = Name;
+	SuspectTraits = TraitsLine;
+	SuspectTint = Tint;
+	SetSuspectState(ENoirSuspectState::Suspect);
+}
+
+void ANoirEnemy::SetSuspectState(ENoirSuspectState NewState, bool bShootBack)
+{
+	SuspectState = NewState;
+	bHoldFire = NewState == ENoirSuspectState::Suspect || NewState == ENoirSuspectState::Cleared
+		|| (NewState == ENoirSuspectState::Exposed && !bShootBack);
+
+	switch (NewState)
+	{
+	case ENoirSuspectState::Suspect:
+	case ENoirSuspectState::Exposed:
+		Sprite->SetSpriteColor(SuspectTint);
+		break;
+	case ENoirSuspectState::Cleared:
+		Sprite->SetSpriteColor(FLinearColor(0.35f, 0.35f, 0.35f, 0.6f));
+		break;
+	case ENoirSuspectState::Fled:
+		// The killer slips away: gone from the level, can't be shot, doesn't block.
+		SetActorTickEnabled(false);
+		SetActorHiddenInGame(true);
+		SetActorEnableCollision(false);
+		break;
+	default:
+		break;
+	}
+	RefreshSuspectLabel();
+	OnSuspectStateChanged(NewState);
+}
+
+void ANoirEnemy::RefreshSuspectLabel()
+{
+	const bool bShow = !IsDead() && (SuspectState == ENoirSuspectState::Suspect || SuspectState == ENoirSuspectState::Cleared
+		|| SuspectState == ENoirSuspectState::Exposed);
+	SuspectLabel->SetVisibility(bShow);
+	SuspectLabel->SetHiddenInGame(!bShow);
+	if (!bShow)
+	{
+		return;
+	}
+	FText Line;
+	FColor Colour = SuspectTint.ToFColor(true);
+	if (SuspectState == ENoirSuspectState::Cleared)
+	{
+		Line = FText::Format(NSLOCTEXT("NoirCase", "LabelCleared", "{0}\n(cleared)"), SuspectName);
+		Colour = FColor(140, 140, 140);
+	}
+	else if (SuspectState == ENoirSuspectState::Exposed)
+	{
+		Line = FText::Format(NSLOCTEXT("NoirCase", "LabelExposed", "{0}\nTHE KILLER"), SuspectName);
+		Colour = FColor(235, 25, 25);
+	}
+	else
+	{
+		Line = FText::Format(NSLOCTEXT("NoirCase", "LabelSuspect", "{0}\n{1}"), SuspectName, SuspectTraits);
+	}
+	SuspectLabel->SetText(Line);
+	SuspectLabel->SetTextRenderColor(Colour);
+}
+
 void ANoirEnemy::HandleDied(AActor* Killer)
 {
+	if (SuspectLabel)
+	{
+		SuspectLabel->SetVisibility(false);
+		SuspectLabel->SetHiddenInGame(true);
+	}
 	GetWorldTimerManager().ClearTimer(ShootAnimTimer);
 	SetActorTickEnabled(false);
 	Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
