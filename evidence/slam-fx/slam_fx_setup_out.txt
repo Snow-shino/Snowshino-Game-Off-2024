@@ -1,0 +1,10 @@
+texture T_FX_InkSplat_01 512 x 512
+texture T_FX_InkSplat_02 512 x 512
+texture T_FX_InkSplat_03 512 x 512
+texture T_FX_InkSplat_04 512 x 512
+texture T_FX_InkRing 512 x 512
+texture T_FX_InkDrop 512 x 512
+material /Game/Niagra/InkSlam/M_FX_Ink expressions 11
+niagara /Game/Niagra/InkSlam/NS_InkSlam <Object '/Game/Niagra/InkSlam/NS_InkSlam.NS_InkSlam' (0x00000159934AB000) Class 'NiagaraSystem'>
+niagara params not readable from Python: NiagaraSystem: Failed to find property 'exposed_parameters' for attribute 'exposed_parameters' on 'NiagaraSystem'
+DONE

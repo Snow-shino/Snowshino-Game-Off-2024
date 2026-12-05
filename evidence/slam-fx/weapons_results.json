@@ -1,0 +1,74 @@
+{
+  "tommy_ground_no_recoil": {
+    "pass": true,
+    "detail": "run speed 900 -> 900 while firing"
+  },
+  "tommy_air_forward_pushes_back": {
+    "pass": true,
+    "detail": "vx after 1 s: baseline 930, firing forward -5"
+  },
+  "tommy_air_backward_pushes_further": {
+    "pass": true,
+    "detail": "distance in the window: baseline 765, firing backward 1297 cm (vx 1780 vs 930)"
+  },
+  "tommy_air_backward_lifts_and_hovers": {
+    "pass": true,
+    "detail": "height change: baseline -94, firing backward 78 cm; slowest fall -120 cm/s"
+  },
+  "tommy_air_backward_stays_up": {
+    "pass": true,
+    "detail": "{'vx_before': 1780, 'vx_after': 1780, 'vz_before': -45, 'vz_after': -45, 'min_vz': -120, 'dz': 78, 'dx': 1297, 'still_airborne': True, 'ammo_left': 131}"
+  },
+  "tommy_hover_while_sweeping": {
+    "pass": true,
+    "detail": "airborne True after 1.2 s sweeping fire, slowest fall -120"
+  },
+  "knuckles_punch_lunges": {
+    "pass": true,
+    "detail": "standing punch: speed 0 -> 1100, moved 136 cm"
+  },
+  "knuckles_8_punches_then_burn": {
+    "pass": true,
+    "detail": "ammo 8, punches 8, burned True, then DA_Card_Cigar"
+  },
+  "knuckles_punch_kills": {
+    "pass": true,
+    "detail": "enemy dead True"
+  },
+  "ink_slam_effect_builds": {
+    "pass": true,
+    "detail": "pieces 38, visible right after impact 15"
+  },
+  "knuckles_air_slam": {
+    "pass": true,
+    "detail": "slam vz -3627, ring spawned True, enemy 300 cm away dead True"
+  },
+  "knuckles_slam_burns": {
+    "pass": true,
+    "detail": "then DA_Card_Cigar, ink effects left 0"
+  },
+  "knife_dash_straight_line": {
+    "pass": true,
+    "detail": "dash 831 cm, peak speed 3400, height wobble 0.0 cm (start z 94)"
+  },
+  "knife_dash_burns": {
+    "pass": true,
+    "detail": "DA_Card_Cigar"
+  },
+  "knife_stab_kills": {
+    "pass": true,
+    "detail": "enemy dead True"
+  },
+  "revolver_6_shots_then_burn": {
+    "pass": true,
+    "detail": "ammo 6, shots 6, burned True, then DA_Card_Cigar"
+  },
+  "revolver_double_jump": {
+    "pass": true,
+    "detail": "vz 125 -> 1050, rose another 352 cm"
+  },
+  "revolver_double_jump_burns": {
+    "pass": true,
+    "detail": "DA_Card_Cigar"
+  }
+}
