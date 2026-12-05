@@ -323,6 +323,14 @@ void UNoirCardComponent::ApplyAttackMovement(const UNoirCardData* Card, const FV
 	}
 	const FNoirAttackMovement& M = Card->AttackMovement;
 	const bool bInAir = Move->IsFalling();
+	if (M.LungeSpeed > 0.f && M.LungeDuration > 0.f)
+	{
+		LungeDir = ComputeDashDirection(AimDir, M.LungeMaxPitchZ);
+		LungeDir.Z = 0.0;
+		LungeDir = LungeDir.GetSafeNormal();
+		LungeHoldSpeed = M.LungeSpeed;
+		LungeTimeLeft = M.LungeDuration;
+	}
 	FVector V = Move->Velocity;
 	V = ComputeLungeVelocity(V, AimDir, M);
 	V = ComputeRecoilVelocity(V, AimDir, M, bInAir);
@@ -337,6 +345,24 @@ void UNoirCardComponent::ApplyAttackMovement(const UNoirCardData* Card, const FV
 	}
 	Move->Velocity = V;
 	UpdateTickEnabled();
+}
+
+void UNoirCardComponent::TickLunge(float DeltaTime)
+{
+	LungeTimeLeft -= DeltaTime;
+	ACharacter* Character = Cast<ACharacter>(GetOwner());
+	UCharacterMovementComponent* Move = Character ? Character->GetCharacterMovement() : nullptr;
+	if (!Move || LungeDir.IsNearlyZero() || DashTimeLeft > 0.f)
+	{
+		LungeTimeLeft = 0.f;
+		return;
+	}
+	// Keep the punch dash going against ground braking (never slows you if you're faster).
+	const double Along = FVector::DotProduct(FVector(Move->Velocity.X, Move->Velocity.Y, 0.0), LungeDir);
+	if (Along < LungeHoldSpeed)
+	{
+		Move->Velocity += LungeDir * (LungeHoldSpeed - Along);
+	}
 }
 
 void UNoirCardComponent::TickHover()
@@ -357,7 +383,7 @@ void UNoirCardComponent::UpdateTickEnabled()
 	const UNoirCardData* Active = GetActiveCard();
 	const bool bHoverCard = (BurstCard && BurstCard->AttackMovement.HoverMaxFallSpeed > 0.f)
 		|| (bTriggerHeld && Active && Active->AttackMovement.HoverMaxFallSpeed > 0.f);
-	SetComponentTickEnabled(bBurning || DashTimeLeft > 0.f || bHoverCard);
+	SetComponentTickEnabled(bBurning || DashTimeLeft > 0.f || LungeTimeLeft > 0.f || bHoverCard);
 }
 
 void UNoirCardComponent::PlayAttackFlipbook(const UNoirCardData* Card)
@@ -675,6 +701,10 @@ void UNoirCardComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 	if (DashTimeLeft > 0.f)
 	{
 		TickDash(DeltaTime);
+	}
+	if (LungeTimeLeft > 0.f)
+	{
+		TickLunge(DeltaTime);
 	}
 	TickHover();
 

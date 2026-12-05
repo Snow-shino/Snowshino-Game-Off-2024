@@ -133,6 +133,7 @@ private:
 	void TickDash(float DeltaTime);
 	void EndDash();
 	void TickHover();
+	void TickLunge(float DeltaTime);
 	void UpdateTickEnabled();
 
 	UPROPERTY() TArray<FNoirHeldCard> Cards;
@@ -157,6 +158,11 @@ private:
 	UPROPERTY() TObjectPtr<UNoirCardData> SlamCard = nullptr;
 
 	FVector LastSlamLocation = FVector::ZeroVector;
+
+	// Punch lunge carry
+	float LungeTimeLeft = 0.f;
+	FVector LungeDir = FVector::ZeroVector;
+	float LungeHoldSpeed = 0.f;
 
 	// Dash
 	float DashTimeLeft = 0.f;

@@ -38,6 +38,10 @@ struct FNoirAttackMovement
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lunge", meta = (ClampMin = "0"))
 	float LungeSpeed = 0.f;
 
+	/** For this long (s) after a punch, ground braking can't drop you below LungeSpeed, so the dash carries you. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lunge", meta = (ClampMin = "0"))
+	float LungeDuration = 0.12f;
+
 	/** Keeps the lunge from launching you into the sky or the floor (Z of the lunge direction). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lunge", meta = (ClampMin = "0", ClampMax = "1"))
 	float LungeMaxPitchZ = 0.25f;
