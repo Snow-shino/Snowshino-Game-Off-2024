@@ -256,13 +256,18 @@ def run():
     yield 0.3
     ammo0 = cards().get_active_ammo()
     v0 = h2(vel())
+    x0 = loc()
     cards().start_attack()
+    # Read the speed right after the punch: ground braking stops a standing lunge within ~0.1 s,
+    # i.e. inside one or two editor frames, so sampling after a yield read 0.
+    v1 = h2(vel())
     yield 0.0
     cards().stop_attack()
-    yield 0.03
-    v1 = h2(vel())
+    yield 0.4
+    moved = h2(loc() - x0)
     yield from shot("04_knuckles_punch_lunge")
-    result("knuckles_punch_lunges", v1 > v0 + 500, "standing punch: speed %.0f -> %.0f" % (v0, v1))
+    result("knuckles_punch_lunges", v1 > v0 + 500 and moved > 20,
+           "standing punch: speed %.0f -> %.0f, moved %.0f cm" % (v0, v1, moved))
     punches = 1
     while not cards().is_burning() and punches < 20:
         yield 0.3
@@ -402,8 +407,20 @@ def run():
     vz0 = vel().z
     z_before = loc().z
     cards().use_ability()
+    # LaunchCharacter applies on the next movement tick, which also adds a frame of gravity (a long
+    # editor frame cost ~200 cm/s). Read the pending launch if Python exposes it.
+    try:
+        vz_launch = move().get_editor_property("pending_launch_velocity").z
+    except Exception:
+        vz_launch = None
+    t_launch = now()
     yield 0.0
     vz1 = vel().z
+    if vz_launch:
+        vz1 = max(vz1, vz_launch)
+    else:
+        vz1 -= move().get_gravity_z() * (now() - t_launch)  # undo the frame of gravity
+    p("double jump: pending launch %s, frame %.3f s" % (vz_launch, now() - t_launch))
     best = loc().z
     t0 = now()
     took = False
