@@ -8,7 +8,7 @@ Source present 2026-12-05 on branch `claude/project-thread-xgj0im` (stacked on t
 | Compile `GameOff24Editor` | PASS 2026-12-05 | `Build.bat ... -NoHotReloadFromIDE`, Result: Succeeded (before and after the fixes below) |
 | Automation `NoirRunner.Boss.PhaseIndexForHits` | PASS 2026-12-05 | `Automation RunTests NoirRunner`: 7/7 Success, exit 0 |
 | Editor setup `Tools/Setup/noir_boss_setup.py` | PASS 2026-12-05 | `<saved>/ClaudeScripts/boss_setup_out.txt`: DONE, L_BossTest 34 actors. First run crashed the editor (post-process struct kept across the level switch); now copied as text |
-| PIE `Tools/Tests/noir_boss_pie_test.py` in `L_BossTest` | PASS 2026-12-05, 16/16 | `<saved>/Tests/boss/boss_results.json`; screenshots 01-10 + contact sheet on branch `claude/evidence-boss`. Run 1 was 13/16: volley bullets (fan, ring) blocked each other and popped at spawn, the first relocate could pick the spot the boss already stood on, the test waited in wall time. All three fixed |
+| PIE `Tools/Tests/noir_boss_pie_test.py` in `L_BossTest` | PASS 2026-12-05, 16/16 | `<saved>/Tests/boss/boss_results.json`; screenshots 01-10 + contact sheet on branch `claude/evidence-boss`. Run 1 was 13/16: volley bullets (fan, ring) blocked each other and popped at spawn, the first relocate could pick the spot the boss already stood on, the test waited in wall time. All three fixed. Re-run 16/16 after the look fixes below (pictures in `boss-2026-12-05-v2`) |
 | Blueprint compile `-run=CompileAllBlueprints` | PASS 2026-12-05 | 0 errors, 0 warnings, 0 failed to load (the 2 commandlet errors are the known GameFeatureData asset-manager ones) |
 | Feel (mouse and keyboard) | NOT RUN | |
 
@@ -36,7 +36,7 @@ How a fight works (Claude's defaults, tunable in data):
 
 ## Files and assets
 - C++: `Source/GameOff24/Public/NoirBoss.h`, `NoirBossData.h`, `NoirBossArena.h`, `NoirBossBarWidget.h` (+ `Private/*.cpp`), test `Private/Tests/NoirBossTests.cpp`.
-- Assets (made by `Tools/Setup/noir_boss_setup.py`): `/Game/BPS/Bosses/BP_NoirBoss`, `BP_NoirBossArena`, `DA_Boss_Coroner`, `DA_Enemy_Stitch`; test map `/Game/Levels/Test/L_BossTest`.
+- Assets (made by `Tools/Setup/noir_boss_setup.py`): `/Game/BPS/Bosses/BP_NoirBoss`, `BP_NoirBossArena`, `DA_Boss_Coroner`, `DA_Enemy_Stitch`, `BP_NoirBossBullet` + `M_BossBullet` (red unlit boss bullets, scale 0.28), `M_Greybox` / `M_GreyboxFloor` (greybox walls 0.35, floors 0.08); test map `/Game/Levels/Test/L_BossTest`.
 
 ## Prototype: The Coroner (`DA_Boss_Coroner`)
 9 hits, placeholder art (the gunman flipbooks, 1.7x).
@@ -51,6 +51,8 @@ Build, `Automation RunTests NoirRunner`, run the setup script, then the PIE test
 
 ## Open issues
 - Placeholder art and no sounds; the shield is a blue tint on the sprite.
+- L_BossTest look (2026-12-05): the arena uses **fixed exposure** (manual, bias -1) in its post-process volume, a sun at pitch -30 and sky light 3. With L_0-0's auto (histogram) exposure the open sky swung the arena between all white and all black. Real levels still use auto exposure; if a real boss level washes out the same way, copy this. Hands read dark on the dark floor; fine for a greybox.
+- Boss bullets are small at range (red dots in the ring shot). Bigger or a trail if they are hard to dodge in a hand-played run.
 - Charge kills on contact; it may feel unfair at one-hit death. Tune or drop it from phase 3 after a hand-played run.
 - The Mob Boss "right goon" shield needs the case system (PR #12) to say which goon is the inside man.
 
