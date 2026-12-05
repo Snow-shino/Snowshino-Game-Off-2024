@@ -61,6 +61,6 @@ Leaderboard hook: bind `UNoirProgressSubsystem::OnLevelCompletedNative` (C++) or
 ## Open issues
 
 - Complete screen shows the run time only; best time / rank come from `UNoirLeaderboardSubsystem` once PR #10 and this branch are both in.
-- `GameDefaultMap` is still `L_prototype`; switch to `L_MainMenu` once it's verified (Taylor's call, since it changes what the build opens to).
+- `GameDefaultMap` is `L_MainMenu` since 2026-12-05 (Taylor via the project chat: keep going, make the new menu the startup map). `EditorStartupMap` stays `L_prototype`.
 - No real level uses the new systems yet.
 - Seen in the 2026-12-05 PIE screenshots (polish, not blockers; the stale "still standing" message, the unlabelled counter and the black hand on the complete screen were fixed in 0c784db and verified): the enemy death burst (`NS_BulletBurst`) throws large white flakes across the screen; the test map has no noir post-process, so it looks unlike a real level.
