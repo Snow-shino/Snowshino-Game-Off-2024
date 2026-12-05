@@ -47,6 +47,14 @@ ANoirCharacter::ANoirCharacter(const FObjectInitializer& ObjectInitializer)
 	HotHands->SetCastShadow(false);
 	HotHands->SetHiddenInGame(true);
 
+	// Stencil 2 = drawn unlit in true colour by the B&W cel post process (Docs/BW_CEL_POSTPROCESS.md),
+	// so Taylor's ink hands stay readable instead of being crushed into the dark bands.
+	for (UPaperFlipbookComponent* Layer : { Hands.Get(), HotHands.Get() })
+	{
+		Layer->SetRenderCustomDepth(true);
+		Layer->SetCustomDepthStencilValue(2);
+	}
+
 	CardComponent = CreateDefaultSubobject<UNoirCardComponent>(TEXT("Cards"));
 
 	Health = CreateDefaultSubobject<UNoirHealthComponent>(TEXT("Health"));
