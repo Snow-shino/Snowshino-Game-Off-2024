@@ -7,10 +7,11 @@
 | Piece | State | Evidence |
 |---|---|---|
 | Source | written 2026-12-05 | branch `claude/project-thread-mvcp0v` |
-| Compile (GameOff24Editor Win64) | NOT RUN yet | — |
-| Automation `NoirRunner.Run.*` | NOT RUN yet | — |
-| Editor assets (`Tools/Setup/noir_systems_setup.py`) | NOT RUN yet | — |
-| PIE `Tools/Tests/noir_run_pie_test.py` in `L_RunTest` | NOT RUN yet | — |
+| Compile (GameOff24Editor Win64) | **PASS** 2026-12-05, 0 warnings (after renaming the controller's `RestartLevel` to `RestartRun`: `APlayerController` already has a `RestartLevel` UFUNCTION) | `Build.bat` exit 0 |
+| Automation `NoirRunner.*` | **PASS** 2026-12-05, 6/6 (3 movement + `Run.Health`, `Run.LevelIdIsMapShortName`, `Run.TimeFormat`) | `Saved/Tests/automation.log`, exit code 0 |
+| Editor assets (`Tools/Setup/noir_systems_setup.py`) | **PASS** 2026-12-05: all 8 assets created; enemy sprite scale 0.36 copied from `CBP_Enemy`; `L_RunTest` spots on the floor in open ground (enemies x -1200/-600, finish x -200, start x -4000); the old `CBP_Enemy`s of `L_MoveTest` removed from the copy | `<userdir>/Saved/ClaudeScripts/setup_out.txt` |
+| Blueprint compile (`-run=CompileAllBlueprints`) | **PASS** 2026-12-05: 0 errors, 0 warnings (exit 1 is the known GameFeatureData message) | `Saved/Tests/compile_bp.log` |
+| PIE `Tools/Tests/noir_run_pie_test.py` in `L_RunTest` | **PASS** 2026-12-05, 13/13: game mode, waiting to start, enemies registered, timer runs, finish locked until clear, enemy shoots, revolver kills all 3, clue, pause holds the timer, level complete (5.4 s, clues 1/1), `OnLevelCompleted` fired once, death → reload, main menu opens | `run_results.json`, `run_out.txt`, screenshots `01..10` + `contact_sheet.png` (1280×720 with UI) in `Saved/ClaudeTransfer/run_flow/` of the main checkout |
 
 Update this table with PASS / FAIL and where the evidence (logs, screenshots) is.
 
@@ -40,6 +41,7 @@ Design defaults chosen by Claude (tunable, tell Taylor): one-hit death with inst
 | `ANoirFinishLine` | exit trigger; opens on clear; `OnOpenChanged` for BP polish |
 | `ANoirClue` + `UNoirClueData` | clue pickup; already-found clues show faded |
 | `UNoirHUDWidget`, `UNoirStartWidget`, `UNoirLevelCompleteWidget`, `UNoirPauseWidget`, `UNoirMainMenuWidget`, `UNoirLevelEntryWidget` | screens; each builds a default layout in code; make a `WBP_` child and name widgets like the `BindWidgetOptional` properties to restyle |
+| `UNoirTestLibrary` | test helpers only (PIE in a sized window, viewport screenshot with UI); no gameplay |
 
 Leaderboard hook: bind `UNoirProgressSubsystem::OnLevelCompletedNative` (C++) or `OnLevelCompleted` (Blueprint). Level id = map short name (`L_1-1`). Best times belong to `UNoirLeaderboardSubsystem` (PR #10), not to this code.
 
@@ -52,7 +54,8 @@ Leaderboard hook: bind `UNoirProgressSubsystem::OnLevelCompletedNative` (C++) or
 ## Editor setup and tests
 
 - `Tools/Setup/noir_systems_setup.py`: creates `BP_NoirEnemy`, `DA_Enemy_Gunman`, `BP_NoirEnemyBullet`, `BP_NoirClue`, `DA_Clue_Test`, `BP_NoirFinishLine`, `L_MainMenu` and the test map `L_RunTest` (copy of `L_MoveTest` with 3 enemies, a clue and the finish). Re-runnable.
-- `Tools/Tests/noir_run_pie_test.py`: scripted PIE in `L_RunTest`, screenshots `Saved/Tests/run_flow/NN_*.png`.
+- `Tools/Tests/noir_run_pie_test.py`: scripted PIE in `L_RunTest`, screenshots `<saved>/Tests/run_flow/NN_*.png` (the saved dir follows `-userdir`). PIE opens in its own 1280×720 window and the shots include the UI, through `UNoirTestLibrary` (`StartPlayInNewWindow`, `SaveViewportWithUI`; `HighResShot` leaves UMG out). Pass the map without Git Bash path mangling (`MSYS_NO_PATHCONV=1`), or the editor opens `L_prototype`.
+- Setup gotcha: `duplicate_asset` of a map followed by `load_level` crashes the 5.8 editor; the script opens `L_MoveTest` and saves it as `L_RunTest` instead.
 - Automation: `NoirRunner.Run.TimeFormat`, `NoirRunner.Run.LevelIdIsMapShortName` (also checks every listed level exists), `NoirRunner.Run.Health`.
 
 ## Open issues
@@ -60,3 +63,4 @@ Leaderboard hook: bind `UNoirProgressSubsystem::OnLevelCompletedNative` (C++) or
 - Complete screen shows the run time only; best time / rank come from `UNoirLeaderboardSubsystem` once PR #10 and this branch are both in.
 - `GameDefaultMap` is still `L_prototype`; switch to `L_MainMenu` once it's verified (Taylor's call, since it changes what the build opens to).
 - No real level uses the new systems yet.
+- Seen in the 2026-12-05 PIE screenshots (polish, not blockers): the "N still standing" message stays up a few seconds after a kill, so it can read "3" while the counter says 2/3; the top-right counter "3 / 3" has no label (enemies left / total); on the complete screen the viewmodel hand renders solid black; the enemy death burst (`NS_BulletBurst`) throws large white flakes across the screen; the test map has no noir post-process, so it looks unlike a real level.
