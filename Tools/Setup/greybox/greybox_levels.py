@@ -611,13 +611,17 @@ def morgue_express():
     return L
 
 
-LEVELS = {
+from greybox_tutorial import TUTORIAL  # noqa: E402
+
+# Play order (Case Files order): the Intake tutorial chapter, then the purgatory chapters.
+LEVELS = dict(TUTORIAL)
+LEVELS.update({
     "L_2-0": precinct_below,
     "L_3-0": neon_graveyard,
     "L_4-0": infinite_hotel,
     "L_5-0": speakeasy_inferno,
     "L_6-0": morgue_express,
-}
+})
 
 
 def build(level_id):
@@ -625,4 +629,4 @@ def build(level_id):
 
 
 def map_path(level):
-    return "/Game/Levels/Ch%d/%s" % (level.chapter_index, level.id)
+    return "/Game/Levels/%s/%s" % (level.folder, level.id)

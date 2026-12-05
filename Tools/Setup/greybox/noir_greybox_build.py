@@ -4,7 +4,7 @@
 # (no level ids = all of them). Needs the C++ systems + cases loaded (build first, fresh editor).
 #
 # Per level:
-#   - creates /Game/Levels/Ch<N>/L_<N>-0 the first time by saving L_0-1 under the new name and deleting everything
+#   - creates /Game/Levels/<folder>/<level> the first time by saving L_0-1 under the new name and deleting everything
 #     but its sky, lights, fog and the B&W post process volume (so the look matches the real levels);
 #   - deletes the actors an earlier build placed (tag NoirGreybox) and places them again: boxes (engine cube,
 #     scaled), art cards, BP_NoirEnemy, BP_CardPickup, BP_NoirClue, BP_NoirFinishLine, the PlayerStart.
@@ -302,6 +302,14 @@ def build_level(level, mis):
         a = eas.spawn_actor_from_class(clue_cls, V(c["pos"]) + unreal.Vector(0, 0, 80), R(0))
         a.set_editor_property("clue", cd)
         tagged(a, "Clue_" + c["key"], "Clues")
+    for t in level.tips:
+        a = eas.spawn_actor_from_class(unreal.NoirTutorialTrigger, V(t["pos"]) + unreal.Vector(0, 0, 100), R(0))
+        a.set_editor_property("title", unreal.Text(t["title"]))
+        a.set_editor_property("body", unreal.Text(t["body"]))
+        sphere = a.get_editor_property("sphere")
+        if sphere:
+            sphere.set_sphere_radius(t["radius"] * 100.0, True)
+        tagged(a, t["name"], "Tutorial")
     fin = level.finish
     a = eas.spawn_actor_from_class(finish_cls, V(fin["pos"]), R(fin["yaw"]))
     ext = unreal.Vector(fin["extent"][0] * 100, fin["extent"][1] * 100, fin["extent"][2] * 100)
@@ -325,7 +333,7 @@ def build_level(level, mis):
 
     les.save_current_level()
     p("  saved", path, "boxes", len(level.boxes), "enemies", len(level.enemies), "cards", len(level.cards),
-      "clues", len(level.clues))
+      "clues", len(level.clues), "tips", len(level.tips))
 
 
 def main():

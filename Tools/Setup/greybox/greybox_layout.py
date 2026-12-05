@@ -20,6 +20,11 @@ LIMITS = {
     "wallrun_gap": 15.0,   # gap crossed by one wall run (9.5 m/s * 1.75 s = 16.6 m)
     "slide_clear": 1.1,    # head room a slide fits under (crouched capsule 0.96 m)
     "drop": 8.0,           # safe drop (no fall damage in the new player)
+    # Card abilities (PR 14 tuning): switchblade dash 34 m/s for 0.24 s = 8 m straight, then half speed;
+    # revolver double jump 10.5 m/s up = +3.5 m. Only tutorial levels may REQUIRE them (the card sits right
+    # before the spot, and R restarts in a second if it was wasted).
+    "dash_gap": 12.0,      # running jump + dash
+    "double_jump_up": 3.8,
 }
 
 KINDS = {
@@ -43,6 +48,7 @@ class Level:
         self.chapter = chapter
         self.chapter_index = chapter_index
         self.theme = theme
+        self.folder = "Ch%d" % chapter_index  # map folder under /Game/Levels
         self.kill_z = kill_z
         self.x = 0.0
         self.y = 0.0
@@ -53,6 +59,7 @@ class Level:
         self.cards = []      # dict(name, card, pos)
         self.clues = []      # dict(key, name, text, pos)
         self.views = []      # dict(name, pos, yaw, pitch)
+        self.tips = []       # dict(name, title, body, pos, radius) -> ANoirTutorialTrigger
         self.moves = []      # dict(kind, length, dz, note, where) checked against LIMITS
         self.start = None    # dict(pos, yaw)
         self.finish = None   # dict(pos, yaw, extent)
@@ -128,6 +135,11 @@ class Level:
     def clue(self, f, s, key, name, text, dz=0.0):
         self.clues.append({"key": key, "name": name, "text": text, "pos": self.w(f, s, dz)})
 
+    def tip(self, f, s, title, body, dz=0.0, radius=2.0):
+        """Tutorial tip (ANoirTutorialTrigger): walking into it pauses and shows the text once."""
+        self.tips.append({"name": self._name("Tip"), "title": title, "body": body, "pos": self.w(f, s, dz),
+                          "radius": radius})
+
     def player_start(self, f, s, dz=0.0, face=0.0):
         self.start = {"pos": self.w(f, s, dz), "yaw": self.yaw(face)}
 
@@ -154,6 +166,10 @@ class Level:
                 problems.append("wall run %.1f m at %s" % (L, m["where"]))
             if k == "slide" and dz < LIMITS["slide_clear"] - 1e-6:
                 problems.append("slide clearance %.2f m at %s" % (dz, m["where"]))
+            if k == "dash" and L > LIMITS["dash_gap"]:
+                problems.append("dash gap %.1f m at %s" % (L, m["where"]))
+            if k == "double_jump" and dz > LIMITS["double_jump_up"]:
+                problems.append("double jump up %.1f m at %s" % (dz, m["where"]))
             if k == "drop" and -dz > LIMITS["drop"]:
                 problems.append("drop %.1f m at %s" % (-dz, m["where"]))
         if not self.start:
@@ -178,6 +194,6 @@ class Level:
         return problems
 
     def summary(self):
-        return "%s %-22s boxes %3d  enemies %2d (suspects %d)  cards %d  clues %d  views %d" % (
+        return "%s %-22s boxes %3d  enemies %2d (suspects %d)  cards %d  clues %d  tips %d  views %d" % (
             self.id, self.display_name, len(self.boxes), len(self.enemies),
-            sum(1 for e in self.enemies if e["suspect"]), len(self.cards), len(self.clues), len(self.views))
+            sum(1 for e in self.enemies if e["suspect"]), len(self.cards), len(self.clues), len(self.tips), len(self.views))
