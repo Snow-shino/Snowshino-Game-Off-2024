@@ -47,6 +47,7 @@ Hand play with mouse and keyboard is still Taylor's.
 | `/Game/Levels/L_MainMenu` | Main menu, default map |
 | `/Game/Levels/Ch0/L_0-0` … `L_0-3` | Tutorial chapter |
 | `/Game/Levels/Ch1/L_1-0` … `L_1-5` | Chapter 1 |
+| `/Game/Levels/Ch2/L_2-0` … `Ch6/L_6-0` | Purgatory greybox chapters, one level each: [greybox-levels.md](greybox-levels.md) |
 | `/Game/Levels/L_prototype` | Old prototype map (old systems) |
 | `/Game/Levels/Test/L_MoveTest`, `L_RunTest` | Test levels for the new player and run flow (not part of the game) |
 
