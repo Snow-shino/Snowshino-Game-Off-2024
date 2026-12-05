@@ -13,7 +13,7 @@ RESULT exposed_killer_shoots PASS alerted True
 screenshot 04_exposed 1280x722
 RESULT case_closed PASS outcome <NoirCaseOutcome.CLOSED: 2>, remaining 0, forced kills []
 screenshot 05_closed 1280x722
-RESULT closed_result PASS phase <NoirRunPhase.COMPLETED: 2>, outcome <NoirCaseOutcome.CLOSED: 2>, killer Lefty Sauer, penalty 0.0, time 8.64 (run 8.64)
+RESULT closed_result PASS phase <NoirRunPhase.COMPLETED: 2>, outcome <NoirCaseOutcome.CLOSED: 2>, killer Lefty Sauer, penalty 0.0, time 9.31 (run 9.31)
 screenshot 05b_complete_closed 1280x722
 RESULT reloaded PASS level reloaded for the cold run
 RESULT cold_suspects_bound PASS has_case True, bound 4, suspect enemies 4
@@ -23,6 +23,6 @@ RESULT wrong_kill_goes_cold PASS outcome <NoirCaseOutcome.COLD: 3>, killer state
 RESULT cold_exit_waits_for_gunmen PASS remaining 2
 screenshot 06_cold 1280x722
 RESULT cold_then_cleared PASS remaining 0
-RESULT cold_result PASS phase <NoirRunPhase.COMPLETED: 2>, outcome <NoirCaseOutcome.COLD: 3>, killer The Deacon, penalty 10.0, time 13.88 (run 3.88)
+RESULT cold_result PASS phase <NoirRunPhase.COMPLETED: 2>, outcome <NoirCaseOutcome.COLD: 3>, killer The Deacon, penalty 10.0, time 13.93 (run 3.93)
 screenshot 07_complete_cold 1280x722
 DONE 18 / 18 passed

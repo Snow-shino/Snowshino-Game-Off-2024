@@ -37,7 +37,7 @@
   },
   "closed_result": {
     "pass": true,
-    "detail": "phase <NoirRunPhase.COMPLETED: 2>, outcome <NoirCaseOutcome.CLOSED: 2>, killer Lefty Sauer, penalty 0.0, time 8.64 (run 8.64)"
+    "detail": "phase <NoirRunPhase.COMPLETED: 2>, outcome <NoirCaseOutcome.CLOSED: 2>, killer Lefty Sauer, penalty 0.0, time 9.31 (run 9.31)"
   },
   "reloaded": {
     "pass": true,
@@ -69,6 +69,6 @@
   },
   "cold_result": {
     "pass": true,
-    "detail": "phase <NoirRunPhase.COMPLETED: 2>, outcome <NoirCaseOutcome.COLD: 3>, killer The Deacon, penalty 10.0, time 13.88 (run 3.88)"
+    "detail": "phase <NoirRunPhase.COMPLETED: 2>, outcome <NoirCaseOutcome.COLD: 3>, killer The Deacon, penalty 10.0, time 13.93 (run 3.93)"
   }
 }
