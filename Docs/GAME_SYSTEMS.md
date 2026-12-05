@@ -50,6 +50,7 @@ Design defaults chosen by Claude (tunable, tell Taylor): one-hit death with inst
 | `ANoirClue` + `UNoirClueData` | clue pickup; already-found clues show faded |
 | `UNoirHUDWidget`, `UNoirStartWidget`, `UNoirLevelCompleteWidget`, `UNoirPauseWidget` (`NoirWidgets.h`); `UNoirMainMenuWidget`, `UNoirLevelEntryWidget`, `UNoirMenuButton`, `UNoirScreenWipeWidget` (`NoirMenuWidgets.h`, noir menu design in [Features/menus.md](Features/menus.md)) | screens; each builds a default layout in code; make a `WBP_` child and name widgets like the `BindWidgetOptional` properties to restyle |
 | `ANoirTutorialTrigger` | tutorial tip in a level (replaces `BP_TutorialSlide`): walk in → `ANoirPlayerController::ShowTutorial` pauses the game and shows `UNoirTutorialWidget` until Continue |
+| `ANoirBoss` + `UNoirBossData`, `ANoirBossArena`, `UNoirBossBarWidget` | boss fights: phases, attacks, minions, arena, bottom-of-screen health bar ([Features/bosses.md](Features/bosses.md)) |
 | `UNoirTestLibrary` | test helpers only (PIE in a sized window, viewport screenshot with UI); no gameplay |
 
 Leaderboard hook: bind `UNoirProgressSubsystem::OnLevelCompletedNative` (C++) or `OnLevelCompleted` (Blueprint). Level id = map short name (`L_1-1`). Best times belong to `UNoirLeaderboardSubsystem` (PR #10), not to this code.
