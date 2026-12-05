@@ -98,6 +98,7 @@ def main():
     da.set_editor_property("idle_flipbook", load("/Game/assets/enemies/first/FB_FirstEnemy_Idle"))
     da.set_editor_property("shoot_flipbook", load("/Game/assets/enemies/first/FB_FirstEnemy_Shoot"))
     da.set_editor_property("death_effect", load("/Game/Niagra/NS_BulletBurst"))
+    da.set_editor_property("death_effect_scale", 0.25)  # full size threw white flakes across the screen
     da.set_editor_property("projectile_class", bullet.generated_class())
     eal.save_loaded_asset(da)
 
