@@ -1,6 +1,6 @@
 # One-time editor setup for the C++ game systems (2026-12-05). Safe to re-run: existing assets are reused.
 # Run in an editor that has the new C++ classes loaded (build first, then a fresh editor):
-#   UnrealEditor.exe GameOff24.uproject -userdir=<own dir> -ExecCmds="py E:/GAMEDEV/NoirRunner/Tools/Setup/noir_systems_setup.py"
+#   UnrealEditor.exe GameOff24.uproject -nosound -userdir=<own dir> -ExecCmds="py E:/GAMEDEV/NoirRunner/Tools/Setup/noir_systems_setup.py"
 # or into an open editor: python Tools/Invoke-UnrealPython.py Tools/Setup/noir_systems_setup.py
 #
 # Creates (nothing existing is modified except the new test map):

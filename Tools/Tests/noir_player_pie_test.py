@@ -1,5 +1,5 @@
 ﻿# Scripted PIE test for BP_NoirPlayer in L_MoveTest. Run in a full editor:
-# UnrealEditor.exe GameOff24.uproject /Game/Levels/Test/L_MoveTest -userdir=<own dir> -ExecCmds="py <this file>"
+# UnrealEditor.exe GameOff24.uproject -nosound /Game/Levels/Test/L_MoveTest -userdir=<own dir> -ExecCmds="py <this file>"
 # (not -ExecutePythonScript: that quits the editor right after the script registers its tick).
 # Writes Saved/ClaudeScripts/pie_out.txt + pie_results.json and screenshots to Saved/ClaudeTransfer/screens,
 # then ends PIE and closes the editor it runs in.

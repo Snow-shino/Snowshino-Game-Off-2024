@@ -1,6 +1,6 @@
 # Standalone start check (packaged-style): the game opens on the default map (L_MainMenu), Play opens the first
 # level with the new player.
-#   UnrealEditor.exe GameOff24.uproject -game -windowed -ResX=1280 -ResY=720 -userdir=<own dir>
+#   UnrealEditor.exe GameOff24.uproject -nosound -game -windowed -ResX=1280 -ResY=720 -userdir=<own dir>
 #       -ExecCmds="py Tools/Tests/noir_standalone_start_test.py"
 # Writes <saved>/Tests/standalone/out.txt, results.json, 01_main_menu.png, 02_after_play.png, then quits.
 import json

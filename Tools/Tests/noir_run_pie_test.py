@@ -1,5 +1,5 @@
 # Scripted PIE test for the C++ run flow in L_RunTest (made by Tools/Setup/noir_systems_setup.py).
-# UnrealEditor.exe GameOff24.uproject /Game/Levels/Test/L_RunTest -userdir=<own dir> -ExecCmds="py <this file>"
+# UnrealEditor.exe GameOff24.uproject -nosound /Game/Levels/Test/L_RunTest -userdir=<own dir> -ExecCmds="py <this file>"
 # Checks: start prompt, timer, finish locked until clear, enemy shoots, card kills enemies, clue, pause,
 # level complete + OnLevelCompleted event, death -> restart, main menu.
 # Writes <saved dir>/Tests/run_flow/run_out.txt + run_results.json and screenshots NN_*.png there, then quits.

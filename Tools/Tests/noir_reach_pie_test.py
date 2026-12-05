@@ -1,5 +1,5 @@
 # Scripted reachability check for a real level (stricter than noir_level_pie_test.py, which teleports).
-#   UnrealEditor.exe GameOff24.uproject <level path> -userdir=<own dir> -ExecCmds="py Tools/Tests/noir_reach_pie_test.py <level path>"
+#   UnrealEditor.exe GameOff24.uproject -nosound <level path> -userdir=<own dir> -ExecCmds="py Tools/Tests/noir_reach_pie_test.py <level path>"
 # From the player start, a dumb bot walks toward each target in turn (enemies and clues ordered by distance along
 # the way to the finish, then the finish): it holds forward toward the target, jumps when it stops making progress
 # or a ledge/wall is ahead, and counts a target as reached once it stands within REACH cm of it (enemies: also with a

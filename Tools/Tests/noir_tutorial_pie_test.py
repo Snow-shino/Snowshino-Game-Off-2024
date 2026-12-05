@@ -1,5 +1,5 @@
 # Scripted PIE check of the tutorial tips with the new player (default level L_0-2, the slide tip).
-#   UnrealEditor.exe GameOff24.uproject <level path> -userdir=<own dir> -ExecCmds="py Tools/Tests/noir_tutorial_pie_test.py <level path>"
+#   UnrealEditor.exe GameOff24.uproject -nosound <level path> -userdir=<own dir> -ExecCmds="py Tools/Tests/noir_tutorial_pie_test.py <level path>"
 # 1. Walks into the first ANoirTutorialTrigger: the tip shows, the game pauses, the run timer holds.
 # 2. Continue (what the button calls) closes it and unpauses; the trigger is gone.
 # 3. Obstacle past the tip: from the same run-up spot, run straight on for 3 s standing, then again with a slide;
