@@ -7,10 +7,10 @@ Taylor (2026-12-05): "Have a leaderboard system ready for Steam. It won't be onl
 | State | Result |
 |---|---|
 | Source written | Yes (2026-12-05, branch `claude/project-thread-t5gakw`) |
-| Compiled (`GameOff24Editor Win64 Development`) | NOT RUN: written in a cloud container with no Unreal. Needs a build on Taylor's PC. |
-| Automation tests `NoirRunner.Leaderboard.*` | NOT RUN |
+| Compiled (`GameOff24Editor Win64 Development`) | PASS 2026-12-05 on Snows-Hub (UE 5.8, VS 2022 14.44), 0 errors, 0 warnings, commit 5c9ab76 |
+| Automation tests `NoirRunner.Leaderboard.*` | PASS 3/3 (headless, 2026-12-05); movement tests still PASS 3/3 |
 | Hooked to level complete | Not yet: waits for the C++ run flow (`UNoirProgressSubsystem::OnLevelCompleted`, other branch). The old Blueprint `GM_Runner` can call `SubmitRunTimeForCurrentLevel` meanwhile. |
-| Steam tested (App ID 480) | NOT RUN: needs a Standalone or packaged game with Steam running. |
+| Steam tested (App ID 480) | NOT RUN: needs a Standalone or packaged game with Steam running. Headless run loaded Steam SDK 1.64 and fell back to offline as designed (no Steam client). |
 | Leaderboard widget asset (`WBP_*`) | Not made; C++ base `UNoirLeaderboardPanel` is ready for it. |
 
 ## Owner and contract
@@ -53,3 +53,4 @@ OnlineSubsystemSteam starts the Steam API (`SteamAPI_Init`) and pumps callbacks 
 
 ## Log
 ### 2026-12-05: source written, not compiled (Claude)
+### 2026-12-05: build PASS, 6/6 automation tests PASS on Taylor's PC, no code changes needed (Claude)
