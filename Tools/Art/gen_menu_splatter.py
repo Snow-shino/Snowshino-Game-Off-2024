@@ -26,14 +26,14 @@ tendrils = []
 for i, (x, y) in enumerate(edge):
     pts.append((x, y))
     if 0 < y < H and random.random() < 0.45 and i % 2 == 1:
-        L = random.uniform(40, 110); ang = random.uniform(-0.35, 0.35)
-        w = random.uniform(5, 9)
+        L = random.uniform(50, 120); ang = random.uniform(-0.35, 0.35)
+        w = random.uniform(9, 14)
         tx, ty = x + L*math.cos(ang), y + L*math.sin(ang)
         # narrow neck out to the tip, then back
         pts.append((x + L*0.45*math.cos(ang), y + L*0.45*math.sin(ang) - w))
         pts.append((tx, ty - w*0.6)); pts.append((tx + 4, ty)); pts.append((tx, ty + w*0.6))
         pts.append((x + L*0.45*math.cos(ang), y + L*0.45*math.sin(ang) + w))
-        tendrils.append((tx + 2, ty, w*1.7))
+        tendrils.append((tx + 2, ty, w*1.6))
 pts.append((-40, H + 40))
 body = catmull(pts)
 
@@ -41,10 +41,10 @@ shapes = ['<path d="%s" fill="%s"/>' % (body, RED)]
 for tx, ty, r in tendrils:  # ball at each tendril tip
     shapes.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (tx, ty, r, RED))
 # flying droplets, shrinking to the right
-x = 590
-for k in range(9):
-    x += random.uniform(16, 34); yy = random.uniform(18, H - 18); r = max(2.5, 13 - k*1.3 + random.uniform(-2, 2))
-    if r > 7 and random.random() < 0.6:  # elongated drop
+x = 600
+for k in range(6):
+    x += random.uniform(30, 50); yy = random.uniform(24, H - 24); r = max(7, 22 - k*2.6 + random.uniform(-2, 2))
+    if r > 12 and random.random() < 0.6:  # elongated drop
         shapes.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="%s" transform="rotate(%.0f %.1f %.1f)"/>' % (x, yy, r*1.5, r*0.8, RED, random.uniform(-20, 20), x, yy))
     else:
         shapes.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (x, yy, r, RED))
