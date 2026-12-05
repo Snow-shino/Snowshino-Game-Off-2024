@@ -21,7 +21,7 @@ LOG = []
 les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 ues = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
 state = {"gen": None, "wait": 0.0, "events": []}
-OLD_CLASSES = ("CBP_Enemy_C", "BP_FinishLine_C", "BP_Clues_C", "PBP_PickupAbility_C", "PBP_PickupAbilityTUT_C")
+OLD_CLASSES = ("CBP_Enemy_C", "BP_FinishLine_C", "BP_Clues_C", "PBP_PickupAbility_C", "PBP_PickupAbilityTUT_C", "BP_TutorialSlide_C")
 
 
 def p(*a):
@@ -223,6 +223,10 @@ def tick(dt):
             return
         if state["gen"] is None:
             return
+        pc = unreal.GameplayStatics.get_player_controller(world(), 0) if world() else None
+        if pc and hasattr(pc, "is_tutorial_showing") and pc.is_tutorial_showing():
+            p("tutorial tip popped up (a kill spot is inside a tutorial trigger); closing it")
+            pc.hide_tutorial()  # Tools/Tests/noir_tutorial_pie_test.py tests the tips themselves
         state["wait"] = next(state["gen"]) or 0.0
     except StopIteration:
         finish()

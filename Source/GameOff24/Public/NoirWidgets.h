@@ -152,6 +152,28 @@ private:
 	UFUNCTION() void HandleQuit();
 };
 
+/** Tutorial tip over the paused game (ANoirTutorialTrigger, tutorial card pickups). Continue / Enter / Space closes it. */
+UCLASS()
+class GAMEOFF24_API UNoirTutorialWidget : public UNoirWidget
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TitleText;
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> BodyText;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> ContinueButton;
+
+	void SetTip(const FText& Title, const FText& Body);
+
+protected:
+	virtual void BuildDefaultLayout() override;
+	virtual void NativeOnInitialized() override;
+	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
+
+private:
+	UFUNCTION() void HandleContinue();
+};
+
 /** One row in level select. */
 UCLASS()
 class GAMEOFF24_API UNoirLevelEntryWidget : public UNoirWidget

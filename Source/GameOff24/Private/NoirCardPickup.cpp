@@ -1,6 +1,8 @@
 #include "NoirCardPickup.h"
 
 #include "Components/SphereComponent.h"
+#include "GameFramework/Pawn.h"
+#include "NoirPlayerController.h"
 #include "GameFramework/RotatingMovementComponent.h"
 #include "NoirCardComponent.h"
 #include "NoirCardData.h"
@@ -55,6 +57,15 @@ void ANoirCardPickup::HandleOverlap(UPrimitiveComponent* OverlappedComp, AActor*
 	}
 
 	OnPickedUp(OtherActor);
+
+	if (bShowTutorial && !Card->TutorialDesc.IsEmpty())
+	{
+		const APawn* Pawn = Cast<APawn>(OtherActor);
+		if (ANoirPlayerController* PC = Pawn ? Cast<ANoirPlayerController>(Pawn->GetController()) : nullptr)
+		{
+			PC->ShowTutorial(Card->CardName, Card->TutorialDesc);
+		}
+	}
 
 	if (bRespawns)
 	{

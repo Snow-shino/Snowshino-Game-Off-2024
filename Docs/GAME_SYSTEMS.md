@@ -15,6 +15,8 @@
 
 | Real levels (`noir_migrate_level.py` + `noir_level_pie_test.py`) | **PASS** 2026-12-05: all 10 game levels (`L_0-0`…`L_1-5`) switched; each 10/10 in PIE (start, every enemy killed with the revolver, clues, finish, `OnLevelCompleted`). Per-level counts in [Features/levels.md](Features/levels.md) | `<userdir>/Saved/Tests/levels/<level>/`; contact sheets on branch `claude/evidence-run-flow` |
 | Standalone start (`-game`, `noir_standalone_start_test.py`) | **PASS** 2026-12-05, 2/2: opens on `L_MainMenu`, Play opens `L_0-0` with `BP_NoirPlayer` | `<userdir>/Saved/Tests/standalone/` |
+| B&W cel merge (PR 8, `dded488`) | **PASS** 2026-12-05: merged into this branch; the 10 maps conflicted (binary), took the B&W versions and re-ran `noir_migrate_level.py`; level PIE all pass again | merge `1de91fe` |
+| Tutorial tips (`ANoirTutorialTrigger`, tutorial card pickups) | **PASS** 2026-12-05: `L_0-2` slide tip 6/6 (walk in â†’ tip shows, game paused, timer holds; Continue closes; standing run stops 1715 cm past the tip, a slide gets 6106 cm, under the low obstacle); card tips `DA_Card_Revolver` (`L_0-1`) and `DA_Card_Switchblade` (`L_1-0`) show their text | `Tools/Tests/noir_tutorial_pie_test.py`, `<userdir>/Saved/Tests/tutorial/<level>/` |
 | Enemy death burst | `DA_Enemy_Gunman` `DeathEffectScale` 0.25 (2026-12-05): small puff instead of flakes across the screen; run-flow PIE still 13/13 | run-flow `05_enemy_killed.png` |
 
 Update this table with PASS / FAIL and where the evidence (logs, screenshots) is.
@@ -47,6 +49,7 @@ Design defaults chosen by Claude (tunable, tell Taylor): one-hit death with inst
 | `ANoirFinishLine` | exit trigger; opens on clear; `OnOpenChanged` for BP polish |
 | `ANoirClue` + `UNoirClueData` | clue pickup; already-found clues show faded |
 | `UNoirHUDWidget`, `UNoirStartWidget`, `UNoirLevelCompleteWidget`, `UNoirPauseWidget`, `UNoirMainMenuWidget`, `UNoirLevelEntryWidget` | screens; each builds a default layout in code; make a `WBP_` child and name widgets like the `BindWidgetOptional` properties to restyle |
+| `ANoirTutorialTrigger` | tutorial tip in a level (replaces `BP_TutorialSlide`): walk in â†’ `ANoirPlayerController::ShowTutorial` pauses the game and shows `UNoirTutorialWidget` until Continue |
 | `UNoirTestLibrary` | test helpers only (PIE in a sized window, viewport screenshot with UI); no gameplay |
 
 Leaderboard hook: bind `UNoirProgressSubsystem::OnLevelCompletedNative` (C++) or `OnLevelCompleted` (Blueprint). Level id = map short name (`L_1-1`). Best times belong to `UNoirLeaderboardSubsystem` (PR #10), not to this code.
@@ -54,13 +57,14 @@ Leaderboard hook: bind `UNoirProgressSubsystem::OnLevelCompletedNative` (C++) or
 ## Switching a level to the new systems
 
 1. World Settings > GameMode Override = `NoirGameMode` (the old ones use `GM_Runner`).
-2. Replace `CBP_Enemy` with `BP_NoirEnemy` (set `EnemyData`), `BP_Clues` with `BP_NoirClue` (set `Clue`), `BP_FinishLine` with `BP_NoirFinishLine`, `PBP_PickupAbility` with `BP_CardPickup`.
+2. Replace `CBP_Enemy` with `BP_NoirEnemy` (set `EnemyData`), `BP_Clues` with `BP_NoirClue` (set `Clue`), `BP_FinishLine` with `BP_NoirFinishLine`, `PBP_PickupAbility` with `BP_CardPickup`, `BP_TutorialSlide` with `NoirTutorialTrigger` (set `Title`, `Body`). `Tools/Setup/noir_migrate_level.py <level>` does all of this.
 3. Play it start → finish with screenshots; record it in [Features/levels.md](Features/levels.md).
 
 ## Editor setup and tests
 
 - `Tools/Setup/noir_systems_setup.py`: creates `BP_NoirEnemy`, `DA_Enemy_Gunman`, `BP_NoirEnemyBullet`, `BP_NoirClue`, `DA_Clue_Test`, `BP_NoirFinishLine`, `L_MainMenu` and the test map `L_RunTest` (copy of `L_MoveTest` with 3 enemies, a clue and the finish). Re-runnable.
 - `Tools/Tests/noir_run_pie_test.py`: scripted PIE in `L_RunTest`, screenshots `<saved>/Tests/run_flow/NN_*.png` (the saved dir follows `-userdir`). PIE opens in its own 1280×720 window and the shots include the UI, through `UNoirTestLibrary` (`StartPlayInNewWindow`, `SaveViewportWithUI`; `HighResShot` leaves UMG out). Pass the map without Git Bash path mangling (`MSYS_NO_PATHCONV=1`), or the editor opens `L_prototype`.
+- Real levels: `Tools/Tests/noir_level_pie_test.py <level>` (functional, teleports), `Tools/Tests/noir_reach_pie_test.py <level>` (a simple bot walks and jumps from the start to each enemy, clue and the finish, and lists what it could not reach), `Tools/Tests/noir_tutorial_pie_test.py <level>` (tutorial tips), `Tools/Tests/noir_standalone_start_test.py` (`-game`: menu → first level).
 - Setup gotcha: `duplicate_asset` of a map followed by `load_level` crashes the 5.8 editor; the script opens `L_MoveTest` and saves it as `L_RunTest` instead.
 - Automation: `NoirRunner.Run.TimeFormat`, `NoirRunner.Run.LevelIdIsMapShortName` (also checks every listed level exists), `NoirRunner.Run.Health`.
 
@@ -70,6 +74,6 @@ Leaderboard hook: bind `UNoirProgressSubsystem::OnLevelCompletedNative` (C++) or
 - `GameDefaultMap` is `L_MainMenu` since 2026-12-05 (Taylor via the project chat: keep going, make the new menu the startup map). `EditorStartupMap` stays `L_prototype`.
 - All 10 game levels use the new systems (2026-12-05), checked by teleporting; nobody has played them through with mouse and keyboard yet. `L_prototype` still uses the old ones.
 - Clue names/descriptions are placeholders (the old clue data was empty): write them in `DA_NoirClue_<level>`.
-- `BP_TutorialSlide` (in `L_0-2`) is an old Blueprint left in place; its tip with the new player is untested. Tutorial card pickups have `bShowTutorial` set; showing the card's tutorial text on pickup is up to the `BP_CardPickup` graph (unverified).
+- Tutorial tips pause the game (the old `TBP_SlideTut` stopped the timer the same way). Card pickups with `bShowTutorial` show the card's `CardName` + `TutorialDesc`; the old card tip texts are kept as they were.
 - The level PIE test's aim at an enemy occasionally misses all 6 shots (seen once in `L_1-2`, passed on re-run); it then kills the enemy by damage and reports FAIL, so a FAIL there means "look", not "broken".
 - Seen in the 2026-12-05 PIE screenshots (polish, not blockers; the stale "still standing" message, the unlabelled counter and the black hand on the complete screen were fixed in 0c784db, the death burst shrunk to 0.25): the test map has no noir post-process, so it looks unlike a real level.
