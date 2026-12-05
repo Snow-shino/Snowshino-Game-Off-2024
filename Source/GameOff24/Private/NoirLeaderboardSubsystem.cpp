@@ -6,6 +6,15 @@
 #include "NoirLeaderboardSave.h"
 #include "NoirSteamLeaderboards.h"
 
+// Level-complete hook. The run flow (UNoirProgressSubsystem) lives on another branch; this
+// compiles with or without it, so either PR can merge first.
+#if __has_include("NoirProgressSubsystem.h")
+#include "NoirProgressSubsystem.h"
+#define NOIR_HAS_PROGRESS_SUBSYSTEM 1
+#else
+#define NOIR_HAS_PROGRESS_SUBSYSTEM 0
+#endif
+
 DEFINE_LOG_CATEGORY_STATIC(LogNoirLeaderboard, Log, All);
 
 void UNoirLeaderboardSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -13,6 +22,20 @@ void UNoirLeaderboardSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 	Steam = MakeShared<FNoirSteamLeaderboards>();
 	LoadOrCreateSave();
+
+#if NOIR_HAS_PROGRESS_SUBSYSTEM
+	if (UNoirProgressSubsystem* Progress = Collection.InitializeDependency<UNoirProgressSubsystem>())
+	{
+		Progress->OnLevelCompletedNative.AddWeakLambda(this, [this](const FNoirLevelResult& Result)
+		{
+			SubmitRunTime(Result.LevelId, static_cast<float>(Result.TimeSeconds));
+		});
+	}
+	else
+	{
+		UE_LOG(LogNoirLeaderboard, Warning, TEXT("No UNoirProgressSubsystem: finished levels won't be recorded automatically"));
+	}
+#endif
 	UE_LOG(LogNoirLeaderboard, Log, TEXT("Leaderboard ready: %d local bests, %d pending uploads, Steam %s"),
 		Save->BestMs.Num(), Save->PendingUploadMs.Num(), IsOnline() ? TEXT("online") : TEXT("offline"));
 	FlushPendingUploads();

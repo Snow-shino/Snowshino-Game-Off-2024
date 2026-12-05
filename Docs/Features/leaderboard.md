@@ -9,7 +9,7 @@ Taylor (2026-12-05): "Have a leaderboard system ready for Steam. It won't be onl
 | Source written | Yes (2026-12-05, branch `claude/project-thread-t5gakw`) |
 | Compiled (`GameOff24Editor Win64 Development`) | PASS 2026-12-05 on Snows-Hub (UE 5.8, VS 2022 14.44), 0 errors, 0 warnings, commit 5c9ab76 |
 | Automation tests `NoirRunner.Leaderboard.*` | PASS 3/3 (headless, 2026-12-05); movement tests still PASS 3/3 |
-| Hooked to level complete | Not yet: waits for the C++ run flow (`UNoirProgressSubsystem::OnLevelCompleted`, other branch). The old Blueprint `GM_Runner` can call `SubmitRunTimeForCurrentLevel` meanwhile. |
+| Hooked to level complete | Source written: binds `UNoirProgressSubsystem::OnLevelCompletedNative` (PR #11) when that header is present (`__has_include`), so it compiles with or without it. Not compiled together with PR #11 yet. Until the new run flow is used, the Blueprint `GM_Runner` can call `SubmitRunTimeForCurrentLevel`. |
 | Steam tested (App ID 480) | NOT RUN: needs a Standalone or packaged game with Steam running. Headless run loaded Steam SDK 1.64 and fell back to offline as designed (no Steam client). |
 | Leaderboard widget asset (`WBP_*`) | Not made; C++ base `UNoirLeaderboardPanel` is ready for it. |
 
@@ -48,7 +48,7 @@ OnlineSubsystemSteam starts the Steam API (`SteamAPI_Init`) and pumps callbacks 
 
 ## Open issues
 
-- Binding to `UNoirProgressSubsystem::OnLevelCompleted` happens once that branch and this one are both merged (agreed with the game-systems thread, 2026-12-05).
+- The level-complete bind only activates once PR #11 (`UNoirProgressSubsystem`) is in the same tree; build both together after merging (agreed with the game-systems thread, 2026-12-05).
 - Player names Steam hasn't cached show `[unknown]` until the next refresh.
 
 ## Log
