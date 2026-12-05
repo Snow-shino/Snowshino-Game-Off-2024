@@ -23,6 +23,9 @@ ANoirCardPickup::ANoirCardPickup()
 	Sprite->SetupAttachment(PickupSphere);
 	Sprite->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Sprite->SetCastShadow(false);
+	// Card pickups keep their true colours through the B&W post process (stencil 2 like the old card pickups, Taylor 2026-12-04/05).
+	Sprite->SetRenderCustomDepth(true);
+	Sprite->SetCustomDepthStencilValue(2);
 
 	RotatingMovement = CreateDefaultSubobject<URotatingMovementComponent>(TEXT("RotatingMovement"));
 	RotatingMovement->RotationRate = FRotator(0.f, 120.f, 0.f);
