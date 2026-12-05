@@ -241,6 +241,19 @@ def run():
     look_at(b.get_actor_location())
     yield from shot("06_minion_revived")
 
+    # Phase 2 bullet hell: the room fills up (spirals, alternating-height rings, curtains).
+    teleport(unreal.Vector(-1500, 0, 120))
+    hell = {"n": 0}
+
+    def hell_seen():
+        look_at(b.get_actor_location())
+        hell["n"] = max(hell["n"], len(boss_bullets(b)))
+        return hell["n"] >= 40
+    seen_hell = yield from wait_until(hell_seen, 20.0)
+    yield 0.1
+    yield from shot("06b_phase2_bullet_hell")
+    result("phase2_bullet_hell", seen_hell, "most boss bullets at once: %d" % hell["n"])
+
     # Clear them fast, then hit him through phase 2.
     kill_minions()
     yield 0.1
@@ -258,7 +271,7 @@ def run():
         yield 0.1
     p("phase 2 done after", guard, "rounds, hits", b.get_hits_left())
 
-    # Phase 3: watch for the ring.
+    # Phase 3: watch for a dense pattern.
     yield from wait_until(lambda: b.get_boss_state() == S.FIGHTING, 3.0)
     result("phase3_reached", b.get_phase_index() == 2, "phase %d, hits %d" % (b.get_phase_index(), b.get_hits_left()))
     teleport(unreal.Vector(-1500, 0, 120))
@@ -268,11 +281,11 @@ def run():
         kill_minions()
         look_at(b.get_actor_location())
         ring["n"] = max(ring["n"], len(boss_bullets(b)))
-        return ring["n"] >= 12
+        return ring["n"] >= 20
     seen_ring = yield from wait_until(ring_seen, 15.0)
     yield 0.15
-    yield from shot("08_phase3_ring")
-    result("ring_attack", seen_ring, "most boss bullets at once: %d" % ring["n"])
+    yield from shot("08_phase3_bullet_hell")
+    result("phase3_bullet_hell", seen_ring, "most boss bullets at once: %d" % ring["n"])
 
     # Finish him.
     guard = 0

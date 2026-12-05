@@ -22,7 +22,8 @@ How a fight works (Claude's defaults, tunable in data):
 - **Neon White-like chase:** after each hit it jumps to another of the arena's boss points (`bRelocateOnHit`), so you route to it.
 - **Phases** start at a health fraction (1, 0.66, 0.33). Between phases it is untouchable for `PhaseTransitionTime`, relocates, shouts the phase name and may summon.
 - **Better than Neon White (the "solve it" layer):** a phase can be **shielded while its minions stand** (`bShieldedWhileMinionsAlive`), and minions can be **stitched back up** after `ReviveDelay` (`bReviveMinions`). That is the hook for the Mob Boss's "name the inside man" rule later: the shield condition becomes "the right goon is dead".
-- **Attacks are data** (`FNoirBossAttack`): AimedBurst, Fan, Ring (jump it), Summon, Charge (touching it kills), Relocate. Every attack is telegraphed: the sprite flashes `WindupColor` for `Windup` seconds. A phase's `Tempo` scales windups and recoveries. Order is a loop or random (never the same twice in a row).
+- **Attacks are data** (`FNoirBossAttack`): AimedBurst, Fan, Ring, Spiral, Curtain, Summon, Charge (touching it kills), Relocate.
+- **Bullet hell (Taylor, 2026-12-05: "bunch of bullets go out in a circle... run and jump and dodge... phase 2 goes crazy"):** Fan, Ring and Curtain repeat `Waves` times (`WaveInterval` apart; rings turn `WaveYawStep` per wave so the gaps move). Spiral fires `Arms` streams turning `SpinDegrees` per shot. Curtain is a wall toward the player with one hole (`GapWidth`; 0 = no hole). `Height` sets what the player must do: Chest (cover or jump), Low (jump, 35 cm), High (slide under, 140 cm), Alternate (low/high per wave or shot). Boss bullets never block each other. Every attack is telegraphed: the sprite flashes `WindupColor` for `Windup` seconds. A phase's `Tempo` scales windups and recoveries. Order is a loop or random (never the same twice in a row).
 - Killing it **completes the level** after `DefeatDelay` (`bCompleteLevelOnDefeat`): it calls `ANoirGameMode::TryCompleteLevel`, so normal counted enemies in the same level still have to die first. Minions should use enemy data with `bCountsTowardClear` off.
 - Dying mid-fight reloads the level as usual (one-hit death), so the boss starts over.
 - Boss arena card pickups respawn (`bRespawns`, 4 s) in `L_BossTest`, so you never run dry mid-fight (Claude's default; normal levels keep hand-placed, non-respawning pickups).
@@ -40,9 +41,9 @@ How a fight works (Claude's defaults, tunable in data):
 
 ## Prototype: The Coroner (`DA_Boss_Coroner`)
 9 hits, placeholder art (the gunman flipbooks, 1.7x).
-1. **On the slab** (9-7): aimed 3-round bursts and a 5-bullet fan; moves when hit.
-2. **Shielded by his dead** (6-4): summons 3 stitched corpses on entry and shields behind them; dead ones get back up after 6 s. Kill them all fast, then hit him. Also summons 2 more now and then.
-3. **Last cut** (3-1, 20% faster, random order): 16-bullet ring (jump it), 5-round burst, charge, summon.
+1. **On the slab** (9-7): aimed bursts, a double ring, a 2-arm spiral, a double fan; moves when hit.
+2. **Shielded by his dead** (6-4), the crazy one (random order, 15% faster): 4-arm spiral alternating low/high (jump, slide), 5 alternating rings, 4 curtains with a hole, triple fans, summons. Summons 3 stitched corpses on entry and shields behind them; dead ones get back up after 6 s.
+3. **Last cut** (3-1, 20% faster, random order): curtains with no hole alternating low/high (jump, slide, jump), 3-arm reverse spiral, triple rings, 5-round burst, charge, summon.
 
 `L_BossTest`: a greybox morgue (flat cubes: 40 m room, 9 m walls, a raised slab at the far end, low morgue tables, two wall-run panels, a corridor in), B&W post process copied from `L_0-0`, eight respawning card pickups. Taylor replaces the cubes with drawn planes.
 

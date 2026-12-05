@@ -30,7 +30,10 @@ namespace
 	const FLinearColor ShieldTint(0.45f, 0.65f, 1.f, 1.f);
 	constexpr float ChargeKillRadius = 110.f;
 	constexpr float SummonCircleRadius = 650.f;
-	constexpr float RingHeight = 90.f; // above the boss's feet
+	// Heights above the boss's feet for flat patterns. Player: standing top ~192, sliding top ~96, jump ~250.
+	constexpr float ChestHeight = 90.f;
+	constexpr float LowHeight = 35.f;   // jump it
+	constexpr float HighHeight = 140.f; // slide under it
 }
 
 ANoirBoss::ANoirBoss()
@@ -339,13 +342,15 @@ void ANoirBoss::TickFight(double Now, float DeltaSeconds)
 			EndAttack(Now);
 			break;
 		}
-		if (Attack->Type == ENoirBossAttackType::AimedBurst)
+		if (IsPatternAttack(Attack->Type))
 		{
 			if (BulletsLeft > 0 && Now >= NextBulletTime)
 			{
-				FireBullet(AimAtPlayer(), Attack->ProjectileSpeed);
+				FirePatternStep(*Attack);
 				--BulletsLeft;
-				NextBulletTime = Now + Attack->Interval;
+				++PatternStep;
+				const bool bStream = Attack->Type == ENoirBossAttackType::AimedBurst || Attack->Type == ENoirBossAttackType::Spiral;
+				NextBulletTime = Now + (bStream ? Attack->Interval : Attack->WaveInterval) * Tempo();
 			}
 			if (BulletsLeft <= 0)
 			{
@@ -441,41 +446,20 @@ void ANoirBoss::ExecuteAttack(double Now)
 	switch (Attack->Type)
 	{
 	case ENoirBossAttackType::AimedBurst:
-		BulletsLeft = Attack->Count;
+	case ENoirBossAttackType::Spiral:
+		BulletsLeft = FMath::Max(1, Attack->Count);
+		PatternStep = 0;
+		PatternYaw = GetActorRotation().Yaw + FMath::FRandRange(0.f, 360.f);
 		NextBulletTime = Now;
 		break;
 	case ENoirBossAttackType::Fan:
-	{
-		const FVector Aim = AimAtPlayer();
-		const FRotator Base = Aim.Rotation();
-		const int32 N = FMath::Max(1, Attack->Count);
-		TArray<ANoirEnemyProjectile*> Volley;
-		for (int32 i = 0; i < N; ++i)
-		{
-			const float Alpha = N > 1 ? float(i) / float(N - 1) - 0.5f : 0.f;
-			FRotator Rot = Base;
-			Rot.Yaw += Alpha * Attack->SpreadDegrees;
-			Volley.Add(FireBullet(Rot.Vector(), Attack->ProjectileSpeed));
-		}
-		IgnoreEachOther(Volley);
-		EndAttack(Now);
-		break;
-	}
 	case ENoirBossAttackType::Ring:
-	{
-		const int32 N = FMath::Max(1, Attack->Count);
-		const float StartYaw = GetActorRotation().Yaw + FMath::FRandRange(0.f, 360.f / N);
-		// Chest height of someone standing on the boss's floor, so it has to be jumped.
-		const FVector Origin = GetActorLocation() - FVector(0.f, 0.f, Capsule->GetScaledCapsuleHalfHeight() - RingHeight);
-		TArray<ANoirEnemyProjectile*> Volley;
-		for (int32 i = 0; i < N; ++i)
-		{
-			Volley.Add(FireBullet(FRotator(0.f, StartYaw + 360.f * i / N, 0.f).Vector(), Attack->ProjectileSpeed, &Origin));
-		}
-		IgnoreEachOther(Volley);
-		EndAttack(Now);
+	case ENoirBossAttackType::Curtain:
+		BulletsLeft = FMath::Max(1, Attack->Waves);
+		PatternStep = 0;
+		PatternYaw = GetActorRotation().Yaw + FMath::FRandRange(0.f, 360.f / FMath::Max(1, Attack->Count));
+		NextBulletTime = Now;
 		break;
-	}
 	case ENoirBossAttackType::Summon:
 		Summon(Attack->MinionCount);
 		EndAttack(Now);
@@ -495,6 +479,98 @@ void ANoirBoss::ExecuteAttack(double Now)
 	case ENoirBossAttackType::Relocate:
 		Relocate();
 		EndAttack(Now);
+		break;
+	}
+}
+
+bool ANoirBoss::IsPatternAttack(ENoirBossAttackType Type)
+{
+	return Type == ENoirBossAttackType::AimedBurst || Type == ENoirBossAttackType::Fan || Type == ENoirBossAttackType::Ring
+		|| Type == ENoirBossAttackType::Spiral || Type == ENoirBossAttackType::Curtain;
+}
+
+FVector ANoirBoss::FlatOrigin(ENoirBulletHeight Height, int32 Step) const
+{
+	float Above = ChestHeight;
+	switch (Height)
+	{
+	case ENoirBulletHeight::Low: Above = LowHeight; break;
+	case ENoirBulletHeight::High: Above = HighHeight; break;
+	case ENoirBulletHeight::Alternate: Above = (Step % 2 == 0) ? LowHeight : HighHeight; break;
+	default: break;
+	}
+	return GetActorLocation() - FVector(0.f, 0.f, Capsule->GetScaledCapsuleHalfHeight() - Above);
+}
+
+void ANoirBoss::FirePatternStep(const FNoirBossAttack& Attack)
+{
+	const int32 N = FMath::Max(1, Attack.Count);
+	switch (Attack.Type)
+	{
+	case ENoirBossAttackType::AimedBurst:
+		FireBullet(AimAtPlayer(), Attack.ProjectileSpeed);
+		break;
+	case ENoirBossAttackType::Fan:
+	{
+		// Re-aimed every wave, so you have to keep moving.
+		const FRotator Base = AimAtPlayer().Rotation();
+		for (int32 i = 0; i < N; ++i)
+		{
+			const float Alpha = N > 1 ? float(i) / float(N - 1) - 0.5f : 0.f;
+			FRotator Rot = Base;
+			Rot.Yaw += Alpha * Attack.SpreadDegrees;
+			FireBullet(Rot.Vector(), Attack.ProjectileSpeed);
+		}
+		break;
+	}
+	case ENoirBossAttackType::Ring:
+	{
+		const FVector Origin = FlatOrigin(Attack.Height, PatternStep);
+		const float Yaw0 = PatternYaw + PatternStep * Attack.WaveYawStep;
+		for (int32 i = 0; i < N; ++i)
+		{
+			FireBullet(FRotator(0.f, Yaw0 + 360.f * i / N, 0.f).Vector(), Attack.ProjectileSpeed, &Origin);
+		}
+		break;
+	}
+	case ENoirBossAttackType::Spiral:
+	{
+		const FVector Origin = FlatOrigin(Attack.Height, PatternStep);
+		const int32 Arms = FMath::Max(1, Attack.Arms);
+		const float Yaw0 = PatternYaw + PatternStep * Attack.SpinDegrees;
+		for (int32 a = 0; a < Arms; ++a)
+		{
+			FireBullet(FRotator(0.f, Yaw0 + 360.f * a / Arms, 0.f).Vector(), Attack.ProjectileSpeed, &Origin);
+		}
+		break;
+	}
+	case ENoirBossAttackType::Curtain:
+	{
+		// A wall across the line to the player, with one hole somewhere new each wave.
+		const APawn* Player = GetPlayer();
+		FVector Forward = Player ? Player->GetActorLocation() - GetActorLocation() : GetActorForwardVector();
+		Forward = FVector(Forward.X, Forward.Y, 0.f).GetSafeNormal();
+		if (Forward.IsNearlyZero())
+		{
+			Forward = GetActorForwardVector();
+		}
+		const FVector Right = FVector::CrossProduct(FVector::UpVector, Forward);
+		const FVector Center = FlatOrigin(Attack.Height, PatternStep);
+		const float Half = Attack.CurtainWidth * 0.5f;
+		const float GapCenter = FMath::FRandRange(-Half + Attack.GapWidth, Half - Attack.GapWidth);
+		for (int32 i = 0; i < N; ++i)
+		{
+			const float Offset = N > 1 ? FMath::Lerp(-Half, Half, float(i) / float(N - 1)) : 0.f;
+			if (Attack.GapWidth > 0.f && FMath::Abs(Offset - GapCenter) < Attack.GapWidth * 0.5f)
+			{
+				continue;
+			}
+			const FVector Origin = Center + Right * Offset;
+			FireBullet(Forward, Attack.ProjectileSpeed, &Origin);
+		}
+		break;
+	}
+	default:
 		break;
 	}
 }
@@ -639,20 +715,6 @@ FVector ANoirBoss::AimAtPlayer() const
 	return (Player->GetActorLocation() - Muzzle->GetComponentLocation()).GetSafeNormal();
 }
 
-void ANoirBoss::IgnoreEachOther(const TArray<ANoirEnemyProjectile*>& Volley)
-{
-	for (ANoirEnemyProjectile* A : Volley)
-	{
-		for (ANoirEnemyProjectile* B : Volley)
-		{
-			if (A && B && A != B)
-			{
-				A->Collision->IgnoreActorWhenMoving(B, true);
-			}
-		}
-	}
-}
-
 ANoirEnemyProjectile* ANoirBoss::FireBullet(const FVector& Direction, float Speed, const FVector* Origin)
 {
 	const float UseSpeed = Speed > 0.f ? Speed : BossData->ProjectileSpeed;
@@ -668,6 +730,14 @@ ANoirEnemyProjectile* ANoirBoss::FireBullet(const FVector& Direction, float Spee
 	ANoirEnemyProjectile* Bullet = GetWorld()->SpawnActor<ANoirEnemyProjectile>(Class, Start, Direction.Rotation(), Params);
 	if (Bullet)
 	{
+		// Boss bullets never stop each other (dense patterns spawn on top of each other and cross).
+		LiveBullets.RemoveAll([](const TWeakObjectPtr<ANoirEnemyProjectile>& B) { return !B.IsValid(); });
+		for (const TWeakObjectPtr<ANoirEnemyProjectile>& Other : LiveBullets)
+		{
+			Bullet->Collision->IgnoreActorWhenMoving(Other.Get(), true);
+			Other->Collision->IgnoreActorWhenMoving(Bullet, true);
+		}
+		LiveBullets.Add(Bullet);
 		Bullet->Launch(Direction * UseSpeed, BossData->ProjectileDamage);
 	}
 	if (BossData->ShootSound)

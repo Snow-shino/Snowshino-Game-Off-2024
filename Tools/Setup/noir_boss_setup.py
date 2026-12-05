@@ -107,7 +107,11 @@ def finish_bp(bp):
     eal.save_loaded_asset(bp)
 
 
-def attack(kind, windup=0.6, recovery=1.0, count=3, interval=0.2, spread=40.0, speed=0.0, minions=2, callout=""):
+H = unreal.NoirBulletHeight
+
+
+def attack(kind, windup=0.6, recovery=1.0, count=3, interval=0.2, spread=40.0, speed=0.0, minions=2, callout="",
+           waves=1, wave_interval=0.45, wave_yaw=7.5, arms=2, spin=12.0, width=2400.0, gap=260.0, height=None):
     a = unreal.NoirBossAttack()
     a.set_editor_property("type", kind)
     a.set_editor_property("windup", windup)
@@ -117,6 +121,14 @@ def attack(kind, windup=0.6, recovery=1.0, count=3, interval=0.2, spread=40.0, s
     a.set_editor_property("spread_degrees", spread)
     a.set_editor_property("projectile_speed", speed)
     a.set_editor_property("minion_count", minions)
+    a.set_editor_property("waves", waves)
+    a.set_editor_property("wave_interval", wave_interval)
+    a.set_editor_property("wave_yaw_step", wave_yaw)
+    a.set_editor_property("arms", arms)
+    a.set_editor_property("spin_degrees", spin)
+    a.set_editor_property("curtain_width", width)
+    a.set_editor_property("gap_width", gap)
+    a.set_editor_property("height", height if height is not None else H.CHEST)
     if callout:
         a.set_editor_property("callout", unreal.Text(callout))
     return a
@@ -196,21 +208,32 @@ def make_assets():
     da.set_editor_property("max_minions_alive", 4)
     da.set_editor_property("revive_minions", True)
     da.set_editor_property("revive_delay", 6.0)
+    # Bullet hell (Taylor, 2026-12-05): circles and streams you run, jump and slide through; phase 2 goes crazy.
     da.set_editor_property("phases", [
-        # 1: shoots and moves when hit. Learn the telegraph (red flash).
+        # 1: learn the telegraph (red flash) and the patterns, one at a time.
         phase("On the slab", 1.0, [
-            attack(T.AIMED_BURST, windup=0.7, recovery=1.0, count=3, interval=0.22),
-            attack(T.FAN, windup=0.8, recovery=1.2, count=5, spread=50.0),
+            attack(T.AIMED_BURST, windup=0.7, recovery=0.9, count=3, interval=0.22),
+            attack(T.RING, windup=0.8, recovery=1.0, count=14, speed=1500.0, waves=2, wave_interval=0.6, wave_yaw=12.0),
+            attack(T.SPIRAL, windup=0.8, recovery=1.0, count=24, interval=0.09, arms=2, spin=14.0, speed=1500.0),
+            attack(T.FAN, windup=0.7, recovery=1.0, count=5, spread=50.0, waves=2, wave_interval=0.5),
         ]),
-        # 2: hides behind his stitched dead. Kill them before he sews them back up, then hit him.
+        # 2: CRAZY. Shielded behind his stitched dead while the room fills with bullets.
         phase("Shielded by his dead. Put them down fast.", 0.66, [
-            attack(T.AIMED_BURST, windup=0.6, recovery=1.0, count=3, interval=0.2),
-            attack(T.SUMMON, windup=1.0, recovery=1.0, minions=2, callout="Back on your feet."),
-            attack(T.FAN, windup=0.7, recovery=1.0, count=7, spread=70.0),
-        ], minions_on_enter=3, shielded=True),
-        # 3: faster; rings you jump over, and a charge.
+            attack(T.SPIRAL, windup=0.7, recovery=0.6, count=40, interval=0.07, arms=4, spin=11.0, speed=1400.0,
+                   height=H.ALTERNATE, callout="Hold still for the stitches."),
+            attack(T.RING, windup=0.6, recovery=0.6, count=18, speed=1500.0, waves=5, wave_interval=0.4, wave_yaw=10.0,
+                   height=H.ALTERNATE),
+            attack(T.CURTAIN, windup=0.7, recovery=0.7, count=24, speed=1400.0, waves=4, wave_interval=0.7,
+                   width=3200.0, gap=320.0),
+            attack(T.FAN, windup=0.5, recovery=0.6, count=7, spread=70.0, waves=3, wave_interval=0.35),
+            attack(T.SUMMON, windup=0.9, recovery=0.8, minions=2, callout="Back on your feet."),
+        ], minions_on_enter=3, shielded=True, tempo=0.85, random_order=True),
+        # 3: last stand: walls you jump or slide, a double spiral, and a charge.
         phase("Last cut.", 0.33, [
-            attack(T.RING, windup=0.8, recovery=0.8, count=16, speed=1600.0),
+            attack(T.CURTAIN, windup=0.6, recovery=0.6, count=26, speed=1300.0, waves=4, wave_interval=0.8,
+                   width=3400.0, gap=0.0, height=H.ALTERNATE, callout="Jump. Slide. Jump."),
+            attack(T.SPIRAL, windup=0.6, recovery=0.6, count=36, interval=0.06, arms=3, spin=-13.0, speed=1600.0),
+            attack(T.RING, windup=0.6, recovery=0.6, count=16, speed=1600.0, waves=3, wave_interval=0.45),
             attack(T.AIMED_BURST, windup=0.5, recovery=0.6, count=5, interval=0.15),
             attack(T.CHARGE, windup=0.9, recovery=1.0, callout="Hold still."),
             attack(T.SUMMON, windup=0.8, recovery=0.8, minions=2),
