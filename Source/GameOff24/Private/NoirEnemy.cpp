@@ -218,7 +218,8 @@ void ANoirEnemy::HandleDied(AActor* Killer)
 		}
 		if (EnemyData->DeathEffect)
 		{
-			UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, EnemyData->DeathEffect, GetActorLocation());
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, EnemyData->DeathEffect, GetActorLocation(), FRotator::ZeroRotator,
+				FVector(EnemyData->DeathEffectScale));
 		}
 	}
 	if (EnemyData && EnemyData->DeathFlipbook)

@@ -83,6 +83,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")
 	TObjectPtr<UNiagaraSystem> DeathEffect;
 
+	/** Size of DeathEffect. NS_BulletBurst is made for bullets; shrink it for a death puff. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals", meta = (ClampMin = "0.01"))
+	float DeathEffectScale = 1.f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")
 	TObjectPtr<UNiagaraSystem> MuzzleEffect;
 
