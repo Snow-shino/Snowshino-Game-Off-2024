@@ -109,7 +109,7 @@ def precinct_below():
     L.box(6, 9, -6, -3, 0, 3.0, "ledge", "EvidenceLockers")
     L.art(6, 9, -3, -3, 0, 3.0, "Art_LockerDoors")
     L.enemy(7.5, -4.5, dz=3.0)                                         # on top of the lockers
-    L.enemy(13, 3)
+    L.enemy(13, 3, kind="strafer")
     L.card(3, 3, "BrassKnuckles")
     L.cover(11, -1, w=1.6, d=1.6, h=1.2)
     L.view("05_vault", 0.5, 0, 1.7, 0, -6)
@@ -131,7 +131,7 @@ def precinct_below():
     L.art(5, 5, -5, 0.8, 0.8, 2.8, "Art_OneWayGlass")
     L.cover(5, 3, w=1.2, d=2.4, h=0.8, name="Interrogation_Table")
     L.enemy(9, -3)
-    L.enemy(10, 3.5)
+    L.enemy(10, 3.5, kind="strafer")
     L.cross_wall(14, -5, 5, 0, 4, name="Elevator_BackWall")
     L.art(13.5, 13.5, -1.6, 1.6, 0, 3, "Art_ElevatorDoors")
     L.finish_at(12.5, 0)
@@ -178,7 +178,7 @@ def neon_graveyard():
         L.box(f - 0.15, f + 0.15, s - 0.6, s + 0.6, 0, 1.1, "cover")  # gravestones
         L.art(f - 0.16, f - 0.16, s - 0.6, s + 0.6, 0, 1.3)             # their faces
     L.enemy(10, 0.5)
-    L.enemy(13, -2.5)
+    L.enemy(13, -2.5, kind="strafer")
     L.view("02_tombroof", 0, 0, 1.7, 0, -6)
     L.go(14)
 
@@ -239,8 +239,8 @@ def neon_graveyard():
     L.box(0, 14, -6, 6, -6, -0.6, "wall", "CryptRow_Body")
     L.box(6, 10, -6, -2, 0, 2.2, "ledge", "RaisedCrypt")
     L.box(4, 6, -4.5, -2.5, 0, 1.1, "ledge", "RaisedCrypt_Step")
-    L.enemy(8, -4, dz=2.2)
-    L.enemy(12, 3)
+    L.enemy(8, -4, dz=2.2, kind="sniper")
+    L.enemy(12, 3, kind="typewriter")
     L.card(3, 3, "BrassKnuckles")
     L.view("05_cryptrow", 0, 0, 1.7, 0, -6)
     L.go(14)
@@ -254,7 +254,7 @@ def neon_graveyard():
     # --- Gate roof + finish ---
     L.floor(0, 10, -5, 5, name="GateRoof")
     L.box(0, 10, -5, 5, -6, -0.6, "wall", "GateRoof_Body")
-    L.enemy(6, -2)
+    L.enemy(6, -2, kind="strafer")
     L.art(8.5, 8.5, -4, 4, 0, 5, "Art_CemeteryGate")
     L.finish_at(8, 0)
     L.view("06_finish", 0, 0, 1.7, 0, -5)
@@ -274,11 +274,11 @@ def neon_graveyard():
 
 
 # =====================================================================================================
-# Chapter 4: The Infinite Hotel. The same square hallway, three times, each lap one floor down through
+# Chapter 6 (the finale): The Infinite Hotel. The same square hallway, three times, each lap one floor down through
 # a hole in the floor. Each lap the hallway is a little different; the difference is where the clue is.
 # =====================================================================================================
 def infinite_hotel():
-    L = Level("L_4-0", "Room 1313", "The Infinite Hotel", 4, "hotel", kill_z=-22.0)
+    L = Level("L_6-0", "Room 1313", "The Infinite Hotel", 6, "hotel", kill_z=-22.0)
     SIDE = 20.0      # corner-to-corner length of a hallway
     HW = 2.0         # half width
     WALL_H = 4.0
@@ -314,7 +314,7 @@ def infinite_hotel():
     L.go(SIDE); L.turn(90)
     hallway(1, 3, False, False)
     L.cover(6, 1, w=1.2, d=1.6, h=1.0)
-    L.enemy(12, -1)
+    L.enemy(12, -1, kind="typewriter")
     L.enemy(18, 1)
     L.go(SIDE); L.turn(90)
     hallway(1, 4, False, True)
@@ -353,7 +353,7 @@ def infinite_hotel():
     L.view("03_ballroom", 2, 0, 1.8, -35, -6)
     L.go(SIDE); L.turn(90)
     hallway(2, 4, False, True)
-    L.enemy(9, 1)
+    L.enemy(18, 0, kind="sniper")
     L.go(SIDE); L.turn(90)
     L.move("drop", 0, -LAP_DROP, "lap 2 -> lap 3")
     L.z -= LAP_DROP
@@ -369,7 +369,7 @@ def infinite_hotel():
     L.go(SIDE); L.turn(90)
     hallway(3, 2, False, False)
     L.enemy(10, -1)
-    L.enemy(16, 1)
+    L.enemy(16, 1, kind="strafer")
     L.go(SIDE); L.turn(90)
     L.floor(HW, 8, -HW, HW, name="Lap3_Hall3_FloorA")
     L.box(10.5, 12, -1, 1, -0.4, 0, "ledge", "Lap3_Hall3_Plank")
@@ -377,7 +377,7 @@ def infinite_hotel():
     L.move("jump", 2.5, 0, "lap 3 hall 3 hole, plank")
     L.wall(-HW, SIDE + HW, -HW, -2, WALL_H, name="Lap3_Hall3_Outer")
     L.wall(HW + 0.4, SIDE - HW, HW, -2, WALL_H, name="Lap3_Hall3_Inner")
-    L.enemy(18, 0)
+    L.enemy(18, 0, kind="typewriter")
     L.go(SIDE); L.turn(90)
     # Last hallway stops short of the corner you landed in: Room 1313 is at its end.
     L.floor(HW, 16, -HW, HW, name="Lap3_Hall4_Floor")
@@ -444,7 +444,7 @@ def speakeasy_inferno():
     L.art(2, 12, 4.2, 4.2, 1.1, 3.5, "Art_BackBar")
     L.cover(6, -3, w=1.4, d=1.4, h=0.8)
     L.cover(9, -7, w=1.4, d=1.4, h=0.8)
-    L.enemy(8, 5, label="Bartender")
+    L.enemy(8, 5, label="Bartender", kind="typewriter")
     # VIP booth: the suspects
     L.box(4, 12, -12, -11, 0, 1.2, "cover", "VIPBooth_Back")
     L.enemy(6, -10, label="Suspect_A", suspect="velvet")
@@ -460,8 +460,8 @@ def speakeasy_inferno():
     L.move("jump", 0, 1.2, "bar floor -> stage (1.2 m)")
     L.box(-1.0, 0, -6, -3, 0, 0.6, "ledge", "Stage_Step")
     L.art(9.9, 9.9, -10, 10, 1.2, 8, "Art_StageCurtain")
-    L.enemy(5, -4, dz=1.2, label="Trumpet")
-    L.enemy(5, 4, dz=1.2, label="Drummer")
+    L.enemy(5, -4, dz=1.2, label="Trumpet", kind="strafer")
+    L.enemy(5, 4, dz=1.2, label="Drummer", kind="typewriter")
     L.clue(7, 0, "B", "Torn setlist", "Last song crossed out. The singer never got to it.", dz=1.2)
     L.view("04_stage", -1, 0, 2.5, 0, -6)
     L.go(10)
@@ -480,7 +480,7 @@ def speakeasy_inferno():
     L.move("wallrun", 12, 0, "catwalk gap along the hall wall")
     L.wall(9, 23, -14.6, -6, 4, kind="wallrun", name="Hall_WallRunStrip")
     L.floor(22, 30, -14, -11, name="Catwalk_B")
-    L.enemy(26, -12.5)
+    L.enemy(26, -12.5, kind="sniper")
     L.view("05_catwalk", 1, -12.5, 1.7, 0, -6)
     L.go(30)
 
@@ -489,7 +489,7 @@ def speakeasy_inferno():
     L.wall(0, 10, -12, 0, 4, name="Office_Wall")
     L.cross_wall(10, -12, -4, 0, 4, name="Office_Back")
     L.cover(5, -8, w=3, d=1.2, h=0.9, name="Office_Desk")
-    L.enemy(7, -6)
+    L.enemy(7, -6, kind="strafer")
     L.art(9.9, 9.9, -10, -6, 0.5, 3.2, "Art_OfficeSafe")
     L.finish_at(8, -9)
     L.view("06_finish", 0.5, -8, 1.7, 0, -5)
@@ -509,11 +509,11 @@ def speakeasy_inferno():
 
 
 # =====================================================================================================
-# Chapter 6: The Morgue Express. A train of the dead going down. Five cars, run through them.
+# Chapter 4: The Morgue Express. A train of the dead going down. Five cars, run through them.
 # Static for now (the world scrolling past needs a Blueprint; see the doc).
 # =====================================================================================================
 def morgue_express():
-    L = Level("L_6-0", "Last Stop", "The Morgue Express", 6, "train", kill_z=-10.0)
+    L = Level("L_4-0", "Last Stop", "The Morgue Express", 4, "train", kill_z=-10.0)
     CAR = 18.0
     HW = 1.7
     ROOF = 3.6      # jump apex 1.56 m + capsule 1.84 m = 3.4 m: no bonking inside a car
@@ -558,7 +558,7 @@ def morgue_express():
         L.move("slide", 2, 1.15, "under the gurney")
         L.art(1, 17, HW - 0.05, HW - 0.05, 0.3, 2.4, "Art_" + n + "_Drawers")
         L.enemy(10, -0.5)
-        L.enemy(16, 0.5)
+        L.enemy(16, 0.5, kind="typewriter")
         L.card(12, 0.8, "Switchblade")
     car(2, c2)
     L.view("02_drawercar", 0.5, 0, 1.7, 0, -4)
@@ -583,7 +583,7 @@ def morgue_express():
     L.box(5, 7, -HW, 0, 0, 2.2, "ledge", "Car4_Crate2")
     L.clue(6, -0.8, "B", "Coffin tag", "A tag off a coffin: the name's scratched out, the weight isn't.", dz=2.2)
     L.box(10, 12, 0, HW, 0, 1.4, "cover", "Car4_Crate3")
-    L.enemy(14, -0.8)
+    L.enemy(14, -0.8, kind="strafer")
     L.card(16, 0.8, "BrassKnuckles")
     L.view("04_flatcar", 0, 0, 2.5, 0, -8)
     L.go(CAR + GAP)
@@ -591,7 +591,7 @@ def morgue_express():
     # Car 5: engine (finish at the firebox)
     def c5(n):
         L.enemy(6, 0.5)
-        L.enemy(11, -0.5)
+        L.enemy(11, -0.5, kind="typewriter")
         L.art(17.7, 17.7, -HW, HW, 0, ROOF, "Art_Firebox")
         L.finish_at(16, 0)
     car(5, c5, windows=False)
@@ -618,9 +618,9 @@ LEVELS = dict(TUTORIAL)
 LEVELS.update({
     "L_2-0": precinct_below,
     "L_3-0": neon_graveyard,
-    "L_4-0": infinite_hotel,
+    "L_4-0": morgue_express,
     "L_5-0": speakeasy_inferno,
-    "L_6-0": morgue_express,
+    "L_6-0": infinite_hotel,
 })
 
 

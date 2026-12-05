@@ -287,6 +287,11 @@ def build_level(level, mis):
         loc = V(e["pos"])
         loc.z += half + 2.0
         a = eas.spawn_actor_from_class(enemy_cls, loc, R(e["yaw"]))
+        data_path = "/Game/BPS/Enemies/DA_Enemy_" + greybox_layout.ENEMY_KINDS[e["kind"]]
+        if eal.does_asset_exist(data_path):
+            a.set_editor_property("enemy_data", eal.load_asset(data_path))
+        else:
+            p("  MISSING enemy type", data_path, "(run Tools/Setup/noir_enemy_types_setup.py); keeping the default")
         tagged(a, e["name"], "Enemies")
         if e["suspect"]:
             suspect_names[e["suspect"]] = a.get_name()

@@ -41,6 +41,10 @@ KINDS = {
 }
 
 
+# Enemy kinds -> /Game/BPS/Enemies/DA_Enemy_<Name> (Tools/Setup/noir_enemy_types_setup.py).
+ENEMY_KINDS = {"gunman": "Gunman", "strafer": "Strafer", "typewriter": "Typewriter", "sniper": "Sniper"}
+
+
 class Level:
     def __init__(self, level_id, display_name, chapter, chapter_index, theme, kill_z=-12.0):
         self.id = level_id
@@ -65,6 +69,7 @@ class Level:
         self.finish = None   # dict(pos, yaw, extent)
         self.case = None     # dict(title, brief, closed, cold, traits{id: (label, hint)}, suspects[...])
         self._names = {}
+        self.path_length = 0.0  # metres the cursor walked: the main route length
 
     # ------------------------------------------------------------ frame helpers
     def w(self, f, s, z=0.0):
@@ -81,6 +86,7 @@ class Level:
         return "%s_%02d" % (base, n)
 
     def go(self, df, dz=0.0):
+        self.path_length += abs(df)
         self.x, self.y, self.z = self.w(df, 0.0, dz)
 
     def turn(self, deg):
@@ -124,8 +130,11 @@ class Level:
         return self.box(f - d / 2, f + d / 2, s - w / 2, s + w / 2, 0.0, h, "cover", name)
 
     # ------------------------------------------------------------ gameplay actors
-    def enemy(self, f, s, dz=0.0, label=None, suspect=None, face=180.0):
-        e = {"name": label or self._name("Gunman"), "pos": self.w(f, s, dz), "yaw": self.yaw(face), "suspect": suspect}
+    def enemy(self, f, s, dz=0.0, label=None, suspect=None, face=180.0, kind="gunman"):
+        """kind: gunman (still), strafer (sidesteps), typewriter (bursts), sniper (long range) - see ENEMY_KINDS."""
+        assert kind in ENEMY_KINDS, kind
+        e = {"name": label or self._name(kind.capitalize()), "pos": self.w(f, s, dz), "yaw": self.yaw(face),
+             "suspect": suspect, "kind": kind}
         self.enemies.append(e)
         return e
 
@@ -193,7 +202,15 @@ class Level:
                         problems.append("trait %s not defined" % t)
         return problems
 
+    def rank_targets(self):
+        """Placeholder S/A/B/C seconds (Claude, 2026-12-05; Taylor tunes after playing): the main route at
+        10 m/s (a good run is 9-14 m/s), plus 0.6 s per enemy, 1.5 s per clue detour, 1.5 s per tip-free start."""
+        s = self.path_length / 10.0 + 0.6 * len(self.enemies) + 1.5 * len(self.clues) + 1.5
+        s = max(8.0, round(s))
+        return {"S": s, "A": round(s * 1.35), "B": round(s * 1.8), "C": round(s * 2.6)}
+
     def summary(self):
-        return "%s %-22s boxes %3d  enemies %2d (suspects %d)  cards %d  clues %d  tips %d  views %d" % (
+        return "%s %-22s boxes %3d  enemies %2d (suspects %d)  cards %d  clues %d  tips %d  views %d  route %3.0f m  S %2.0f s" % (
             self.id, self.display_name, len(self.boxes), len(self.enemies),
-            sum(1 for e in self.enemies if e["suspect"]), len(self.cards), len(self.clues), len(self.tips), len(self.views))
+            sum(1 for e in self.enemies if e["suspect"]), len(self.cards), len(self.clues), len(self.tips), len(self.views),
+            self.path_length, self.rank_targets()["S"])

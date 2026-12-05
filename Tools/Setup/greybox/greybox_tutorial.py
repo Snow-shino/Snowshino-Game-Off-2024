@@ -84,7 +84,8 @@ def t2_six_bullets():
         L.cover(11, s, w=1.4, d=0.6, h=0.9)
     L.enemy(13, -3)
     L.enemy(13, 3)
-    L.tip(8, 0, "Clear the room", "The exit stays shut until every demon is down. One bullet each.")
+    L.tip(8, 0, "Clear the room", "The exit stays shut until every demon is down. One bullet each.\n"
+          "When one flashes red, it's about to shoot: step aside.")
     L.view("01_start", 0, 0, 1.7, 0, -5)
     L.go(14)
     L.move("jump", 4, 0, "range -> ledge yard")
@@ -159,7 +160,8 @@ def t4_knuckle_down():
           "Close the distance and keep swinging.")
     L.enemy(8, -1.5)
     L.enemy(10, 1.5)
-    L.enemy(12.5, 0)
+    L.enemy(12.5, 0, kind="strafer")
+    L.tip(6, 0, "They move now", "Some of them sidestep while you close in. Lunge with the punch to catch them.")
     L.view("01_start", 0, 0, 1.7, 0, -5)
     L.go(14)
     # Balcony over a pit with a crowd: jump off and slam.
@@ -191,9 +193,10 @@ def t5_typewriter():
     L.floor(-2, 18, -6, 6, name="Warehouse")
     L.player_start(0, 0)
     L.card(3, 0, "TommyGun")
-    L.tip(1.5, 0, "Tommy gun", "HOLD LEFT CLICK. Forty rounds, fast.\nOn the ground it just shoots.")
+    L.tip(1.5, 0, "Tommy gun", "HOLD LEFT CLICK. Forty rounds, fast.\n"
+          "Their tommy-gun goons fire bursts. Wait out the red flash behind the crates, then pop up.")
     for i, (f, s) in enumerate(((9, -4), (11, 3), (13, -1), (15, 4), (16, -4))):
-        L.enemy(f, s)
+        L.enemy(f, s, kind="typewriter" if i in (2, 4) else "gunman")
     L.cover(7, 0, w=3, d=0.8, h=1.0)
     L.view("01_start", 0, 0, 1.7, 0, -4)
     L.go(18)
@@ -234,7 +237,7 @@ def t6_open_and_shut():
     L.enemy(11, -3.5, label="Suspect_A", suspect="red")
     L.enemy(11, 0, label="Suspect_B", suspect="teal")
     L.enemy(11, 3.5, label="Suspect_C", suspect="gold")
-    L.enemy(14, -5)
+    L.enemy(14, -5, kind="strafer")
     L.view("02_parlour", 0.5, 0, 1.7, 0, -5)
     L.go(16)
     L.floor(0, 6, -4, 4, name="Exit")

@@ -75,6 +75,8 @@ public:
 	/** Blueprint hooks for extra polish (sounds and effects from the data asset already play). */
 	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy") void OnSpottedPlayer();
 	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy") void OnShot();
+	/** The enemy is about to shoot (EnemyData->WindUpTime before the shot): sound / flash polish. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy") void OnWindUp();
 	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy") void OnDeath(AActor* Killer);
 
 	virtual void Tick(float DeltaSeconds) override;
@@ -86,6 +88,9 @@ protected:
 private:
 	bool CanSee(const APawn* Target) const;
 	void Shoot(const APawn* Target);
+	void FireBullet(const APawn* Target);
+	void UpdateStrafe(const APawn* Player, float DeltaSeconds);
+	void SetWindUp(bool bOn);
 	void PlayIdle();
 
 	UFUNCTION()
@@ -104,4 +109,11 @@ private:
 	bool bAlerted = false;
 	float NextShotTime = 0.f;
 	FTimerHandle ShootAnimTimer;
+
+	// Burst / wind-up / strafe state.
+	int32 BurstShotsLeft = 0;
+	float NextBurstShotTime = 0.f;
+	bool bWindingUp = false;
+	FVector HomeLocation = FVector::ZeroVector;
+	float StrafeDir = 1.f;
 };
