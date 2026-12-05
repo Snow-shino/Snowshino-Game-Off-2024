@@ -66,7 +66,7 @@ Every case's closed line gives the detective one more piece of their own murder 
 
 ## Open issues
 
-- First screenshots (2026-12-05): suspect bodies are black, so the tint only shows on the eye dot; labels were tiny (enlarged in 3e62dfc, re-check pending); the death burst of a suspect shot up close fills the screen with flakes; the test map's start title is the map name (it's not in the level list).
+- First screenshots (2026-12-05): suspect bodies are black, so the tint only shows on the eye dot; labels were tiny (enlarged in 3e62dfc: re-run 18/18 PASS, readable from the overview spot; walls can still clip them); the test map's start title is the map name (it's not in the level list).
 
 - Traits are shown as text labels; real art (horns, wings) would read better and free the label.
 - Suspects all use the gunman sprite, told apart by tint and label.
