@@ -7,6 +7,7 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Components/PanelWidget.h"
 #include "Components/ScrollBox.h"
+#include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
@@ -260,10 +261,12 @@ void UNoirLevelCompleteWidget::BuildDefaultLayout()
 	TitleText = MakeText(LOCTEXT("CaseClosed", "CASE CLOSED"), 56, NoirRed);
 	LevelNameText = MakeText(FText::GetEmpty(), 28, NoirGrey);
 	TimeText = MakeText(FText::GetEmpty(), 64);
+	RankText = MakeText(FText::GetEmpty(), 32);
 	CluesText = MakeText(FText::GetEmpty(), 24, NoirGrey);
 	AddToColumn(Column, TitleText, 4.f);
 	AddToColumn(Column, LevelNameText, 24.f);
 	AddToColumn(Column, TimeText, 8.f);
+	AddToColumn(Column, RankText, 8.f);
 	AddToColumn(Column, CluesText, 24.f);
 	NextButton = MakeButton(LOCTEXT("Next", "Next case"), Column);
 	RestartButton = MakeButton(LOCTEXT("Retry", "Run it again (R)"), Column);
@@ -283,6 +286,12 @@ void UNoirLevelCompleteWidget::SetResult(const FNoirLevelResult& InResult)
 	Result = InResult;
 	if (LevelNameText) LevelNameText->SetText(Result.LevelName);
 	if (TimeText) TimeText->SetText(FText::FromString(NoirRun::FormatTime(Result.TimeSeconds)));
+	if (RankText)
+	{
+		const FNoirRankResult Rank = UNoirRankLibrary::GetRankForLevel(Result.LevelId, static_cast<float>(Result.TimeSeconds));
+		RankText->SetText(UNoirRankLibrary::DescribeRank(Rank));
+		RankText->SetColorAndOpacity(FSlateColor(UNoirRankLibrary::RankColor(Rank.Rank)));
+	}
 	if (CluesText)
 	{
 		CluesText->SetText(Result.CluesTotal == 0 ? FText::GetEmpty()
@@ -369,7 +378,11 @@ void UNoirTutorialWidget::BuildDefaultLayout()
 	TitleText = MakeText(FText::GetEmpty(), 44, NoirRed);
 	AddToColumn(Column, TitleText, 16.f);
 	BodyText = MakeText(FText::GetEmpty(), 28);
-	AddToColumn(Column, BodyText, 28.f);
+	BodyText->SetAutoWrapText(true); // card tips are long sentences
+	USizeBox* BodyBox = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("BodyBox"));
+	BodyBox->SetWidthOverride(900.f);
+	BodyBox->AddChild(BodyText);
+	AddToColumn(Column, BodyBox, 28.f);
 	ContinueButton = MakeButton(LOCTEXT("TipContinue", "Continue"), Column);
 }
 
@@ -404,144 +417,6 @@ FReply UNoirTutorialWidget::NativeOnKeyDown(const FGeometry& InGeometry, const F
 void UNoirTutorialWidget::HandleContinue()
 {
 	if (ANoirPlayerController* PC = GetNoirController()) PC->HideTutorial();
-}
-
-// ---------- Level select entry ----------
-
-void UNoirLevelEntryWidget::BuildDefaultLayout()
-{
-	EntryButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("EntryButton"));
-	EntryButton->SetBackgroundColor(FLinearColor(0.05f, 0.05f, 0.05f, 0.9f));
-	WidgetTree->RootWidget = EntryButton;
-
-	UVerticalBox* Box = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-	EntryButton->AddChild(Box);
-	NameText = MakeText(FText::GetEmpty(), 24);
-	StatusText = MakeText(FText::GetEmpty(), 16, NoirGrey);
-	AddToColumn(Box, NameText, 0.f);
-	AddToColumn(Box, StatusText, 0.f);
-}
-
-void UNoirLevelEntryWidget::NativeOnInitialized()
-{
-	Super::NativeOnInitialized();
-	if (EntryButton) EntryButton->OnClicked.AddUniqueDynamic(this, &UNoirLevelEntryWidget::HandleClicked);
-}
-
-void UNoirLevelEntryWidget::SetLevel(int32 InLevelIndex)
-{
-	LevelIndex = InLevelIndex;
-	const UNoirProgressSubsystem* Progress = UNoirProgressSubsystem::Get(this);
-	if (!Progress || !Progress->GetLevels().IsValidIndex(LevelIndex))
-	{
-		return;
-	}
-	const FNoirLevelInfo& Info = Progress->GetLevels()[LevelIndex];
-	const bool bUnlocked = Progress->IsLevelUnlocked(LevelIndex);
-	if (NameText)
-	{
-		NameText->SetText(Info.Chapter.IsEmpty() ? Info.GetDisplayName()
-			: FText::Format(LOCTEXT("EntryName", "{0}: {1}"), Info.Chapter, Info.GetDisplayName()));
-	}
-	if (StatusText)
-	{
-		StatusText->SetText(!bUnlocked ? LOCTEXT("Locked", "Locked")
-			: Progress->IsLevelCompleted(Info.GetLevelId()) ? LOCTEXT("Solved", "Solved") : LOCTEXT("Open", "Open"));
-	}
-	if (EntryButton)
-	{
-		EntryButton->SetIsEnabled(bUnlocked);
-	}
-}
-
-void UNoirLevelEntryWidget::HandleClicked()
-{
-	if (UNoirProgressSubsystem* Progress = UNoirProgressSubsystem::Get(this))
-	{
-		Progress->OpenLevelByIndex(this, LevelIndex);
-	}
-}
-
-// ---------- Main menu ----------
-
-UNoirMainMenuWidget::UNoirMainMenuWidget(const FObjectInitializer& ObjectInitializer)
-	: Super(ObjectInitializer)
-{
-	LevelEntryClass = UNoirLevelEntryWidget::StaticClass();
-}
-
-void UNoirMainMenuWidget::BuildDefaultLayout()
-{
-	UCanvasPanel* Root = MakeRootCanvas();
-	UVerticalBox* Column = MakeCentredColumn(Root, 0.75f);
-	TitleText = MakeText(LOCTEXT("Title", "NOIR RUNNER"), 72, NoirRed);
-	AddToColumn(Column, TitleText, 32.f);
-	PlayButton = MakeButton(LOCTEXT("Play", "Play"), Column);
-	LevelSelectButton = MakeButton(LOCTEXT("LevelSelect", "Case files"), Column);
-	QuitButton = MakeButton(LOCTEXT("MenuQuit", "Quit"), Column);
-
-	UScrollBox* Scroll = WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass(), TEXT("LevelList"));
-	UVerticalBoxSlot* ScrollSlot = Column->AddChildToVerticalBox(Scroll);
-	ScrollSlot->SetPadding(FMargin(0.f, 16.f, 0.f, 0.f));
-	ScrollSlot->SetHorizontalAlignment(HAlign_Fill);
-	LevelList = Scroll;
-}
-
-void UNoirMainMenuWidget::NativeOnInitialized()
-{
-	Super::NativeOnInitialized();
-	if (PlayButton) PlayButton->OnClicked.AddUniqueDynamic(this, &UNoirMainMenuWidget::HandlePlay);
-	if (LevelSelectButton) LevelSelectButton->OnClicked.AddUniqueDynamic(this, &UNoirMainMenuWidget::HandleLevelSelect);
-	if (QuitButton) QuitButton->OnClicked.AddUniqueDynamic(this, &UNoirMainMenuWidget::HandleQuit);
-	if (LevelList)
-	{
-		LevelList->SetVisibility(ESlateVisibility::Collapsed);
-	}
-}
-
-void UNoirMainMenuWidget::HandlePlay()
-{
-	if (UNoirProgressSubsystem* Progress = UNoirProgressSubsystem::Get(this))
-	{
-		Progress->OpenLevelByIndex(this, Progress->GetContinueLevelIndex());
-	}
-}
-
-void UNoirMainMenuWidget::HandleLevelSelect()
-{
-	if (!LevelList)
-	{
-		return;
-	}
-	const bool bShow = LevelList->GetVisibility() == ESlateVisibility::Collapsed;
-	if (bShow)
-	{
-		FillLevelList();
-	}
-	LevelList->SetVisibility(bShow ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
-}
-
-void UNoirMainMenuWidget::FillLevelList()
-{
-	LevelList->ClearChildren();
-	const UNoirProgressSubsystem* Progress = UNoirProgressSubsystem::Get(this);
-	if (!Progress || !LevelEntryClass)
-	{
-		return;
-	}
-	for (int32 i = 0; i < Progress->GetLevels().Num(); ++i)
-	{
-		if (UNoirLevelEntryWidget* Entry = CreateWidget<UNoirLevelEntryWidget>(GetOwningPlayer(), LevelEntryClass))
-		{
-			Entry->SetLevel(i);
-			LevelList->AddChild(Entry);
-		}
-	}
-}
-
-void UNoirMainMenuWidget::HandleQuit()
-{
-	UKismetSystemLibrary::QuitGame(this, GetOwningPlayer(), EQuitPreference::Quit, false);
 }
 
 #undef LOCTEXT_NAMESPACE
