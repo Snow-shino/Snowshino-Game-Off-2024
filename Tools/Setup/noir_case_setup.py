@@ -10,6 +10,7 @@
 # Then add the case to Config/DefaultGame.ini: +Cases=/Game/BPS/Cases/DA_Case_<level>.DA_Case_<level>
 # Writes Saved/ClaudeScripts/case_setup_out.txt.
 import os
+import sys
 import traceback
 import unreal
 
@@ -59,6 +60,10 @@ TRAITS = {
     "hooves": ("hooves", "Scorched hoofprints through the spilled gin. The killer walks on hooves."),
     "wings": ("wings", "Black feathers in the drain. The killer has wings."),
     "tail": ("tail", "Something dragged through the ash by the tub. The killer has a tail."),
+    # L_0-1
+    "key": ("brass key", "The lock wasn't forced. Whoever did this carries a brass key."),
+    "halo": ("cracked halo", "A sliver of a broken halo in the wound. The killer wears a cracked halo."),
+    "chains": ("chains", "Rust flakes on his collar, links pressed into the skin. The killer drags chains."),
 }
 CASE_TEST = {
     "level": "L_CaseTest",
@@ -78,6 +83,42 @@ CASE_TEST = {
     "thugs": [(-1500, -500), (-1500, 500)],
     "clues": [("A", "Wet ledger", (-2800, 900)), ("B", "Burnt feather", (-2800, -900))],
 }
+
+
+# Real level: suspects are the 3 placed enemies nearest the finish (the last room), so the route passes the clue
+# first. One trait each: one clue singles out the killer (tutorial case). The map is read, never saved.
+CASE_L01 = {
+    "level": "L_0-1",
+    "map": "/Game/Levels/Ch0/L_0-1",
+    "title": "The Welcome Wagon",
+    "brief": "The doorman of the Waiting Room let every soul in for ninety years.\n"
+             "Tonight somebody let themselves in, and shoved his own key down his throat.",
+    "closed": "The imp flips through the doorman's ledger and stops on your name.\n"
+              "\"Says here you arrived early, detective. Somebody booked you.\"",
+    "cold": "The imp shrugs. \"Plenty of doors down here. They'll use another.\"",
+    "suspects": [
+        ("brass", "Ma Brass", "E0362B", ["key"], None),
+        ("saint", "Saint Ignatz", "E8C21A", ["halo"], None),
+        ("rattle", "Rattling Pete", "1FB5A8", ["chains"], None),
+    ],
+}
+
+
+def setup_real_level(spec):
+    les.load_level(spec["map"])
+    actors = eas.get_all_level_actors()
+    enemies = [a for a in actors if isinstance(a, unreal.NoirEnemy)]
+    finishes = [a for a in actors if isinstance(a, unreal.NoirFinishLine)]
+    if len(enemies) < len(spec["suspects"]) + 1 or not finishes:
+        p("SKIP", spec["level"], "needs", len(spec["suspects"]) + 1, "enemies and a finish; has", len(enemies), len(finishes))
+        return
+    fin = finishes[0].get_actor_location()
+    enemies.sort(key=lambda e: (e.get_actor_location() - fin).length())
+    picked = enemies[:len(spec["suspects"])]
+    for e in enemies:
+        p(spec["level"], "enemy", e.get_name(), e.get_actor_label(), e.get_actor_location(),
+          "to finish %.0f" % (e.get_actor_location() - fin).length(), "SUSPECT" if e in picked else "")
+    build_case_asset(spec, [e.get_name() for e in picked])
 
 
 def build_case_asset(spec, actor_names):
@@ -164,8 +205,14 @@ def setup_case_test():
     build_case_asset(spec, names)
 
 
+# Which cases to (re)build: script args, e.g. -ExecCmds="py noir_case_setup.py L_0-1". Default: all.
+# Re-running L_CaseTest respawns its actors (new names) and rewrites its case; real maps are never saved.
+TARGETS = [a for a in sys.argv[1:] if a.startswith("L_")] or ["L_CaseTest", "L_0-1"]
 try:
-    setup_case_test()
+    if "L_CaseTest" in TARGETS:
+        setup_case_test()
+    if "L_0-1" in TARGETS:
+        setup_real_level(CASE_L01)
     p("DONE")
 except Exception:
     p("EXCEPTION", traceback.format_exc())
