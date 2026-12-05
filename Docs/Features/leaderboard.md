@@ -10,7 +10,7 @@ Taylor (2026-12-05): "Have a leaderboard system ready for Steam. It won't be onl
 | Compiled (`GameOff24Editor Win64 Development`) | PASS 2026-12-05 on Snows-Hub (UE 5.8, VS 2022 14.44), 0 errors, 0 warnings, commit 5c9ab76 |
 | Automation tests `NoirRunner.Leaderboard.*` | PASS 3/3 (headless, 2026-12-05); movement tests still PASS 3/3 |
 | Hooked to level complete | Source written: binds `UNoirProgressSubsystem::OnLevelCompletedNative` (PR #11) when that header is present (`__has_include`), so it compiles with or without it. Test merge with PR #11 (a5469e4) built and passed 9/9 `NoirRunner` tests on the PC, 2026-12-05. Merging both gives textual conflicts in `DefaultEngine.ini`, `Docs/README.md` and `GameOff24.Build.cs`: keep both sides. Until the new run flow is used, the Blueprint `GM_Runner` can call `SubmitRunTimeForCurrentLevel`. |
-| Steam tested (App ID 480) | NOT RUN: needs a Standalone or packaged game with Steam running. Headless run loaded Steam SDK 1.64 and fell back to offline as designed (no Steam client). |
+| Steam tested (App ID 480) | PASS 2026-12-05, Standalone `L_MoveTest` on Snows-Hub with Steam signed in: board `NoirRunner_L_MoveTest` created on first upload, `Upload 42500 ms ok (rank 1)`, Global / Around you / Friends each show `#1 Snowww 0:42.500 (you)`. Screenshots: [global](images/leaderboard/leaderboard_global.jpg), [around you](images/leaderboard/leaderboard_around_you.jpg), [friends](images/leaderboard/leaderboard_friends.jpg). Build d9a2c0e PASS, 6/6 tests PASS. |
 | Leaderboard screen | `UNoirLeaderboardPanel` builds its own layout in C++ (title, Global / Around you / Friends tabs, status line, rows) when created without a WBP. A styled `WBP_` child is optional. |
 
 ## Owner and contract
@@ -53,9 +53,10 @@ OnlineSubsystemSteam starts the Steam API (`SteamAPI_Init`) and pumps callbacks 
 
 ## Open issues
 
-- The level-complete bind only activates once PR #11 (`UNoirProgressSubsystem`) is in the same tree (agreed with the game-systems thread, 2026-12-05). Not yet played start to finish with Steam.
+- The level-complete bind only activates once PR #11 (`UNoirProgressSubsystem`) is in the same tree (agreed with the game-systems thread, 2026-12-05). A real level hasn't been played start to finish through the new run flow yet (the Steam test used `Noir.Leaderboard.Test`).
 - Player names Steam hasn't cached show `[unknown]` until the next refresh.
 
 ## Log
 ### 2026-12-05: source written, not compiled (Claude)
 ### 2026-12-05: build PASS, 6/6 automation tests PASS on Taylor's PC, no code changes needed (Claude)
+### 2026-12-05: C++ default panel layout + dev test command; Steam test PASS with screenshots (Claude)
