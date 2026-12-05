@@ -1,4 +1,4 @@
-// Run screens in C++: HUD, start prompt, level complete, pause, main menu with level select.
+// Run screens in C++: HUD, start prompt, level complete, pause. Menus: NoirMenuWidgets.h.
 //
 // Each class builds a plain default layout in code, so the game is playable before any art.
 // To restyle, make a WBP_ child in the UMG designer: name widgets as the BindWidgetOptional
@@ -174,58 +174,4 @@ private:
 	UFUNCTION() void HandleContinue();
 };
 
-/** One row in level select. */
-UCLASS()
-class GAMEOFF24_API UNoirLevelEntryWidget : public UNoirWidget
-{
-	GENERATED_BODY()
-
-public:
-	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> EntryButton;
-	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> NameText;
-	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> StatusText;
-
-	UFUNCTION(BlueprintCallable, Category = "Level Select")
-	void SetLevel(int32 InLevelIndex);
-
-	UFUNCTION(BlueprintPure, Category = "Level Select")
-	int32 GetLevelIndex() const { return LevelIndex; }
-
-protected:
-	virtual void BuildDefaultLayout() override;
-	virtual void NativeOnInitialized() override;
-
-private:
-	UFUNCTION() void HandleClicked();
-	int32 LevelIndex = INDEX_NONE;
-};
-
-/** Main menu: Play (continue), level select, quit. */
-UCLASS()
-class GAMEOFF24_API UNoirMainMenuWidget : public UNoirWidget
-{
-	GENERATED_BODY()
-
-public:
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Menu")
-	TSubclassOf<UNoirLevelEntryWidget> LevelEntryClass;
-
-	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TitleText;
-	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> PlayButton;
-	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> LevelSelectButton;
-	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> QuitButton;
-	/** Filled with one UNoirLevelEntryWidget per level; hidden until Level Select is pressed. */
-	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UPanelWidget> LevelList;
-
-	UNoirMainMenuWidget(const FObjectInitializer& ObjectInitializer);
-
-protected:
-	virtual void BuildDefaultLayout() override;
-	virtual void NativeOnInitialized() override;
-
-private:
-	UFUNCTION() void HandlePlay();
-	UFUNCTION() void HandleLevelSelect();
-	UFUNCTION() void HandleQuit();
-	void FillLevelList();
-};
+// Main menu, level select and the screen wipe: NoirMenuWidgets.h.

@@ -9,6 +9,7 @@
 #include "NoirGameSettings.generated.h"
 
 class APawn;
+class UTexture2D;
 
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Noir Runner"))
 class GAMEOFF24_API UNoirGameSettings : public UDeveloperSettings
@@ -37,6 +38,11 @@ public:
 	/** Pawn ANoirGameMode spawns (BP_NoirPlayer). Empty = the game mode's own DefaultPawnClass. */
 	UPROPERTY(Config, EditAnywhere, Category = "Player")
 	TSoftClassPtr<APawn> PlayerPawnClass;
+
+	/** Red splatter that wipes over a menu button on hover (transparent PNG, splatter from the left edge,
+	 *  about 6.4:1). Source art: AssetArtwork/UI/MenuHoverSplatter.svg. Empty = a plain red block. */
+	UPROPERTY(Config, EditAnywhere, Category = "Menu")
+	TSoftObjectPtr<UTexture2D> MenuHoverSplatter;
 
 	virtual FName GetCategoryName() const override { return TEXT("Game"); }
 
