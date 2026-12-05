@@ -126,10 +126,12 @@ def run():
     result("tips_placed", len(tips) == len(LAYOUT.tips), "%d/%d" % (len(tips), len(LAYOUT.tips)))
     yield from shot("00_start_screen")
 
+    # Invulnerable before the run starts: an enemy near the start (L_5-0) can kill the player in the first
+    # second, which restarts the level and destroys this game mode under the script.
+    pw.get_editor_property("health").set_editor_property("invulnerable", True)
     g.start_run()
     yield 0.5
     result("run_started", g.get_phase() == unreal.NoirRunPhase.RUNNING, g.get_phase())
-    pw.get_editor_property("health").set_editor_property("invulnerable", True)
 
     for v in LAYOUT.views + [LAYOUT.overview()]:
         fly_to(V(v["pos"]), v["yaw"], v["pitch"])

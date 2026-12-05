@@ -159,15 +159,24 @@ def run():
     p("player start", pawn().get_actor_location())
     yield from shot("01_start")
 
+    # Invulnerable before the run starts: an enemy near the start can kill the player at once (L_6-0).
+    pawn().get_editor_property("health").set_editor_property("invulnerable", True)
     g.start_run()
     yield 0.5
     result("run_started", g.get_phase() == unreal.NoirRunPhase.RUNNING, g.get_phase())
-    pawn().get_editor_property("health").set_editor_property("invulnerable", True)
+
+    # Clues first: killing the last enemy can complete the run (a finish next to it), and a completed run
+    # takes no clues.
+    for c in clues:
+        teleport(c.get_actor_location())
+        yield 0.4
+    result("clues_collected", g.get_clues_found() == len(clues), "%d/%d" % (g.get_clues_found(), len(clues)))
 
     cards = pawn().get_editor_property("card_component")
     revolver = unreal.load_asset("/Game/BPS/Player/Cards/DA_Card_Revolver")
     shot_kill = False
     forced = []
+    fled = []
     for i, e in enumerate(enemies):
         target = e.get_editor_property("capsule").get_world_location()
         spot = clear_spot_near(e, target)
@@ -185,6 +194,11 @@ def run():
                 yield 0.0
                 cards.stop_attack()
                 yield 0.35
+        if not e.is_dead() and e.get_suspect_state() == unreal.NoirSuspectState.FLED:
+            # Case rule: kill the wrong suspects and the killer flees (hidden, can't be shot). Not a miss.
+            p("enemy", i, e.get_actor_label(), "fled (case rule), skipped")
+            fled.append(e.get_actor_label())
+            continue
         if not e.is_dead():
             forced.append(e.get_actor_label())
             unreal.GameplayStatics.apply_damage(e, 1000.0, pawn().get_controller(), pawn(), unreal.DamageType)
@@ -195,14 +209,10 @@ def run():
             shot_kill = True
             yield 0.15
             yield from shot("02_kill")
-    result("revolver_kills_enemies", not forced and all(e.is_dead() for e in enemies),
-           "%d/%d by revolver%s" % (len(enemies) - len(forced), len(enemies), (", forced: %s" % forced) if forced else ""))
+    result("revolver_kills_enemies", not forced and all(e.is_dead() or e.get_actor_label() in fled for e in enemies),
+           "%d/%d by revolver%s" % (len(enemies) - len(forced) - len(fled), len(enemies) - len(fled),
+                                     ((", forced: %s" % forced) if forced else "") + ((", fled: %s" % fled) if fled else "")))
     result("level_cleared", g.is_level_cleared(), "remaining %d" % g.get_enemies_remaining())
-
-    for c in clues:
-        teleport(c.get_actor_location())
-        yield 0.4
-    result("clues_collected", g.get_clues_found() == len(clues), "%d/%d" % (g.get_clues_found(), len(clues)))
 
     if finishes:
         f = finishes[0]

@@ -77,16 +77,14 @@ def run():
         datas[name] = da
         loc = origin + fwd * 1200.0 + right * ((i - 1.5) * 500.0)
         loc.z = origin.z + 10.0
-        # Deferred spawn: EnemyData must be set before BeginPlay.
+        # EnemyData must be set before BeginPlay; Python has no deferred spawn, so a C++ test helper does it.
         tf = unreal.Transform(loc, unreal.Rotator(0, 0, 0), unreal.Vector(1, 1, 1))
-        e = unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(world(), enemy_cls, tf)
-        e.set_editor_property("enemy_data", da)
-        unreal.GameplayStatics.finish_spawning_actor(e, tf)
+        e = unreal.NoirTestLibrary.spawn_enemy_with_data(world(), enemy_cls, da, tf)
         enemies[name] = e
     p("spawned", {k: str(v.get_actor_location()) for k, v in enemies.items()})
     homes = {k: v.get_actor_location() for k, v in enemies.items()}
     pw.get_editor_property("health").set_editor_property("invulnerable", True)
-    pw.get_controller().set_control_rotation(unreal.Rotator(0, -5, fwd.rotation().yaw))
+    pw.get_controller().set_control_rotation(unreal.Rotator(roll=0.0, pitch=-5.0, yaw=pw.get_actor_rotation().yaw))
     yield 0.3
     yield from shot("01_lineup")
     g.start_run()
@@ -95,6 +93,7 @@ def run():
     flashed = {k: False for k in enemies}
     first_shot_t = {}
     burst = {k: 0 for k in enemies}
+    seen = {k: set() for k in enemies}
     max_side = {k: 0.0 for k in enemies}
     took_windup = False
     took_burst = False
@@ -107,7 +106,9 @@ def run():
                 if not took_windup:
                     took_windup = True
                     yield from shot("02_windup")
-            n = len(bullets_of(e))
+            # Count every bullet seen so far: early ones hit the player and are gone before the burst ends.
+            seen[k].update(b.get_path_name() for b in bullets_of(e))
+            n = len(seen[k])
             if n and k not in first_shot_t:
                 first_shot_t[k] = t
             if k in first_shot_t and t - first_shot_t[k] <= 0.6:

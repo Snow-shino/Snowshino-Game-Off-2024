@@ -6,6 +6,9 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "NoirTestLibrary.generated.h"
 
+class ANoirEnemy;
+class UNoirEnemyData;
+
 UCLASS()
 class GAMEOFF24_API UNoirTestLibrary : public UBlueprintFunctionLibrary
 {
@@ -22,4 +25,9 @@ public:
 	/** Editor only: starts Play In Editor in its own window of this size (in pixels). False outside the editor. */
 	UFUNCTION(BlueprintCallable, Category = "Noir|Test")
 	static bool StartPlayInNewWindow(int32 Width = 1280, int32 Height = 720);
+
+	/** Spawns an enemy with this data set before BeginPlay (editor Python has no deferred spawn). */
+	UFUNCTION(BlueprintCallable, Category = "Noir|Test", meta = (WorldContext = "WorldContext"))
+	static ANoirEnemy* SpawnEnemyWithData(const UObject* WorldContext, TSubclassOf<ANoirEnemy> EnemyClass,
+		UNoirEnemyData* Data, const FTransform& Transform);
 };
