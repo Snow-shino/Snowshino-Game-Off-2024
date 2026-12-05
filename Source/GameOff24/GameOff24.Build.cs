@@ -8,13 +8,17 @@ public class GameOff24 : ModuleRules
 
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
-			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "Paper2D", "UMG"
+			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "Paper2D",
+			"UMG", "Slate", "SlateCore", "Niagara", "DeveloperSettings"
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[]
+		PrivateDependencyModuleNames.Add("OnlineSubsystem");
+
+		// NoirTestLibrary::StartPlayInNewWindow (scripted PIE tests) only.
+		if (Target.bBuildEditor)
 		{
-			"Slate", "SlateCore", "OnlineSubsystem"
-		});
+			PrivateDependencyModuleNames.Add("UnrealEd");
+		}
 
 		// Steam leaderboards (Docs/Features/leaderboard.md). Steam itself is started by the
 		// OnlineSubsystemSteam plugin; we only call ISteamUserStats. Other platforms build without it.

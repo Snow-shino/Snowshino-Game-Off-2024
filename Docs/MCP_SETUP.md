@@ -6,7 +6,7 @@ Port 8002 is deliberate: Ravenskeep's editor uses 8000 and another configuration
 
 ## Connecting
 
-1. Open `GameOff24.uproject` in UE 5.8 and wait for the editor to finish loading.
+1. Open `GameOff24.uproject` in UE 5.8 (or run `Tools/Start-NoirRunnerEditor.ps1`) and wait for the editor to finish loading.
 2. Check the listener: `Get-NetTCPConnection -LocalPort 8002 -State Listen`. An open port alone doesn't prove the right editor is behind it.
 3. Make one read-only editor tool call (for example list the level's actors) before promising any asset edit.
 4. Agent clients read `.mcp.json` at startup: restart the agent session after changing it.
@@ -16,3 +16,7 @@ Port 8002 is deliberate: Ravenskeep's editor uses 8000 and another configuration
 - **Editor open but no port 8002:** run `ModelContextProtocol.StartServer 8002` in the editor console (or through Unreal Python), then reconnect.
 - **Listening but calls fail:** check for a stale agent session, the wrong project, or a single unavailable tool. Make one bounded diagnostic attempt, not endless retries.
 - **Still blocked:** say exactly what is missing, ask Taylor for that one step (open the editor, restart the agent), and mark editor work NOT RUN. Never kill the editor or click through its windows without permission.
+
+## Python fallback
+
+When MCP lacks an operation or isn't connected, `python Tools/Invoke-UnrealPython.py <file.py>` runs a Python file in the editor that is already open, through Epic's remote execution (enabled in `Config/DefaultEngine.ini` on 2026-12-04; needs an editor restart to take effect). It refuses to run unless exactly one `GameOff24` editor answers, so it can't hit Ravenskeep by mistake.

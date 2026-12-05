@@ -16,4 +16,4 @@ Race the clock through timed levels: take down enemies, collect the clues, reach
 
 - [AGENTS.md](AGENTS.md): rules for AI agents working on the project ([CLAUDE.md](CLAUDE.md) for Claude).
 - [Docs/PLAYER_CONTROLLER.md](Docs/PLAYER_CONTROLLER.md): the new C++ player (movement, weapon cards, burn-away).
-- [Docs/README.md](Docs/README.md): index, including the Unreal MCP setup and the 5.8 upgrade notes.
+- [Docs/README.md](Docs/README.md): index of every doc: testing, architecture, feature pillars, Unreal MCP setup and the 5.8 upgrade notes.

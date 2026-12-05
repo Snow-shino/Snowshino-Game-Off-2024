@@ -3,11 +3,14 @@
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "EnhancedInputComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
 #include "GameFramework/PlayerController.h"
 #include "InputActionValue.h"
 #include "NoirCardComponent.h"
+#include "NoirGameMode.h"
+#include "NoirHealthComponent.h"
 #include "NoirMovementComponent.h"
 #include "PaperFlipbookComponent.h"
 
@@ -45,6 +48,9 @@ ANoirCharacter::ANoirCharacter(const FObjectInitializer& ObjectInitializer)
 	HotHands->SetHiddenInGame(true);
 
 	CardComponent = CreateDefaultSubobject<UNoirCardComponent>(TEXT("Cards"));
+
+	Health = CreateDefaultSubobject<UNoirHealthComponent>(TEXT("Health"));
+	Health->MaxHealth = 1.f;
 }
 
 UNoirMovementComponent* ANoirCharacter::GetNoirMovement() const
@@ -57,6 +63,32 @@ void ANoirCharacter::BeginPlay()
 	Super::BeginPlay();
 	CardComponent->SetFlipbooks(Hands, HotHands);
 	Camera->SetFieldOfView(BaseFOV);
+	Health->OnDied.AddDynamic(this, &ANoirCharacter::HandleDied);
+}
+
+void ANoirCharacter::FellOutOfWorld(const UDamageType& DmgType)
+{
+	if (Health && !Health->IsDead())
+	{
+		Health->Kill(nullptr);
+	}
+}
+
+void ANoirCharacter::HandleDied(AActor* Killer)
+{
+	if (APlayerController* PC = Cast<APlayerController>(Controller))
+	{
+		DisableInput(PC);
+	}
+	CardComponent->StopAttack();
+	GetCharacterMovement()->StopMovementImmediately();
+	GetCharacterMovement()->DisableMovement();
+	OnPlayerDied(Killer);
+
+	if (ANoirGameMode* GM = ANoirGameMode::Get(this))
+	{
+		GM->NotifyPlayerDied();
+	}
 }
 
 void ANoirCharacter::NotifyControllerChanged()
