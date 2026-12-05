@@ -16,6 +16,7 @@ Agents start here. **The repository is the memory:** decisions (dated, with who 
 | [Features/level-ranks.md](Features/level-ranks.md) | Level ranks: S/A/B/C target times per level, old ranking system notes |
 | [Features/leaderboard.md](Features/leaderboard.md) | Steam leaderboards and local best times: API, Steamworks setup, status |
 | [GAME_SYSTEMS.md](GAME_SYSTEMS.md) | C++ run flow, enemies, clues, saved progress, HUD and menus (2026-12-05) |
+| [NEXT_STEPS.md](NEXT_STEPS.md) | What needs to happen next after everything merged into main (2026-12-05) |
 | [MCP_SETUP.md](MCP_SETUP.md) | Unreal MCP (`noirrunner-unreal`, port 8002): connecting and recovery |
 | [UPGRADE_5_8.md](UPGRADE_5_8.md) | The UE 5.4 → 5.8 upgrade: what changed and what is left |
 
