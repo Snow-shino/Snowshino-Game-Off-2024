@@ -52,6 +52,11 @@ def actor_problems(level):
                 on_floor = True
         if not on_floor:
             out.append("%s not standing on a solid top (z %.2f)" % (name, z))
+        for b in level.boxes:
+            if b["kind"] in ("water", "fire"):
+                A = aabb(b)
+                if A[0] < x < A[1] and A[2] < y < A[3] and A[4] > z:
+                    out.append("%s is under the %s surface %s (hidden, and below it = falling)" % (name, b["kind"], b["name"]))
     return out
 
 

@@ -6,6 +6,9 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "NoirTestLibrary.generated.h"
 
+class ANoirEnemy;
+class UNoirEnemyData;
+
 UCLASS()
 class GAMEOFF24_API UNoirTestLibrary : public UBlueprintFunctionLibrary
 {
@@ -26,4 +29,8 @@ public:
 	/** Spawns the slam ink effect at Location with EndRadius set before it builds (Python can't spawn deferred). */
 	UFUNCTION(BlueprintCallable, Category = "Noir|Test", meta = (WorldContext = "WorldContext"))
 	static AActor* SpawnInkSlamEffect(const UObject* WorldContext, FVector Location, float EndRadius = 450.f);
+	/** Spawns an enemy with this data set before BeginPlay (editor Python has no deferred spawn). */
+	UFUNCTION(BlueprintCallable, Category = "Noir|Test", meta = (WorldContext = "WorldContext"))
+	static ANoirEnemy* SpawnEnemyWithData(const UObject* WorldContext, TSubclassOf<ANoirEnemy> EnemyClass,
+		UNoirEnemyData* Data, const FTransform& Transform);
 };

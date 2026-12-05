@@ -9,8 +9,8 @@
 #include "NoirGameSettings.generated.h"
 
 class APawn;
-class UTexture2D;
 class UNoirCaseData;
+class UTexture2D;
 
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Noir Runner"))
 class GAMEOFF24_API UNoirGameSettings : public UDeveloperSettings

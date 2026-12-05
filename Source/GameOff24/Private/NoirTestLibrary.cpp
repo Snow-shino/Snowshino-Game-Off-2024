@@ -2,6 +2,8 @@
 
 #include "NoirInkSlamEffect.h"
 
+#include "Kismet/GameplayStatics.h"
+#include "NoirEnemy.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
@@ -90,4 +92,20 @@ AActor* UNoirTestLibrary::SpawnInkSlamEffect(const UObject* WorldContext, FVecto
 		Effect->FinishSpawning(At);
 	}
 	return Effect;
+}
+ANoirEnemy* UNoirTestLibrary::SpawnEnemyWithData(const UObject* WorldContext, TSubclassOf<ANoirEnemy> EnemyClass, UNoirEnemyData* Data, const FTransform& Transform)
+{
+	UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::LogAndReturnNull) : nullptr;
+	if (!World || !EnemyClass)
+	{
+		return nullptr;
+	}
+	ANoirEnemy* Enemy = World->SpawnActorDeferred<ANoirEnemy>(EnemyClass, Transform, nullptr, nullptr,
+		ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
+	if (Enemy)
+	{
+		Enemy->EnemyData = Data;
+		UGameplayStatics::FinishSpawningActor(Enemy, Transform);
+	}
+	return Enemy;
 }

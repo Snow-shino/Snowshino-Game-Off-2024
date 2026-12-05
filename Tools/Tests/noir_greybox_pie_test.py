@@ -117,16 +117,23 @@ def run():
                                                                 len(cards), len(LAYOUT.cards), len(finishes)))
     case = g.get_editor_property("case")
     n_sus = len(LAYOUT.case["suspects"]) if LAYOUT.case else 0
-    result("case_bound", case is not None and case.has_case() and case.get_suspects_total() == n_sus,
-           "suspects %s/%d" % (case.get_suspects_total() if case else None, n_sus))
+    if n_sus:
+        result("case_bound", case is not None and case.has_case() and case.get_suspects_total() == n_sus,
+               "suspects %s/%d" % (case.get_suspects_total() if case else None, n_sus))
+    else:
+        result("no_case", case is None or not case.has_case(), "level has no case")
+    tips = list(unreal.GameplayStatics.get_all_actors_of_class(world(), unreal.NoirTutorialTrigger))
+    result("tips_placed", len(tips) == len(LAYOUT.tips), "%d/%d" % (len(tips), len(LAYOUT.tips)))
     yield from shot("00_start_screen")
 
+    # Invulnerable before the run starts: an enemy near the start (L_5-0) can kill the player in the first
+    # second, which restarts the level and destroys this game mode under the script.
+    pw.get_editor_property("health").set_editor_property("invulnerable", True)
     g.start_run()
     yield 0.5
     result("run_started", g.get_phase() == unreal.NoirRunPhase.RUNNING, g.get_phase())
-    pw.get_editor_property("health").set_editor_property("invulnerable", True)
 
-    for v in LAYOUT.views:
+    for v in LAYOUT.views + [LAYOUT.overview()]:
         fly_to(V(v["pos"]), v["yaw"], v["pitch"])
         yield 0.6
         yield from shot("view_" + v["name"])
@@ -144,7 +151,7 @@ def run():
     if case and n_sus:
         result("clues_clear_suspects", case.get_suspects_left() < before, "%d -> %d" % (before, case.get_suspects_left()))
 
-    culprit = case.get_culprit_enemy() if case else None
+    culprit = case.get_culprit_enemy() if case and n_sus else None
     if culprit:
         walk_to(culprit.get_actor_location() + unreal.Vector(-300, 0, 0))
         unreal.GameplayStatics.apply_damage(culprit, 1000.0, pawn().get_controller(), pawn(), unreal.DamageType)
@@ -159,6 +166,11 @@ def run():
     yield 0.3
     result("level_cleared", g.is_level_cleared(), "remaining %d" % g.get_enemies_remaining())
 
+    # The tips: walk into the first one so its card is on a screenshot (the tick closes it).
+    if tips:
+        walk_to(tips[0].get_actor_location())
+        yield 1.0
+    result("tips_work", not tips or state.get("tips_seen", 0) > 0, "tips shown %d" % state.get("tips_seen", 0))
     walk_to(finishes[0].get_actor_location())
     yield 1.0
     res = g.get_last_result()
@@ -177,6 +189,13 @@ def tick(dt):
             return
         if state["gen"] is None:
             return
+        pc = unreal.GameplayStatics.get_player_controller(world(), 0) if world() else None
+        if pc and hasattr(pc, "is_tutorial_showing") and pc.is_tutorial_showing():
+            state["tips_seen"] = state.get("tips_seen", 0) + 1
+            if state["tips_seen"] == 1:
+                unreal.NoirTestLibrary.save_viewport_with_ui(world(), D + "05_tutorial_tip.png")
+            p("tutorial tip showing; closing it")
+            pc.hide_tutorial()
         state["wait"] = next(state["gen"]) or 0.0
     except StopIteration:
         finish()

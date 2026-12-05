@@ -4,7 +4,7 @@
 # (no level ids = all of them). Needs the C++ systems + cases loaded (build first, fresh editor).
 #
 # Per level:
-#   - creates /Game/Levels/Ch<N>/L_<N>-0 the first time by saving L_0-1 under the new name and deleting everything
+#   - creates /Game/Levels/<folder>/<level> the first time by saving L_0-1 under the new name and deleting everything
 #     but its sky, lights, fog and the B&W post process volume (so the look matches the real levels);
 #   - deletes the actors an earlier build placed (tag NoirGreybox) and places them again: boxes (engine cube,
 #     scaled), art cards, BP_NoirEnemy, BP_CardPickup, BP_NoirClue, BP_NoirFinishLine, the PlayerStart.
@@ -44,7 +44,9 @@ KEEP_CLASSES = ("WorldSettings", "DirectionalLight", "SkyLight", "SkyAtmosphere"
                 "LevelBounds", "Brush", "WorldDataLayers", "WorldPartitionMiniMap", "AbstractNavData",
                 "GameplayDebuggerPlayerManager", "ChaosDebugDrawActor")
 # Box kind -> (linear colour, custom depth stencil or 0). Stencil 1..2 keeps the true colour through the
-# B&W cel post process (Docs/BW_CEL_POSTPROCESS.md): wall-run walls read red, fire reads orange.
+# B&W cel post process (Docs/BW_CEL_POSTPROCESS.md): wall-run walls read red, fire reads orange. Those kinds use
+# the UNLIT parent: a lit wall facing the sun came out white (the cel pass takes max(base colour, lit scene)).
+UNLIT_KINDS = ("wallrun", "fire", "finish")
 LOOK = {
     "floor": ((0.10, 0.10, 0.10), 0),
     "wall": ((0.32, 0.32, 0.32), 0),
@@ -54,7 +56,7 @@ LOOK = {
     "beam": ((0.55, 0.42, 0.08), 0),
     "art": ((0.75, 0.75, 0.75), 0),
     "water": ((0.01, 0.02, 0.04), 0),
-    "fire": ((0.9, 0.25, 0.02), 1),
+    "fire": ((0.35, 0.07, 0.01), 1),
     "finish": ((0.1, 0.6, 0.15), 1),
 }
 GRID_HLSL = """
@@ -98,12 +100,14 @@ def lc(rgb):
 
 
 # ------------------------------------------------------------------------------------------- materials
-def ensure_materials():
-    base_path = MAT_DIR + "/M_Greybox"
+def make_base(name, unlit):
+    base_path = MAT_DIR + "/" + name
     if eal.does_asset_exist(base_path):
-        base = eal.load_asset(base_path)
-    else:
-        base = tools.create_asset("M_Greybox", MAT_DIR, unreal.Material, unreal.MaterialFactoryNew())
+        return eal.load_asset(base_path)
+    if True:
+        base = tools.create_asset(name, MAT_DIR, unreal.Material, unreal.MaterialFactoryNew())
+        if unlit:
+            base.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
         col = mel.create_material_expression(base, unreal.MaterialExpressionVectorParameter, -700, -100)
         col.set_editor_property("parameter_name", "Color")
         col.set_editor_property("default_value", lc((0.3, 0.3, 0.3)))
@@ -122,13 +126,22 @@ def ensure_materials():
         mel.connect_material_expressions(col, "", cus, "C")
         mel.connect_material_expressions(wp, "", cus, "WP")
         mel.connect_material_expressions(nrm, "", cus, "N")
-        mel.connect_material_property(cus, "", unreal.MaterialProperty.MP_BASE_COLOR)
-        rough = mel.create_material_expression(base, unreal.MaterialExpressionConstant, -350, 200)
-        rough.set_editor_property("r", 0.9)
-        mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+        if unlit:
+            mel.connect_material_property(cus, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+        else:
+            mel.connect_material_property(cus, "", unreal.MaterialProperty.MP_BASE_COLOR)
+            rough = mel.create_material_expression(base, unreal.MaterialExpressionConstant, -350, 200)
+            rough.set_editor_property("r", 0.9)
+            mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
         mel.recompile_material(base)
         eal.save_loaded_asset(base)
         p("created", base_path)
+    return base
+
+
+def ensure_materials():
+    lit = make_base("M_Greybox", False)
+    unlit = make_base("M_GreyboxUnlit", True)
     mis = {}
     for kind, (rgb, _) in LOOK.items():
         path = "%s/MI_GB_%s" % (MAT_DIR, kind.capitalize())
@@ -137,8 +150,8 @@ def ensure_materials():
         else:
             mi = tools.create_asset("MI_GB_" + kind.capitalize(), MAT_DIR, unreal.MaterialInstanceConstant,
                                     unreal.MaterialInstanceConstantFactoryNew())
-            mel.set_material_instance_parent(mi, base)
             p("created", path)
+        mel.set_material_instance_parent(mi, unlit if kind in UNLIT_KINDS else lit)
         mel.set_material_instance_vector_parameter_value(mi, "Color", lc(rgb))
         mel.update_material_instance(mi)
         eal.save_loaded_asset(mi)
@@ -289,6 +302,11 @@ def build_level(level, mis):
         loc = V(e["pos"])
         loc.z += half + 2.0
         a = eas.spawn_actor_from_class(enemy_cls, loc, R(e["yaw"]))
+        data_path = "/Game/BPS/Enemies/DA_Enemy_" + greybox_layout.ENEMY_KINDS[e["kind"]]
+        if eal.does_asset_exist(data_path):
+            a.set_editor_property("enemy_data", eal.load_asset(data_path))
+        else:
+            p("  MISSING enemy type", data_path, "(run Tools/Setup/noir_enemy_types_setup.py); keeping the default")
         tagged(a, e["name"], "Enemies")
         if e["suspect"]:
             suspect_names[e["suspect"]] = a.get_name()
@@ -304,6 +322,14 @@ def build_level(level, mis):
         a = eas.spawn_actor_from_class(clue_cls, V(c["pos"]) + unreal.Vector(0, 0, 80), R(0))
         a.set_editor_property("clue", cd)
         tagged(a, "Clue_" + c["key"], "Clues")
+    for t in level.tips:
+        a = eas.spawn_actor_from_class(unreal.NoirTutorialTrigger, V(t["pos"]) + unreal.Vector(0, 0, 100), R(0))
+        a.set_editor_property("title", unreal.Text(t["title"]))
+        a.set_editor_property("body", unreal.Text(t["body"]))
+        sphere = a.get_editor_property("sphere")
+        if sphere:
+            sphere.set_sphere_radius(t["radius"] * 100.0, True)
+        tagged(a, t["name"], "Tutorial")
     fin = level.finish
     a = eas.spawn_actor_from_class(finish_cls, V(fin["pos"]), R(fin["yaw"]))
     ext = unreal.Vector(fin["extent"][0] * 100, fin["extent"][1] * 100, fin["extent"][2] * 100)
@@ -327,7 +353,7 @@ def build_level(level, mis):
 
     les.save_current_level()
     p("  saved", path, "boxes", len(level.boxes), "enemies", len(level.enemies), "cards", len(level.cards),
-      "clues", len(level.clues))
+      "clues", len(level.clues), "tips", len(level.tips))
 
 
 def main():

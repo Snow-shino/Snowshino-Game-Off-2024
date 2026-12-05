@@ -67,6 +67,39 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shooting", meta = (ClampMin = "0", ClampMax = "1"))
 	float AimLead = 0.f;
 
+	/** Bullets per trigger pull (tommy-gun goons: 3). 1 = single shots. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shooting", meta = (ClampMin = "1", ClampMax = "12"))
+	int32 ShotsPerBurst = 1;
+
+	/** Seconds between the bullets of one burst. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shooting", meta = (ClampMin = "0.02", EditCondition = "ShotsPerBurst > 1"))
+	float BurstInterval = 0.12f;
+
+	/** Random cone (degrees) around the aim, per bullet. 0 = dead on. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shooting", meta = (ClampMin = "0", ClampMax = "30"))
+	float SpreadDegrees = 0.f;
+
+	/** Seconds before each shot (or burst) that the enemy flashes WindUpColor, so you can read it coming. 0 = no warning. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shooting", meta = (ClampMin = "0"))
+	float WindUpTime = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shooting")
+	FLinearColor WindUpColor = FLinearColor(1.f, 0.15f, 0.1f, 1.f);
+
+	// ---------- Movement (0 = stands still, like the original gunman) ----------
+
+	/** Once it has seen you, sidesteps across your line of fire, up to this far (cm) from where it was placed. 0 = holds still. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement", meta = (ClampMin = "0"))
+	float StrafeDistance = 0.f;
+
+	/** Sidestep speed (cm/s). Your run speed is 900. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement", meta = (ClampMin = "0"))
+	float StrafeSpeed = 350.f;
+
+	/** Keeps strafing while it shoots (off = stops to shoot during the wind-up and burst). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement")
+	bool bStrafeWhileShooting = false;
+
 	// ---------- Look and sound ----------
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")

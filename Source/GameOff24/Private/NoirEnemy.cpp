@@ -78,7 +78,14 @@ void ANoirEnemy::BeginPlay()
 	{
 		Health->ResetHealth(EnemyData->MaxHealth);
 		PlayIdle();
+		// Moving or bursting enemies need a smooth tick; the still gunman keeps the cheap 20 Hz one.
+		if (EnemyData->StrafeDistance > 0.f || EnemyData->ShotsPerBurst > 1)
+		{
+			SetActorTickInterval(0.f);
+		}
 	}
+	HomeLocation = GetActorLocation();
+	StrafeDir = FMath::RandBool() ? 1.f : -1.f;
 	Health->OnDied.AddDynamic(this, &ANoirEnemy::HandleDied);
 
 	if (ANoirGameMode* GM = ANoirGameMode::Get(this))
@@ -146,24 +153,15 @@ void ANoirEnemy::Tick(float DeltaSeconds)
 
 	// Only fight while the run is on (not before the first key press, not after the finish).
 	const ANoirGameMode* GM = ANoirGameMode::Get(this);
-	if (GM && !GM->IsRunning())
+	if ((GM && !GM->IsRunning()) || bHoldFire || !CanSee(Player))
 	{
 		bAlerted = false;
-		return;
-	}
-
-	if (bHoldFire)
-	{
-		bAlerted = false;
+		BurstShotsLeft = 0;
+		SetWindUp(false);
 		return;
 	}
 
 	const float Now = GetWorld()->GetTimeSeconds();
-	if (!CanSee(Player))
-	{
-		bAlerted = false;
-		return;
-	}
 	if (!bAlerted)
 	{
 		bAlerted = true;
@@ -174,14 +172,110 @@ void ANoirEnemy::Tick(float DeltaSeconds)
 		}
 		OnSpottedPlayer();
 	}
+
+	// The rest of a burst.
+	if (BurstShotsLeft > 0)
+	{
+		if (Now >= NextBurstShotTime)
+		{
+			FireBullet(Player);
+			--BurstShotsLeft;
+			NextBurstShotTime = Now + EnemyData->BurstInterval;
+		}
+		if (EnemyData->bStrafeWhileShooting)
+		{
+			UpdateStrafe(Player, DeltaSeconds);
+		}
+		return;
+	}
+
+	const bool bShotComing = EnemyData->WindUpTime > 0.f && Now >= NextShotTime - EnemyData->WindUpTime;
+	if (bShotComing && !bWindingUp)
+	{
+		SetWindUp(true);
+		OnWindUp();
+	}
 	if (Now >= NextShotTime)
 	{
+		SetWindUp(false);
 		NextShotTime = Now + EnemyData->FireInterval;
 		Shoot(Player);
+	}
+	else if (!bShotComing || EnemyData->bStrafeWhileShooting)
+	{
+		UpdateStrafe(Player, DeltaSeconds);
+	}
+}
+
+void ANoirEnemy::SetWindUp(bool bOn)
+{
+	if (bWindingUp == bOn)
+	{
+		return;
+	}
+	bWindingUp = bOn;
+	const bool bTinted = SuspectState == ENoirSuspectState::Suspect || SuspectState == ENoirSuspectState::Exposed;
+	Sprite->SetSpriteColor(bOn && EnemyData ? EnemyData->WindUpColor : (bTinted ? SuspectTint : FLinearColor::White));
+}
+
+void ANoirEnemy::UpdateStrafe(const APawn* Player, float DeltaSeconds)
+{
+	if (EnemyData->StrafeDistance <= 0.f || EnemyData->StrafeSpeed <= 0.f)
+	{
+		return;
+	}
+	FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
+	ToPlayer.Z = 0.0;
+	// Sideways across the player's line of fire.
+	const FVector Side = FVector::CrossProduct(ToPlayer.GetSafeNormal(), FVector::UpVector);
+	if (Side.IsNearlyZero())
+	{
+		return;
+	}
+	const FVector Move = Side * StrafeDir;
+	const FVector Next = GetActorLocation() + Move * (EnemyData->StrafeSpeed * DeltaSeconds);
+	FVector FromHome = Next - HomeLocation;
+	FromHome.Z = 0.0;
+	bool bTurn = FromHome.Size() > EnemyData->StrafeDistance;
+	if (!bTurn)
+	{
+		// Never walk off a ledge: there must be floor just ahead.
+		const FVector Probe = Next + Move * Capsule->GetScaledCapsuleRadius();
+		const FVector Down = FVector(0.0, 0.0, Capsule->GetScaledCapsuleHalfHeight() + 60.0);
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(NoirEnemyFloor), false, this);
+		FHitResult Floor;
+		bTurn = !GetWorld()->LineTraceSingleByChannel(Floor, Probe, Probe - Down, ECC_Visibility, Params);
+	}
+	if (!bTurn)
+	{
+		FHitResult Blocked;
+		SetActorLocation(Next, true, &Blocked);
+		bTurn = Blocked.bBlockingHit;
+	}
+	if (bTurn)
+	{
+		StrafeDir = -StrafeDir;
 	}
 }
 
 void ANoirEnemy::Shoot(const APawn* Target)
+{
+	BurstShotsLeft = FMath::Max(0, EnemyData->ShotsPerBurst - 1);
+	NextBurstShotTime = GetWorld()->GetTimeSeconds() + EnemyData->BurstInterval;
+	FireBullet(Target);
+
+	if (EnemyData->ShootFlipbook)
+	{
+		Sprite->SetFlipbook(EnemyData->ShootFlipbook);
+		Sprite->SetLooping(false);
+		Sprite->PlayFromStart();
+		GetWorldTimerManager().SetTimer(ShootAnimTimer, this, &ANoirEnemy::PlayIdle,
+			FMath::Max(0.05f, EnemyData->ShootFlipbook->GetTotalDuration()));
+	}
+	OnShot();
+}
+
+void ANoirEnemy::FireBullet(const APawn* Target)
 {
 	const FVector Start = Muzzle->GetComponentLocation();
 	FVector Aim = Target->GetActorLocation();
@@ -190,7 +284,11 @@ void ANoirEnemy::Shoot(const APawn* Target)
 		const float TimeToHit = FVector::Dist(Start, Aim) / EnemyData->ProjectileSpeed;
 		Aim += Target->GetVelocity() * TimeToHit * EnemyData->AimLead;
 	}
-	const FVector Dir = (Aim - Start).GetSafeNormal();
+	FVector Dir = (Aim - Start).GetSafeNormal();
+	if (EnemyData->SpreadDegrees > 0.f)
+	{
+		Dir = FMath::VRandCone(Dir, FMath::DegreesToRadians(EnemyData->SpreadDegrees));
+	}
 
 	TSubclassOf<ANoirEnemyProjectile> Class = EnemyData->ProjectileClass;
 	if (!Class)
@@ -213,15 +311,6 @@ void ANoirEnemy::Shoot(const APawn* Target)
 	{
 		UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, EnemyData->MuzzleEffect, Start, Dir.Rotation());
 	}
-	if (EnemyData->ShootFlipbook)
-	{
-		Sprite->SetFlipbook(EnemyData->ShootFlipbook);
-		Sprite->SetLooping(false);
-		Sprite->PlayFromStart();
-		GetWorldTimerManager().SetTimer(ShootAnimTimer, this, &ANoirEnemy::PlayIdle,
-			FMath::Max(0.05f, EnemyData->ShootFlipbook->GetTotalDuration()));
-	}
-	OnShot();
 }
 
 void ANoirEnemy::SetupAsSuspect(const FText& Name, const FText& TraitsLine, const FLinearColor& Tint)
@@ -300,6 +389,8 @@ void ANoirEnemy::HandleDied(AActor* Killer)
 		SuspectLabel->SetHiddenInGame(true);
 	}
 	GetWorldTimerManager().ClearTimer(ShootAnimTimer);
+	SetWindUp(false);
+	BurstShotsLeft = 0;
 	SetActorTickEnabled(false);
 	Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
