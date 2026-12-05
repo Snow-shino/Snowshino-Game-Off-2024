@@ -7,6 +7,7 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Components/PanelWidget.h"
 #include "Components/ScrollBox.h"
+#include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
@@ -444,6 +445,56 @@ void UNoirPauseWidget::HandleMenu()
 void UNoirPauseWidget::HandleQuit()
 {
 	UKismetSystemLibrary::QuitGame(this, GetOwningPlayer(), EQuitPreference::Quit, false);
+}
+
+// ---------- Tutorial tip ----------
+
+void UNoirTutorialWidget::BuildDefaultLayout()
+{
+	UCanvasPanel* Root = MakeRootCanvas();
+	UVerticalBox* Column = MakeCentredColumn(Root, 0.55f);
+	TitleText = MakeText(FText::GetEmpty(), 44, NoirRed);
+	AddToColumn(Column, TitleText, 16.f);
+	BodyText = MakeText(FText::GetEmpty(), 28);
+	BodyText->SetAutoWrapText(true); // card tips are long sentences
+	USizeBox* BodyBox = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("BodyBox"));
+	BodyBox->SetWidthOverride(900.f);
+	BodyBox->AddChild(BodyText);
+	AddToColumn(Column, BodyBox, 28.f);
+	ContinueButton = MakeButton(LOCTEXT("TipContinue", "Continue"), Column);
+}
+
+void UNoirTutorialWidget::NativeOnInitialized()
+{
+	Super::NativeOnInitialized();
+	SetIsFocusable(true);
+	if (ContinueButton) ContinueButton->OnClicked.AddUniqueDynamic(this, &UNoirTutorialWidget::HandleContinue);
+}
+
+void UNoirTutorialWidget::SetTip(const FText& Title, const FText& Body)
+{
+	if (TitleText)
+	{
+		TitleText->SetText(Title);
+		TitleText->SetVisibility(Title.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	}
+	if (BodyText) BodyText->SetText(Body);
+}
+
+FReply UNoirTutorialWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
+{
+	const FKey Key = InKeyEvent.GetKey();
+	if (Key == EKeys::Enter || Key == EKeys::SpaceBar || Key == EKeys::Gamepad_FaceButton_Bottom)
+	{
+		HandleContinue();
+		return FReply::Handled();
+	}
+	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
+}
+
+void UNoirTutorialWidget::HandleContinue()
+{
+	if (ANoirPlayerController* PC = GetNoirController()) PC->HideTutorial();
 }
 
 // ---------- Level select entry ----------

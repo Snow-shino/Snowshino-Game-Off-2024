@@ -13,6 +13,7 @@ class UNoirHUDWidget;
 class UNoirLevelCompleteWidget;
 class UNoirPauseWidget;
 class UNoirStartWidget;
+class UNoirTutorialWidget;
 class UUserWidget;
 
 UCLASS()
@@ -29,6 +30,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI") TSubclassOf<UNoirStartWidget> StartWidgetClass;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI") TSubclassOf<UNoirLevelCompleteWidget> LevelCompleteWidgetClass;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI") TSubclassOf<UNoirPauseWidget> PauseWidgetClass;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI") TSubclassOf<UNoirTutorialWidget> TutorialWidgetClass;
 
 	// ---------- Keys ----------
 
@@ -46,6 +48,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Noir|UI") void QuitToDesktop();
 
 	UFUNCTION(BlueprintPure, Category = "Noir|UI") bool IsMenuPaused() const { return bMenuPaused; }
+
+	/** Pause the game (the run timer stops) and show a tip until Continue. False if a menu, the
+	 *  complete screen or another tip is up. */
+	UFUNCTION(BlueprintCallable, Category = "Noir|UI") bool ShowTutorial(const FText& Title, const FText& Body);
+	UFUNCTION(BlueprintCallable, Category = "Noir|UI") void HideTutorial();
+	UFUNCTION(BlueprintPure, Category = "Noir|UI") bool IsTutorialShowing() const { return bTutorialShowing; }
 	UFUNCTION(BlueprintPure, Category = "Noir|UI") UNoirHUDWidget* GetHUDWidget() const { return HUDWidget; }
 
 protected:
@@ -67,8 +75,10 @@ private:
 	UPROPERTY() TObjectPtr<UNoirStartWidget> StartWidget;
 	UPROPERTY() TObjectPtr<UNoirLevelCompleteWidget> LevelCompleteWidget;
 	UPROPERTY() TObjectPtr<UNoirPauseWidget> PauseWidget;
+	UPROPERTY() TObjectPtr<UNoirTutorialWidget> TutorialWidget;
 
 	bool bMenuPaused = false;
+	bool bTutorialShowing = false;
 };
 
 /** Main menu map: shows UNoirMainMenuWidget with the mouse. */

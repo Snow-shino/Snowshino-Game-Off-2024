@@ -7,6 +7,7 @@
 #   BP_FinishLine         -> BP_NoirFinishLine  trigger = the old Box (world transform and extent), visual = the old Cube
 #   BP_Clues              -> BP_NoirClue        new UNoirClueData DA_NoirClue_<level> (the old DA_Clue_* are empty)
 #   PBP_PickupAbility(TUT)-> BP_CardPickup      card matching the old DA_* weapon; TUT ones get bShowTutorial
+#   BP_TutorialSlide      -> NoirTutorialTrigger same spot, sphere and flipbook, the old slide tip text
 # Old actors are deleted only after their replacement is placed. The old Blueprint classes are not touched.
 # Pickup and clue spheres keep the old radius so pickups are grabbed from the same distance as before.
 # Writes <saved>/ClaudeScripts/migrate_<level>.txt (the saved dir follows -userdir) and quits the editor.
@@ -30,6 +31,8 @@ CARD_FOR_WEAPON = {
     "DA_Switchblade": "/Game/BPS/Player/Cards/DA_Card_Switchblade",
     "DA_TommyGun": "/Game/BPS/Player/Cards/DA_Card_TommyGun",
 }
+# Text of the old TBP_SlideTut widget.
+SLIDE_TIP = "When running, hit C or Ctrl to slide!\nYou got this!"
 
 
 class Log:
@@ -76,7 +79,7 @@ def clue_data(level_name, p):
 def migrate(level):
     level_name = level.split("/")[-1]
     p = Log(level_name)
-    counts = {"enemy": 0, "finish": 0, "clue": 0, "pickup": 0, "pickup_tut": 0}
+    counts = {"enemy": 0, "finish": 0, "clue": 0, "pickup": 0, "pickup_tut": 0, "tutorial": 0}
     les.load_level(level)
     world = ues.get_editor_world()
     ws = world.get_world_settings()
@@ -145,18 +148,35 @@ def migrate(level):
                 new.get_editor_property("pickup_sphere").set_sphere_radius(sphere.get_editor_property("sphere_radius"), True)
             counts["pickup_tut" if tut else "pickup"] += 1
             p("pickup", label, weapon.get_name(), "->", card_path.split("/")[-1], "tutorial" if tut else "", loc)
+        elif c == "BP_TutorialSlide_C":
+            # The old one casts to CBP_Player; the C++ trigger asks ANoirPlayerController to show the tip. Same text.
+            sphere = comp(a, unreal.SphereComponent)
+            book = comp(a, unreal.PaperFlipbookComponent)
+            loc = sphere.get_world_location() if sphere else a.get_actor_location()
+            new = eas.spawn_actor_from_class(unreal.NoirTutorialTrigger, loc, unreal.Rotator(0, 0, a.get_actor_rotation().yaw))
+            new.set_editor_property("title", unreal.Text("Slide"))
+            new.set_editor_property("body", unreal.Text(SLIDE_TIP))
+            if sphere:
+                r = sphere.get_editor_property("sphere_radius") * sphere.get_world_transform().scale3d.x
+                new.get_editor_property("sphere").set_sphere_radius(r, True)
+            if book:
+                spr = new.get_editor_property("sprite")
+                spr.set_flipbook(book.get_flipbook())
+                spr.set_world_transform(book.get_world_transform(), False, False)
+            counts["tutorial"] += 1
+            p("tutorial", label, "->", loc)
         else:
             continue
         if new:
             new.set_actor_label(label.replace("CBP_Enemy", "NoirEnemy").replace("BP_FinishLine", "NoirFinish")
                                 .replace("BP_Clues", "NoirClue").replace("PBP_PickupAbilityTUT", "CardPickupTUT")
-                                .replace("PBP_PickupAbility", "CardPickup"))
+                                .replace("PBP_PickupAbility", "CardPickup").replace("BP_TutorialSlide", "NoirTutorialSlide"))
             if str(folder) not in ("", "None"):
                 new.set_folder_path(folder)
             eas.destroy_actor(a)
 
     left = [a.get_class().get_name() for a in eas.get_all_level_actors()
-            if a.get_class().get_name() in ("CBP_Enemy_C", "BP_FinishLine_C", "BP_Clues_C", "PBP_PickupAbility_C", "PBP_PickupAbilityTUT_C")]
+            if a.get_class().get_name() in ("CBP_Enemy_C", "BP_FinishLine_C", "BP_Clues_C", "PBP_PickupAbility_C", "PBP_PickupAbilityTUT_C", "BP_TutorialSlide_C")]
     others = sorted(set(a.get_class().get_name() for a in eas.get_all_level_actors()
                         if a.get_class().get_name().endswith("_C") and a.get_class().get_name().startswith(("BP_", "TBP_", "WBP_", "PBP_"))
                         and not a.get_class().get_name().startswith(("BP_Noir", "BP_CardPickup"))))
