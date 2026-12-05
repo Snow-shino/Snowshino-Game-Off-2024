@@ -261,10 +261,12 @@ void UNoirLevelCompleteWidget::BuildDefaultLayout()
 	TitleText = MakeText(LOCTEXT("CaseClosed", "CASE CLOSED"), 56, NoirRed);
 	LevelNameText = MakeText(FText::GetEmpty(), 28, NoirGrey);
 	TimeText = MakeText(FText::GetEmpty(), 64);
+	RankText = MakeText(FText::GetEmpty(), 32);
 	CluesText = MakeText(FText::GetEmpty(), 24, NoirGrey);
 	AddToColumn(Column, TitleText, 4.f);
 	AddToColumn(Column, LevelNameText, 24.f);
 	AddToColumn(Column, TimeText, 8.f);
+	AddToColumn(Column, RankText, 8.f);
 	AddToColumn(Column, CluesText, 24.f);
 	NextButton = MakeButton(LOCTEXT("Next", "Next case"), Column);
 	RestartButton = MakeButton(LOCTEXT("Retry", "Run it again (R)"), Column);
@@ -284,6 +286,12 @@ void UNoirLevelCompleteWidget::SetResult(const FNoirLevelResult& InResult)
 	Result = InResult;
 	if (LevelNameText) LevelNameText->SetText(Result.LevelName);
 	if (TimeText) TimeText->SetText(FText::FromString(NoirRun::FormatTime(Result.TimeSeconds)));
+	if (RankText)
+	{
+		const FNoirRankResult Rank = UNoirRankLibrary::GetRankForLevel(Result.LevelId, static_cast<float>(Result.TimeSeconds));
+		RankText->SetText(UNoirRankLibrary::DescribeRank(Rank));
+		RankText->SetColorAndOpacity(FSlateColor(UNoirRankLibrary::RankColor(Rank.Rank)));
+	}
 	if (CluesText)
 	{
 		CluesText->SetText(Result.CluesTotal == 0 ? FText::GetEmpty()

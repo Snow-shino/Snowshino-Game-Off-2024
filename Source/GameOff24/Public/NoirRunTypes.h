@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "UObject/SoftObjectPtr.h"
+#include "NoirRankTypes.h"
 #include "NoirRunTypes.generated.h"
 
 class UWorld;
@@ -38,6 +39,10 @@ struct FNoirLevelInfo
 	/** Level select groups levels by chapter. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Level")
 	FText Chapter;
+
+	/** Times to beat for S / A / B / C (seconds). Only S set = the rest follow from it. Unset = DefaultRankTargets. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Level")
+	FNoirRankTargets RankTargets;
 
 	/** The id saves and leaderboards use: the map's short name, e.g. "L_1-1". */
 	FName GetLevelId() const { return FName(*Map.ToSoftObjectPath().GetAssetName()); }
