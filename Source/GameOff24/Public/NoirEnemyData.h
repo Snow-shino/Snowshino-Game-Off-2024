@@ -1,0 +1,97 @@
+// An enemy type: health, how it spots and shoots you, how it looks and sounds.
+// A new enemy type is a new DA_Enemy_* asset (and maybe a BP child of ANoirEnemy for its art), not new code.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataAsset.h"
+#include "NoirEnemyData.generated.h"
+
+class ANoirEnemyProjectile;
+class UNiagaraSystem;
+class UPaperFlipbook;
+class USoundBase;
+
+UCLASS(BlueprintType)
+class GAMEOFF24_API UNoirEnemyData : public UPrimaryDataAsset
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemy")
+	FText EnemyName;
+
+	/** Card damage is 100 by default, so 100 = one shot. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemy", meta = (ClampMin = "1"))
+	float MaxHealth = 100.f;
+
+	/** Must die before the finish opens. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemy")
+	bool bCountsTowardClear = true;
+
+	// ---------- Spotting ----------
+
+	/** How far it sees the player (cm). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spotting", meta = (ClampMin = "0"))
+	float SightRange = 4000.f;
+
+	/** Only shoots with a clear line to the player. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spotting")
+	bool bNeedsLineOfSight = true;
+
+	/** Turns the sprite to face the player (Paper2D billboard). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spotting")
+	bool bFacePlayer = true;
+
+	// ---------- Shooting ----------
+
+	/** Spawned toward the player. Empty = the plain ANoirEnemyProjectile. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shooting")
+	TSubclassOf<ANoirEnemyProjectile> ProjectileClass;
+
+	/** Seconds from first seeing you to the first shot (your window to react). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shooting", meta = (ClampMin = "0"))
+	float FirstShotDelay = 0.6f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shooting", meta = (ClampMin = "0.05"))
+	float FireInterval = 1.5f;
+
+	/** Bullet speed (cm/s). Slow enough to dodge at run speed. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shooting", meta = (ClampMin = "1"))
+	float ProjectileSpeed = 2500.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shooting", meta = (ClampMin = "0"))
+	float ProjectileDamage = 100.f;
+
+	/** 0 = aim where you are, 1 = aim where you'll be if you keep running straight. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shooting", meta = (ClampMin = "0", ClampMax = "1"))
+	float AimLead = 0.f;
+
+	// ---------- Look and sound ----------
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")
+	TObjectPtr<UPaperFlipbook> IdleFlipbook;
+
+	/** Played once per shot, then back to idle. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")
+	TObjectPtr<UPaperFlipbook> ShootFlipbook;
+
+	/** Played once on death and held on its last frame. Empty = the sprite disappears. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")
+	TObjectPtr<UPaperFlipbook> DeathFlipbook;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")
+	TObjectPtr<UNiagaraSystem> DeathEffect;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")
+	TObjectPtr<UNiagaraSystem> MuzzleEffect;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
+	TObjectPtr<USoundBase> SpotSound;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
+	TObjectPtr<USoundBase> ShootSound;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
+	TObjectPtr<USoundBase> DeathSound;
+};

@@ -20,3 +20,5 @@ In PIE with screenshots: enemy attacks the player; each weapon card kills it; th
 
 ## Log
 ### 2026-12-04: pillar created from asset names and earlier notes; graphs not opened (Claude)
+### 2026-12-05: C++ replacement written, not yet compiled (Claude, for Taylor's "redo all the systems in C++")
+New owner classes, flow and status: [GAME_SYSTEMS.md](../GAME_SYSTEMS.md). The Blueprint system above stays until levels switch.

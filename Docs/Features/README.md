@@ -13,7 +13,7 @@ One doc per system. **Read the affected pillar before any feature work, and upda
 - [Look](look.md) — toon / posterize / Kuwahara / outline, materials, effects
 - [Audio](audio.md)
 
-Other design docs: [PLAYER_CONTROLLER.md](../PLAYER_CONTROLLER.md) (the new C++ player in full), [UPGRADE_5_8.md](../UPGRADE_5_8.md).
+Other design docs: [GAME_SYSTEMS.md](../GAME_SYSTEMS.md) (C++ run flow, enemies, clues, UI), [PLAYER_CONTROLLER.md](../PLAYER_CONTROLLER.md) (the new C++ player in full), [UPGRADE_5_8.md](../UPGRADE_5_8.md).
 
 ## Template for a new pillar
 

@@ -11,6 +11,7 @@ class UCameraComponent;
 class UInputAction;
 class UInputMappingContext;
 class UNoirCardComponent;
+class UNoirHealthComponent;
 class UNoirMovementComponent;
 class UPaperFlipbookComponent;
 struct FInputActionValue;
@@ -36,6 +37,14 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UNoirCardComponent> CardComponent;
+
+	/** MaxHealth 1 by default: one hit kills, the level restarts (speedrun rules). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UNoirHealthComponent> Health;
+
+	/** Blueprint polish on death (sound, camera tip-over). Input is already off and the game mode restarts the level. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Noir")
+	void OnPlayerDied(AActor* Killer);
 
 	UFUNCTION(BlueprintPure, Category = "Noir")
 	UNoirMovementComponent* GetNoirMovement() const;
@@ -68,6 +77,8 @@ public:
 	virtual void Jump() override;
 	virtual void OnJumped_Implementation() override;
 	virtual void Landed(const FHitResult& Hit) override;
+	/** Falling out of the world counts as dying (restart), not being destroyed. */
+	virtual void FellOutOfWorld(const UDamageType& DmgType) override;
 
 protected:
 	virtual void BeginPlay() override;
@@ -84,6 +95,9 @@ private:
 	void AttackReleased();
 	void AbilityPressed();
 	void Swap(const FInputActionValue& Value);
+
+	UFUNCTION()
+	void HandleDied(AActor* Killer);
 
 	bool bJumpedSinceGrounded = false;
 	float CurrentRoll = 0.f;

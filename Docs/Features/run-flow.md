@@ -21,3 +21,5 @@ Play one level start → finish with screenshots: timer runs, enemy count falls,
 
 ## Log
 ### 2026-12-04: pillar created; graphs not opened (Claude)
+### 2026-12-05: C++ replacement written, not yet compiled (Claude, for Taylor's "redo all the systems in C++")
+New owner classes, flow and status: [GAME_SYSTEMS.md](../GAME_SYSTEMS.md). The Blueprint system above stays until levels switch.

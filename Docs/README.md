@@ -13,6 +13,7 @@ Agents start here. **The repository is the memory:** decisions (dated, with who 
 | [CURRENT_GOAL.md](CURRENT_GOAL.md) | Checklist for the current priority; ticked only with evidence |
 | [Features/](Features/README.md) | One pillar per system (movement, cards, enemies, run flow, clues, HUD, menus, levels, look, audio) |
 | [PLAYER_CONTROLLER.md](PLAYER_CONTROLLER.md) | The new C++ player: movement, weapon cards, burn-away, tests |
+| [GAME_SYSTEMS.md](GAME_SYSTEMS.md) | C++ run flow, enemies, clues, saved progress, HUD and menus (2026-12-05) |
 | [MCP_SETUP.md](MCP_SETUP.md) | Unreal MCP (`noirrunner-unreal`, port 8002): connecting and recovery |
 | [UPGRADE_5_8.md](UPGRADE_5_8.md) | The UE 5.4 → 5.8 upgrade: what changed and what is left |
 

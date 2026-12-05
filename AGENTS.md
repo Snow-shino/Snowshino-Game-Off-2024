@@ -112,7 +112,7 @@ Always ask **who should own this data?**
 
 ### C++ and Blueprint split
 
-C++ (only `Source/GameOff24`) owns the new player: movement, input binding, weapon cards and pickups, and anything performance- or feel-critical. Blueprints and Data Assets own level content, enemies, clues, game flow, UI, tuning and presentation. No production logic in Level Blueprints beyond level-specific triggers, no copy-pasted graphs, and no parallel C++/Blueprint implementations of the same state. Don't add more C++ modules unless Taylor asks.
+C++ (only `Source/GameOff24`) owns the new player (movement, input binding, weapon cards and pickups) and, since **Taylor, 2026-12-05 ("redo all the systems in a clean way in C++")**, the game systems too: run flow (game mode, timer, enemy count, finish, death/restart), enemies and their bullets, health, clues, saved progress, the level list and the run screens (HUD, start, level complete, pause, main menu). Blueprints and Data Assets own level content, art, tuning and presentation: Data Assets (`DA_`) for types, Blueprint children (`BP_`, `WBP_`) for art and styling. The old Blueprint systems stay alongside until each level is switched and verified. No production logic in Level Blueprints beyond level-specific triggers, no copy-pasted graphs, and no parallel C++/Blueprint implementations of the same state. Don't add more C++ modules unless Taylor asks.
 
 Modern UE C++: clear ownership, narrow interfaces, `TObjectPtr` for `UPROPERTY` object members, weak references where ownership is not intended, defensive validation and meaningful logs. Avoid god classes, hard-coded paths and stringly typed behaviour. Gameplay code must not depend on editor-only modules. Keep header churn low for build speed.
 
