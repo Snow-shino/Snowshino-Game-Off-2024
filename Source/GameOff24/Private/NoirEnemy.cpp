@@ -45,10 +45,10 @@ ANoirEnemy::ANoirEnemy()
 
 	SuspectLabel = CreateDefaultSubobject<UTextRenderComponent>(TEXT("SuspectLabel"));
 	SuspectLabel->SetupAttachment(Capsule);
-	SuspectLabel->SetRelativeLocation(FVector(0.f, 0.f, 135.f));
+	SuspectLabel->SetRelativeLocation(FVector(0.f, 0.f, 150.f));
 	SuspectLabel->SetHorizontalAlignment(EHTA_Center);
 	SuspectLabel->SetVerticalAlignment(EVRTA_TextBottom);
-	SuspectLabel->SetWorldSize(22.f);
+	SuspectLabel->SetWorldSize(LabelWorldSize);
 	SuspectLabel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	SuspectLabel->SetRenderCustomDepth(true);
 	SuspectLabel->SetCustomDepthStencilValue(1); // keep its colour through the B&W post process
@@ -286,6 +286,8 @@ void ANoirEnemy::RefreshSuspectLabel()
 	{
 		Line = FText::Format(NSLOCTEXT("NoirCase", "LabelSuspect", "{0}\n{1}"), SuspectName, SuspectTraits);
 	}
+	// Readable from across a room (2026-12-05 screenshots: 22 was ~10 px at spawn distance); the killer's is bigger.
+	SuspectLabel->SetWorldSize(SuspectState == ENoirSuspectState::Exposed ? LabelWorldSize * 1.4f : LabelWorldSize);
 	SuspectLabel->SetText(Line);
 	SuspectLabel->SetTextRenderColor(Colour);
 }

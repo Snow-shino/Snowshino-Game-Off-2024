@@ -132,6 +132,8 @@ void UNoirHUDWidget::BuildDefaultLayout()
 	AmmoText = MakeText(FText::GetEmpty(), 34);
 	CluesText = MakeText(FText::GetEmpty(), 22, NoirGrey);
 	MessageText = MakeText(FText::GetEmpty(), 30);
+	MessageText->SetAutoWrapText(true);
+	MessageText->SetWrapTextAt(1100.f);
 	CrosshairText = MakeText(FText::FromString(TEXT("+")), 28);
 	CaseText = MakeText(FText::GetEmpty(), 22, NoirRed);
 	CaseText->SetJustification(ETextJustify::Left);
@@ -143,7 +145,8 @@ void UNoirHUDWidget::BuildDefaultLayout()
 	AddAnchored(Root, CaseText, FVector2D(0.f, 0.f), FVector2D(32.f, 56.f));
 	AddAnchored(Root, CardText, FVector2D(1.f, 1.f), FVector2D(-32.f, -80.f));
 	AddAnchored(Root, AmmoText, FVector2D(1.f, 1.f), FVector2D(-32.f, -32.f));
-	AddAnchored(Root, MessageText, FVector2D(0.5f, 0.35f), FVector2D::ZeroVector);
+	// Under the timer, clear of suspects' labels at eye height.
+	AddAnchored(Root, MessageText, FVector2D(0.5f, 0.f), FVector2D(0.f, 84.f));
 	AddAnchored(Root, CrosshairText, FVector2D(0.5f, 0.5f), FVector2D::ZeroVector);
 }
 
@@ -278,7 +281,7 @@ FText UNoirHUDWidget::BuildCaseLine(const UNoirCaseComponent* Case)
 void UNoirStartWidget::BuildDefaultLayout()
 {
 	UCanvasPanel* Root = MakeRootCanvas();
-	UVerticalBox* Column = MakeCentredColumn(Root, 0.35f);
+	UVerticalBox* Column = MakeCentredColumn(Root, 0.6f);
 	LevelNameText = MakeText(FText::GetEmpty(), 48);
 	PromptText = MakeText(LOCTEXT("PressAnyKey", "Press any key to start"), 26, NoirGrey);
 	CaseText = MakeText(FText::GetEmpty(), 24);

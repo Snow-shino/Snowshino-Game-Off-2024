@@ -93,6 +93,7 @@ private:
 
 	void RefreshSuspectLabel();
 
+	static constexpr float LabelWorldSize = 44.f;
 	ENoirSuspectState SuspectState = ENoirSuspectState::NotSuspect;
 	/** Suspects don't shoot until exposed. */
 	bool bHoldFire = false;
