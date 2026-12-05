@@ -7,6 +7,7 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Components/PanelWidget.h"
 #include "Components/ScrollBox.h"
+#include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
@@ -369,7 +370,11 @@ void UNoirTutorialWidget::BuildDefaultLayout()
 	TitleText = MakeText(FText::GetEmpty(), 44, NoirRed);
 	AddToColumn(Column, TitleText, 16.f);
 	BodyText = MakeText(FText::GetEmpty(), 28);
-	AddToColumn(Column, BodyText, 28.f);
+	BodyText->SetAutoWrapText(true); // card tips are long sentences
+	USizeBox* BodyBox = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("BodyBox"));
+	BodyBox->SetWidthOverride(900.f);
+	BodyBox->AddChild(BodyText);
+	AddToColumn(Column, BodyBox, 28.f);
 	ContinueButton = MakeButton(LOCTEXT("TipContinue", "Continue"), Column);
 }
 
