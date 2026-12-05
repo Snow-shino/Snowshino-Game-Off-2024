@@ -7,9 +7,10 @@
 | Piece | State | Evidence |
 |---|---|---|
 | Source (`UNoirCaseData`, `UNoirCaseComponent`, enemy/game mode/widget hooks) | written 2026-12-05 | branch `claude/project-thread-52jdp1` |
-| Compile, automation `NoirRunner.Case.*` | NOT RUN yet | |
-| `L_CaseTest` + `DA_Case_L_CaseTest` (`Tools/Setup/noir_case_setup.py`) | NOT RUN yet | |
-| PIE `Tools/Tests/noir_case_pie_test.py` | NOT RUN yet | |
+| Compile (GameOff24Editor Win64) | **PASS** 2026-12-05, 0 warnings, first try | worktree `E:\GAMEDEV\NoirRunner_case` |
+| Automation `NoirRunner.*` | **PASS** 2026-12-05, 8/8 (incl. `Case.HintClearsMostSuspects`, `Case.ListedCasesAreSolvable`) | |
+| `L_CaseTest` + `DA_Case_L_CaseTest` (`Tools/Setup/noir_case_setup.py`) | **PASS** 2026-12-05: 4 suspects bound by actor name | commit 1634b70 |
+| PIE `Tools/Tests/noir_case_pie_test.py` | **PASS** 2026-12-05, 18/18: hold fire, clue 1 clears 2, clue 2 exposes, exposed killer shoots, closed (8.64 s, no penalty); wrong kill → cold, killer flees, exit after gunmen, +10 s (13.88 s) | screenshots + contact sheet on orphan branch `claude/evidence-case` (`case/`) |
 | Real levels | none yet (next: `L_0-1`, after the level-edit merge on the game systems branch) | |
 
 ## Rules (prototype defaults; Claude picked the ones not marked Taylor, all tunable per case)
@@ -64,6 +65,8 @@ Every case's closed line gives the detective one more piece of their own murder 
 | `L_1-x` | (chapter 1: the Ember Room crowd) | | | Each points closer to who pulled the trigger on you |
 
 ## Open issues
+
+- First screenshots (2026-12-05): suspect bodies are black, so the tint only shows on the eye dot; labels were tiny (enlarged in 3e62dfc, re-check pending); the death burst of a suspect shot up close fills the screen with flakes; the test map's start title is the map name (it's not in the level list).
 
 - Traits are shown as text labels; real art (horns, wings) would read better and free the label.
 - Suspects all use the gunman sprite, told apart by tint and label.
