@@ -1,5 +1,5 @@
-# Standalone start check (packaged-style): the game opens on the default map (L_MainMenu), Play opens the first
-# level with the new player.
+# Standalone start check (packaged-style): the game opens on the default map (L_MainMenu), Play -> first case
+# opens the first level with the new player.
 #   UnrealEditor.exe GameOff24.uproject -game -windowed -ResX=1280 -ResY=720 -userdir=<own dir>
 #       -ExecCmds="py Tools/Tests/noir_standalone_start_test.py"
 # Writes <saved>/Tests/standalone/out.txt, results.json, 01_main_menu.png, 02_after_play.png, then quits.
@@ -62,7 +62,8 @@ def tick(dt):
                    "map %s, game mode %s, menu widgets %d" % (w.get_name(), gm.get_class().get_name(), len(menus)))
             shot("01_main_menu")
             if menus:
-                menus[0].call_method("HandlePlay")  # what the Play button calls
+                menus[0].call_method("HandlePlay")  # Play opens the case files (2026-12-05) ...
+                menus[0].get_level_entries()[0].handle_clicked()  # ... and the first case swipes into L_0-0
                 state["t"] = 0.0
             else:
                 done()

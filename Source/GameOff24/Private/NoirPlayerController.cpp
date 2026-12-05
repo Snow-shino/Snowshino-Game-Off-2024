@@ -6,6 +6,7 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "NoirGameMode.h"
 #include "NoirProgressSubsystem.h"
+#include "NoirMenuWidgets.h"
 #include "NoirWidgets.h"
 
 ANoirPlayerController::ANoirPlayerController()
@@ -27,6 +28,8 @@ void ANoirPlayerController::BeginPlay()
 		return;
 	}
 
+	// Finish the side swipe started in the menu (on top of everything added below).
+	UNoirScreenWipeWidget::PlayRevealIfPending(this);
 	SetUIMode(false, nullptr);
 	if (HUDWidgetClass)
 	{
@@ -266,4 +269,5 @@ void ANoirMenuPlayerController::BeginPlay()
 	Mode.SetWidgetToFocus(MenuWidget->TakeWidget());
 	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 	SetInputMode(Mode);
+	UNoirScreenWipeWidget::PlayRevealIfPending(this);
 }
