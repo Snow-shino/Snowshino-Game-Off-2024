@@ -72,6 +72,7 @@ void ANoirCharacter::BeginPlay()
 void ANoirCharacter::AddCameraImpact(float DownCm)
 {
 	CameraImpact = FMath::Max(CameraImpact, DownCm);
+	FOVKick = FMath::Max(FOVKick, DownCm * ImpactFOVPerCm);
 }
 
 void ANoirCharacter::HandleSlamLanded(UNoirCardData* Card)
@@ -258,7 +259,13 @@ void ANoirCharacter::Tick(float DeltaSeconds)
 	const float Speed = GetVelocity().Size2D();
 	const float SpeedAlpha = FMath::Clamp((Speed - Move->MaxWalkSpeed) / FMath::Max(1.f, SpeedForMaxFOV - Move->MaxWalkSpeed), 0.f, 1.f);
 	const float TargetFOV = FMath::Lerp(BaseFOV, MaxFOV, SpeedAlpha);
-	Camera->SetFieldOfView(FMath::FInterpTo(Camera->FieldOfView, TargetFOV, DeltaSeconds, FOVInterpSpeed));
+	if (SmoothFOV <= 0.f)
+	{
+		SmoothFOV = Camera->FieldOfView;
+	}
+	SmoothFOV = FMath::FInterpTo(SmoothFOV, TargetFOV, DeltaSeconds, FOVInterpSpeed);
+	FOVKick = FOVKick > 0.01f ? FMath::FInterpTo(FOVKick, 0.f, DeltaSeconds, ImpactRecoverSpeed) : 0.f;
+	Camera->SetFieldOfView(SmoothFOV + FOVKick);
 
 	// Impact dip (slam): drop instantly, spring back.
 	if (CameraImpact > 0.01f)

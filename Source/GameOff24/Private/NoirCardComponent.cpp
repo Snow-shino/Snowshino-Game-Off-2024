@@ -8,7 +8,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
-#include "NoirShockwaveRing.h"
+#include "NoirInkSlamEffect.h"
 #include "PaperFlipbook.h"
 #include "PaperFlipbookComponent.h"
 #include "TimerManager.h"
@@ -17,7 +17,7 @@ UNoirCardComponent::UNoirCardComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
 	PrimaryComponentTick.bStartWithTickEnabled = false; // only ticks during a burn, dash or hover
-	DefaultSlamEffectClass = ANoirShockwaveRing::StaticClass();
+	DefaultSlamEffectClass = ANoirInkSlamEffect::StaticClass();
 }
 
 // ---------- pure math ----------
@@ -561,7 +561,7 @@ void UNoirCardComponent::HandleOwnerLanded(const FHitResult& Hit)
 		const FTransform At(FRotator::ZeroRotator, Origin);
 		if (AActor* Effect = GetWorld()->SpawnActorDeferred<AActor>(EffectClass, At, Pawn, Pawn, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
 		{
-			if (ANoirShockwaveRing* Ring = Cast<ANoirShockwaveRing>(Effect))
+			if (ANoirInkSlamEffect* Ring = Cast<ANoirInkSlamEffect>(Effect))
 			{
 				Ring->EndRadius = SlamCard->AbilityRadius;
 			}
