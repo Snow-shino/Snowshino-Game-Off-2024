@@ -40,7 +40,7 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Noir|UI") void TogglePause();
 	UFUNCTION(BlueprintCallable, Category = "Noir|UI") void SetMenuPaused(bool bPaused);
-	UFUNCTION(BlueprintCallable, Category = "Noir|UI") void RestartLevel();
+	UFUNCTION(BlueprintCallable, Category = "Noir|UI") void RestartRun();
 	UFUNCTION(BlueprintCallable, Category = "Noir|UI") void GoToNextLevel();
 	UFUNCTION(BlueprintCallable, Category = "Noir|UI") void GoToMainMenu();
 	UFUNCTION(BlueprintCallable, Category = "Noir|UI") void QuitToDesktop();

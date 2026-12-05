@@ -87,7 +87,7 @@ void ANoirPlayerController::HandleRestartKey()
 	const ANoirGameMode* GM = ANoirGameMode::Get(this);
 	if (!bMenuPaused && (!GM || GM->GetPhase() != ENoirRunPhase::Completed))
 	{
-		RestartLevel();
+		RestartRun();
 	}
 }
 
@@ -203,7 +203,7 @@ void ANoirPlayerController::SetUIMode(bool bUI, UUserWidget* Focus)
 	}
 }
 
-void ANoirPlayerController::RestartLevel()
+void ANoirPlayerController::RestartRun()
 {
 	SetPause(false);
 	if (UNoirProgressSubsystem* Progress = UNoirProgressSubsystem::Get(this))

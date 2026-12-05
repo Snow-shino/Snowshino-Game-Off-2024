@@ -287,7 +287,7 @@ void UNoirLevelCompleteWidget::HandleNext()
 
 void UNoirLevelCompleteWidget::HandleRestart()
 {
-	if (ANoirPlayerController* PC = GetNoirController()) PC->RestartLevel();
+	if (ANoirPlayerController* PC = GetNoirController()) PC->RestartRun();
 }
 
 void UNoirLevelCompleteWidget::HandleMenu()
@@ -336,7 +336,7 @@ void UNoirPauseWidget::HandleResume()
 
 void UNoirPauseWidget::HandleRestart()
 {
-	if (ANoirPlayerController* PC = GetNoirController()) PC->RestartLevel();
+	if (ANoirPlayerController* PC = GetNoirController()) PC->RestartRun();
 }
 
 void UNoirPauseWidget::HandleMenu()

@@ -197,7 +197,7 @@ def run():
         shot("08_level_complete")
 
     # Death -> restart
-    pc().restart_level()
+    pc().restart_run()
     yield 1.0
     yield from wait_for_world()
     yield 1.0
