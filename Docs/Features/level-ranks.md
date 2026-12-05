@@ -22,10 +22,11 @@ Add `RankTargets=(S=38.5)` (or all four) to its `+Levels=(...)` line in `Config/
 | State | Result |
 |---|---|
 | Source written | 2026-12-05, branch `claude/project-thread-t5gakw` (stacked on #11) |
-| Compiled | NOT RUN |
-| Tests `NoirRunner.Rank.*` | NOT RUN |
-| Complete screen screenshot (`Noir.Rank.TestComplete`) | NOT RUN |
+| Compiled | PASS 2026-12-05 on Snows-Hub (7da99cb) |
+| Tests `NoirRunner.Rank.*` | PASS (11/11 `NoirRunner.*`) |
+| Complete screen screenshot (`Noir.Rank.TestComplete 55 70 85 110 130`, Standalone L_MoveTest) | PASS: S, A, B, C, D as expected. [S](images/level-ranks/rank_S.jpg), [B](images/level-ranks/rank_B.jpg), [D](images/level-ranks/rank_D.jpg), [leaderboard row with rank](images/level-ranks/leaderboard_with_rank.jpg) |
 
 ## Open issues
+- The default complete-screen column widens when the rank line includes the next-rank hint (~520 px vs ~320 px); fine for now, a styled WBP can fix the width.
 - Placeholder targets: every level is S at 60 s until tuned from real runs.
 - Level select doesn't show best rank yet (`UNoirRankLibrary::GetBestRank` is ready for it).
