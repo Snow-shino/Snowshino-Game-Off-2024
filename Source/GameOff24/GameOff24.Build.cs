@@ -8,7 +8,27 @@ public class GameOff24 : ModuleRules
 
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
-			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "Paper2D"
+			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "Paper2D", "UMG"
 		});
+
+		PrivateDependencyModuleNames.AddRange(new string[]
+		{
+			"Slate", "SlateCore", "OnlineSubsystem"
+		});
+
+		// Steam leaderboards (Docs/Features/leaderboard.md). Steam itself is started by the
+		// OnlineSubsystemSteam plugin; we only call ISteamUserStats. Other platforms build without it.
+		bool bSteamPlatform = Target.Platform == UnrealTargetPlatform.Win64
+			|| Target.Platform == UnrealTargetPlatform.Linux
+			|| Target.Platform == UnrealTargetPlatform.Mac;
+		if (bSteamPlatform)
+		{
+			AddEngineThirdPartyPrivateStaticDependencies(Target, "Steamworks");
+			PublicDefinitions.Add("NOIR_WITH_STEAM=1");
+		}
+		else
+		{
+			PublicDefinitions.Add("NOIR_WITH_STEAM=0");
+		}
 	}
 }
