@@ -333,10 +333,8 @@ def run():
         teleport(LANE, 0, -12)
         yield 0.4
         ground = loc() - V(0, 0, 90)
-        xf = unreal.Transform(ground + V(750, 0, 0), unreal.Rotator(0, 0, 0), V(1, 1, 1))
-        a = unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(world(), unreal.NoirInkSlamEffect, xf)
-        a.set_editor_property("end_radius", 520.0)
-        unreal.GameplayStatics.finish_spawning_actor(a, xf)
+        # Python has no deferred spawn; the test library sets EndRadius before the effect builds.
+        unreal.NoirTestLibrary.spawn_ink_slam_effect(world(), ground + V(750, 0, 0), 520.0)
         for i, wait_s in enumerate([0.04, 0.08, 0.12, 0.3, 0.9]):
             yield wait_s
             yield from shot("06%s_ink_showcase" % "cdefg"[i])

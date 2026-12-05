@@ -1,5 +1,7 @@
 #include "NoirTestLibrary.h"
 
+#include "NoirInkSlamEffect.h"
+
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
@@ -70,4 +72,22 @@ bool UNoirTestLibrary::StartPlayInNewWindow(int32 Width, int32 Height)
 #else
 	return false;
 #endif
+}
+
+AActor* UNoirTestLibrary::SpawnInkSlamEffect(const UObject* WorldContext, FVector Location, float EndRadius)
+{
+	UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull) : nullptr;
+	if (!World)
+	{
+		return nullptr;
+	}
+	const FTransform At(FRotator::ZeroRotator, Location);
+	ANoirInkSlamEffect* Effect = World->SpawnActorDeferred<ANoirInkSlamEffect>(ANoirInkSlamEffect::StaticClass(), At, nullptr, nullptr,
+		ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	if (Effect)
+	{
+		Effect->EndRadius = EndRadius;
+		Effect->FinishSpawning(At);
+	}
+	return Effect;
 }

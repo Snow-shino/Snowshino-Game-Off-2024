@@ -160,8 +160,9 @@ void ANoirInkSlamEffect::BeginPlay()
 		FNoirInkPiece& P = AddPiece(ENoirInkPieceKind::Crown, Splat(), bGreen ? InkColor : BlackInk, bGreen ? BlackInk : InkColor);
 		const float Ang = (i + Rng.FRandRange(-0.25f, 0.25f)) * 2.f * PI / FMath::Max(1, CrownCount);
 		const FVector Dir(FMath::Cos(Ang), FMath::Sin(Ang), 0.f);
-		const float Dist = Rng.FRandRange(0.22f, 0.34f) * R;
-		P.Size = Rng.FRandRange(90.f, 170.f);
+		// Far enough out and small enough that, seen from the slammer's own eyes, they frame the view instead of covering the crosshair.
+		const float Dist = Rng.FRandRange(0.4f, 0.52f) * R;
+		P.Size = Rng.FRandRange(70.f, 130.f);
 		P.Offset = Dir * Dist + FVector(0, 0, P.Size * 0.3f);
 		P.Facing = -Dir;
 		P.Delay = Rng.FRandRange(0.f, 0.05f);
