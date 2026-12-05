@@ -263,10 +263,10 @@ def run():
     v1 = h2(vel())
     yield 0.0
     cards().stop_attack()
-    yield 0.4
-    moved = h2(loc() - x0)
+    yield 0.3
+    moved = h2(loc() - x0)  # distance carried over 0.3 s after the punch
     yield from shot("04_knuckles_punch_lunge")
-    result("knuckles_punch_lunges", v1 > v0 + 500 and moved > 20,
+    result("knuckles_punch_lunges", v1 > v0 + 500 and moved > 80,
            "standing punch: speed %.0f -> %.0f, moved %.0f cm" % (v0, v1, moved))
     punches = 1
     while not cards().is_burning() and punches < 20:
