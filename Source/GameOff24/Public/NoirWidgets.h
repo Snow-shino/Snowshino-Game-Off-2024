@@ -70,6 +70,7 @@ protected:
 
 private:
 	UFUNCTION() void HandleGameMessage(const FText& Message);
+	UFUNCTION() void HandleEnemyCountChanged(int32 Remaining, int32 Total);
 	float MessageTimeLeft = 0.f;
 };
 

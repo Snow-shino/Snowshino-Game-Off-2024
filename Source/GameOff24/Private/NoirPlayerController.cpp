@@ -125,6 +125,7 @@ void ANoirPlayerController::HandleLevelCompleted(const FNoirLevelResult& Result)
 	if (APawn* MyPawn = GetPawn())
 	{
 		MyPawn->DisableInput(this);
+		MyPawn->SetActorHiddenInGame(true); // the hands read as a black blob behind the dimmed complete screen
 	}
 	if (HUDWidget)
 	{

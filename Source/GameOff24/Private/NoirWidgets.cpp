@@ -147,7 +147,18 @@ void UNoirHUDWidget::NativeConstruct()
 	if (ANoirGameMode* GM = GetNoirGameMode())
 	{
 		GM->OnGameMessage.AddUniqueDynamic(this, &UNoirHUDWidget::HandleGameMessage);
+		GM->OnEnemyCountChanged.AddUniqueDynamic(this, &UNoirHUDWidget::HandleEnemyCountChanged);
 	}
+	if (MessageText)
+	{
+		MessageText->SetVisibility(ESlateVisibility::Collapsed);
+	}
+}
+
+void UNoirHUDWidget::HandleEnemyCountChanged(int32 Remaining, int32 Total)
+{
+	// A count in an old message ("3 still standing") is stale once someone dies.
+	MessageTimeLeft = 0.f;
 	if (MessageText)
 	{
 		MessageText->SetVisibility(ESlateVisibility::Collapsed);
@@ -192,7 +203,7 @@ void UNoirHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 		{
 			EnemiesText->SetText(GM->GetEnemiesTotal() == 0 ? FText::GetEmpty()
 				: GM->IsLevelCleared() ? LOCTEXT("ExitOpen", "EXIT OPEN")
-				: FText::Format(LOCTEXT("Enemies", "{0} / {1}"), FText::AsNumber(GM->GetEnemiesRemaining()), FText::AsNumber(GM->GetEnemiesTotal())));
+				: FText::Format(LOCTEXT("Enemies", "Enemies {0} / {1}"), FText::AsNumber(GM->GetEnemiesRemaining()), FText::AsNumber(GM->GetEnemiesTotal())));
 		}
 		if (CluesText)
 		{
