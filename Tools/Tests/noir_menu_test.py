@@ -127,7 +127,9 @@ def tick(dt):
             menu().get_level_entries()[0].handle_clicked()
             next_step()
         elif st == 4:
-            if 0.30 < t < 0.34:
+            # One shot once the wipe covers the screen (a 0.04 s window can fall between two 30 fps ticks).
+            if t > 0.30 and not S.get("shot05"):
+                S["shot05"] = True
                 shot("05_swipe_cover")
             w = world()
             if w and w.get_name() == "L_0-0" and unreal.GameplayStatics.get_player_pawn(w, 0):

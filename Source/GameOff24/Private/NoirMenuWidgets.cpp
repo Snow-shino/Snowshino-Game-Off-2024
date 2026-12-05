@@ -468,6 +468,7 @@ void UNoirMainMenuWidget::BuildDefaultLayout()
 	UNoirMenuButton* Play = AddMenuButton(Main, LOCTEXT("01", "01"), LOCTEXT("Play", "PLAY"), MainSize, 12.f);
 	ContinueMenuButton = AddMenuButton(Main, LOCTEXT("02", "02"), LOCTEXT("Continue", "CONTINUE"), MainSize, 12.f);
 	UNoirMenuButton* Quit = AddMenuButton(Main, LOCTEXT("03", "03"), LOCTEXT("Quit", "QUIT"), MainSize, 0.f);
+	QuitMenuButton = Quit;
 	PlayButton = Play->GetButton();
 	ContinueButton = ContinueMenuButton->GetButton();
 	QuitButton = Quit->GetButton();
@@ -515,6 +516,11 @@ void UNoirMainMenuWidget::NativeConstruct()
 			}
 		}
 		ContinueMenuButton->SetVisibility(bAnySolved ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+		// Keep the numbering continuous when CONTINUE is hidden (01 PLAY, 02 QUIT).
+		if (QuitMenuButton)
+		{
+			QuitMenuButton->SetIndexLabel(bAnySolved ? LOCTEXT("03", "03") : LOCTEXT("02", "02"));
+		}
 		if (bAnySolved && Progress->GetLevels().IsValidIndex(Progress->GetContinueLevelIndex()))
 		{
 			FString Number = Progress->GetLevels()[Progress->GetContinueLevelIndex()].GetLevelId().ToString();
@@ -693,12 +699,12 @@ void UNoirMainMenuWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
 	Super::NativeTick(MyGeometry, InDeltaTime);
 	if (FSlateApplication::IsInitialized())
 	{
-		const FVector2D Cursor = FSlateApplication::Get().GetCursorPos();
-		if (FVector2D::DistSquared(Cursor, LastCursor) > 4.f)
+		const FVector2D CursorPos = FSlateApplication::Get().GetCursorPos();
+		if (FVector2D::DistSquared(CursorPos, LastCursor) > 4.f)
 		{
 			UNoirMenuButton::bKeyboardNavigation = false;
 		}
-		LastCursor = Cursor;
+		LastCursor = CursorPos;
 	}
 	IntroT = FMath::Min(1.f, IntroT + InDeltaTime / 0.6f);
 	const float Target = bLevelSelect ? 1.f : 0.f;
@@ -726,14 +732,20 @@ void UNoirMainMenuWidget::ApplyPanels()
 			: (bLevelSelect && PanelT >= 1.f) ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::HitTestInvisible);
 	}
 	// Case rows follow the panel with a small stagger when it opens.
+	// Every row must reach its rest position when the panel does (PanelT == 1), so the
+	// per-row delay is capped to fit the slide time: otherwise late rows stay offset.
 	const float Elapsed = PanelT * PanelSlideTime;
+	const float RowSpan = PanelSlideTime * 0.7f;
+	const float MaxDelay = PanelSlideTime - RowSpan;
+	const int32 LastRow = FMath::Max(Entries.Num() - 1, 1);
 	for (int32 i = 0; i < Entries.Num(); ++i)
 	{
 		if (!Entries[i])
 		{
 			continue;
 		}
-		const float RowT = bLevelSelect ? FMath::Clamp((Elapsed - 0.03f * i) / (PanelSlideTime * 0.7f), 0.f, 1.f) : PanelT;
+		const float Delay = FMath::Min(0.03f * i, MaxDelay * i / LastRow);
+		const float RowT = bLevelSelect ? FMath::Clamp((Elapsed - Delay) / FMath::Max(RowSpan, 0.01f), 0.f, 1.f) : PanelT;
 		const float RowE = EaseOutCubic(RowT);
 		Entries[i]->SetRenderTranslation(FVector2D(60.f * (1.f - RowE), 0.f));
 		Entries[i]->SetRenderOpacity(RowE);

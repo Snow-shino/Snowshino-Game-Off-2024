@@ -181,6 +181,7 @@ private:
 
 	UPROPERTY() TArray<TObjectPtr<UNoirLevelEntryWidget>> Entries;
 	UPROPERTY() TObjectPtr<UNoirMenuButton> ContinueMenuButton;
+	UPROPERTY() TObjectPtr<UNoirMenuButton> QuitMenuButton;
 	UPROPERTY() TObjectPtr<UTextBlock> HintText;
 
 	bool bLevelSelect = false;
