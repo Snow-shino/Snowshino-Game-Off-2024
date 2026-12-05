@@ -219,7 +219,8 @@ def run():
     g = gm()
     g.start_run()
     yield 0.3
-    unreal.GameplayStatics.apply_damage(pawn(), 100.0, None, None, unreal.DamageType)
+    # The player takes MaxHits hits now (Taylor, 2026-12-05); kill outright here, hits are in noir_health_pie_test.py.
+    pawn().get_editor_property("health").kill(None)
     yield 0.2
     died = phase() == unreal.NoirRunPhase.FAILED
     yield from shot("09_dead")

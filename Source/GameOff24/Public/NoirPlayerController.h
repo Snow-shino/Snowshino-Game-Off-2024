@@ -9,6 +9,7 @@
 #include "NoirRunTypes.h"
 #include "NoirPlayerController.generated.h"
 
+class UNoirDamageVignetteWidget;
 class UNoirHUDWidget;
 class UNoirLevelCompleteWidget;
 class UNoirPauseWidget;
@@ -31,6 +32,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI") TSubclassOf<UNoirLevelCompleteWidget> LevelCompleteWidgetClass;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI") TSubclassOf<UNoirPauseWidget> PauseWidgetClass;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI") TSubclassOf<UNoirTutorialWidget> TutorialWidgetClass;
+	/** Red toon side vignette when the player is hit (under the HUD). None = no vignette. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "UI") TSubclassOf<UNoirDamageVignetteWidget> DamageVignetteClass;
 
 	// ---------- Keys ----------
 
@@ -55,6 +58,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Noir|UI") void HideTutorial();
 	UFUNCTION(BlueprintPure, Category = "Noir|UI") bool IsTutorialShowing() const { return bTutorialShowing; }
 	UFUNCTION(BlueprintPure, Category = "Noir|UI") UNoirHUDWidget* GetHUDWidget() const { return HUDWidget; }
+	UFUNCTION(BlueprintPure, Category = "Noir|UI") UNoirDamageVignetteWidget* GetDamageVignette() const { return DamageVignette; }
 
 protected:
 	virtual void BeginPlay() override;
@@ -72,6 +76,7 @@ private:
 	void SetUIMode(bool bUI, UUserWidget* Focus);
 
 	UPROPERTY() TObjectPtr<UNoirHUDWidget> HUDWidget;
+	UPROPERTY() TObjectPtr<UNoirDamageVignetteWidget> DamageVignette;
 	UPROPERTY() TObjectPtr<UNoirStartWidget> StartWidget;
 	UPROPERTY() TObjectPtr<UNoirLevelCompleteWidget> LevelCompleteWidget;
 	UPROPERTY() TObjectPtr<UNoirPauseWidget> PauseWidget;

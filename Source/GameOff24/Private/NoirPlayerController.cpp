@@ -4,6 +4,7 @@
 #include "Components/InputComponent.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "NoirDamageVignette.h"
 #include "NoirGameMode.h"
 #include "NoirProgressSubsystem.h"
 #include "NoirMenuWidgets.h"
@@ -16,6 +17,7 @@ ANoirPlayerController::ANoirPlayerController()
 	LevelCompleteWidgetClass = UNoirLevelCompleteWidget::StaticClass();
 	PauseWidgetClass = UNoirPauseWidget::StaticClass();
 	TutorialWidgetClass = UNoirTutorialWidget::StaticClass();
+	DamageVignetteClass = UNoirDamageVignetteWidget::StaticClass();
 
 	PauseKeys = { EKeys::Escape, EKeys::P, EKeys::Gamepad_Special_Right };
 	RestartKeys = { EKeys::R, EKeys::Gamepad_Special_Left };
@@ -32,6 +34,14 @@ void ANoirPlayerController::BeginPlay()
 	// Finish the side swipe started in the menu (on top of everything added below).
 	UNoirScreenWipeWidget::PlayRevealIfPending(this);
 	SetUIMode(false, nullptr);
+	if (DamageVignetteClass)
+	{
+		DamageVignette = CreateWidget<UNoirDamageVignetteWidget>(this, DamageVignetteClass);
+		if (DamageVignette)
+		{
+			DamageVignette->AddToViewport(-1); // under the HUD so the timer and card text stay readable
+		}
+	}
 	if (HUDWidgetClass)
 	{
 		HUDWidget = CreateWidget<UNoirHUDWidget>(this, HUDWidgetClass);

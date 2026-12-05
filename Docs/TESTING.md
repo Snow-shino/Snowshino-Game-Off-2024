@@ -64,6 +64,7 @@ Notes:
 | `NoirRunner.Movement.SlopeJumpKeepsUphillSpeed` | C++ automation (`Source/GameOff24/Private/Tests/NoirMovementTests.cpp`) | Jumping while running up a steep ramp keeps the uphill speed (the "no air on ramps" bug) | PASS 2026-12-03 |
 | `NoirRunner.Movement.WallRunSurface` | C++ automation | Which surfaces allow a wall run | PASS 2026-12-03 |
 | `Tools/Tests/noir_player_pie_test.py` | Scripted PIE in `L_MoveTest` | Spawn, walk speed, jump height on flat/30/40/44° ramps (and with the slope fix off), slide, wall run, wall jump, coyote jump, revolver ammo → burn → cigar, each card ability burning its card. Screenshots to `Saved/ClaudeTransfer/screens/` | 16/16 PASS 2026-12-03 |
+| `Tools/Tests/noir_health_pie_test.py` | Scripted PIE in `L_RunTest` | Enemy bullet = 1 hit, hit grace, `MaxHits` hits to die, hit vignette on/fade/heartbeat, strafe from standing, left-right flip and strafing in a slide vs. boost off. Screenshots `Saved/Tests/health/` | not run yet |
 | Level smoke test | PIE, all 11 levels, 30 s with no input | Each level loads and runs; HUD shows | 11/11 PASS 2026-12-03, contact sheet `Saved/UpgradeTest/contact_sheet.png` |
 | Packaged Win64 Shipping | `RunUAT BuildCookRun` | Whole game cooks and packages | **FAIL** 2026-12-03, exit 25 (see below); log `Saved/UpgradeTest/package.log` |
 

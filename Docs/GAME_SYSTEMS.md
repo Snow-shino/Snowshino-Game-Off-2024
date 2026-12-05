@@ -30,9 +30,9 @@ Build note: while another project's editor (Ravenskeep) has Live Coding on, UBT 
 3. Enemies turn to face you, shoot `ANoirEnemyProjectile` after `FirstShotDelay` once they see you, then every `FireInterval`. Card attacks (`UNoirCardComponent`, ApplyDamage family) hit their capsule (it blocks Visibility).
 4. Each kill → `OnEnemyCountChanged`; the last one → `OnLevelCleared`, message "Room clear. Get to the exit.", `ANoirFinishLine` opens.
 5. Touching the finish before the clear → message "N still standing. Clear them first." After the clear → **Completed**: `FNoirLevelResult` (level id, time s and ms, enemies, clues) goes to `UNoirProgressSubsystem::ReportLevelCompleted` (saves finished level + clues, broadcasts `OnLevelCompleted` / `OnLevelCompletedNative`), then the game mode's `OnLevelCompleted` opens the complete screen (Next / Retry / Menu).
-6. Any bullet hit kills the player (`UNoirHealthComponent`, MaxHealth 1; falling out of the world too) → **Failed**, "Dead.", the level reloads after `RestartDelayAfterDeath` (0.8 s). **R** restarts any time; **Esc / P** pauses.
+6. The player takes `MaxHits` hits (default 4, on `BP_NoirPlayer` under **Noir|Health**; every bullet or boss contact is one hit, whatever its damage number, with `HitInvulnerableTime` 0.6 s of grace after each hit) and the last one kills; falling out of the world always kills. A red toon vignette (`UNoirDamageVignetteWidget`) throbs on the screen sides on each hit, stays faintly as hits run out and beats on the last hit. Death → **Failed**, "Dead.", the level reloads after `RestartDelayAfterDeath` (0.8 s). **R** restarts any time; **Esc / P** pauses.
 
-Design defaults chosen by Claude (tunable, tell Taylor): one-hit death with instant reload; any key starts the timer; all levels unlocked (`bUnlockAllLevels`).
+Design defaults chosen by Claude (tunable, tell Taylor): instant reload on death; ~~one-hit death~~ replaced by 4 hits (Taylor, 2026-12-05: "dont make it instadeath. have some health like 3-4 shots"); any key starts the timer; all levels unlocked (`bUnlockAllLevels`).
 
 ## Classes (`Source/GameOff24`)
 

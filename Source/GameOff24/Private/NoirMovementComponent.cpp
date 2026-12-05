@@ -46,6 +46,22 @@ float UNoirMovementComponent::ComputeSpeedJumpAlpha(float GroundSpeed, float Sta
 	return FMath::Clamp((GroundSpeed - StartSpeed) / (FullSpeed - StartSpeed), 0.f, 1.f);
 }
 
+float UNoirMovementComponent::ComputeStrafeSpeed(float CurrentSide, float Input, float TargetSpeed, float Accel, float DeltaTime)
+{
+	Input = FMath::Clamp(Input, -1.f, 1.f);
+	if (FMath::Abs(Input) < 0.1f || Accel <= 0.f || DeltaTime <= 0.f)
+	{
+		return CurrentSide; // no sideways input: normal friction/braking handles it
+	}
+	const float Target = Input * TargetSpeed;
+	// Already moving sideways faster than the target, same direction (wall jump, knockback): keep it.
+	if (Input > 0.f ? CurrentSide >= Target : CurrentSide <= Target)
+	{
+		return CurrentSide;
+	}
+	return FMath::FInterpConstantTo(CurrentSide, Target, DeltaTime, Accel);
+}
+
 bool UNoirMovementComponent::IsWallRunSurface(const FVector& Normal, float MaxNormalZ)
 {
 	return !Normal.IsNearlyZero() && FMath::Abs(Normal.Z) <= MaxNormalZ;
@@ -111,6 +127,44 @@ void UNoirMovementComponent::CalcVelocity(float DeltaTime, float Friction, bool 
 		}
 	}
 	Super::CalcVelocity(DeltaTime, Friction, bFluid, BrakingDeceleration);
+	ApplyStrafe(DeltaTime);
+}
+
+void UNoirMovementComponent::ApplyStrafe(float DeltaTime)
+{
+	if (!bStrafeBoost || !CharacterOwner || !UpdatedComponent || Acceleration.IsNearlyZero())
+	{
+		return;
+	}
+	float Accel = 0.f;
+	float Target = StrafeSpeed;
+	if (IsMovingOnGround())
+	{
+		Accel = bIsSliding ? StrafeSlideAcceleration : StrafeAcceleration;
+		Target = bIsSliding ? StrafeSlideSpeed : StrafeSpeed;
+	}
+	else if (IsFalling())
+	{
+		Accel = StrafeAirAcceleration;
+	}
+	if (Accel <= 0.f)
+	{
+		return;
+	}
+
+	// Sideways = the pawn's right on the ground plane (the pawn yaws with the camera).
+	FVector Right = UpdatedComponent->GetRightVector();
+	Right.Z = 0.0;
+	if (!Right.Normalize())
+	{
+		return;
+	}
+	// Direction from the input, strength from the stick (keyboard = 1). Acceleration itself is scaled by
+	// AirControl in the air and by SlideAcceleration on a slide, which would weaken the dodge.
+	const float Input = static_cast<float>(FVector::DotProduct(Acceleration.GetSafeNormal2D(), Right)) * FMath::Clamp(AnalogInputModifier, 0.f, 1.f);
+	const float Side = static_cast<float>(FVector::DotProduct(Velocity, Right));
+	const float NewSide = ComputeStrafeSpeed(Side, Input, Target, Accel, DeltaTime);
+	Velocity += Right * (NewSide - Side);
 }
 
 bool UNoirMovementComponent::IsValidLandingSpot(const FVector& CapsuleLocation, const FHitResult& Hit) const

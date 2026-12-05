@@ -59,7 +59,8 @@ ANoirCharacter::ANoirCharacter(const FObjectInitializer& ObjectInitializer)
 	CardComponent = CreateDefaultSubobject<UNoirCardComponent>(TEXT("Cards"));
 
 	Health = CreateDefaultSubobject<UNoirHealthComponent>(TEXT("Health"));
-	Health->MaxHealth = 1.f;
+	Health->bCountHits = true;
+	Health->MaxHealth = 4.f; // set from MaxHits in BeginPlay
 }
 
 UNoirMovementComponent* ANoirCharacter::GetNoirMovement() const
@@ -72,7 +73,11 @@ void ANoirCharacter::BeginPlay()
 	Super::BeginPlay();
 	CardComponent->SetFlipbooks(Hands, HotHands);
 	Camera->SetFieldOfView(BaseFOV);
+	Health->bCountHits = true;
+	Health->HitInvulnerableTime = HitInvulnerableTime;
+	Health->ResetHealth(static_cast<float>(FMath::Max(1, MaxHits)));
 	Health->OnDied.AddDynamic(this, &ANoirCharacter::HandleDied);
+	Health->OnHealthChanged.AddDynamic(this, &ANoirCharacter::HandleHealthChanged);
 	CardComponent->OnSlamLanded.AddDynamic(this, &ANoirCharacter::HandleSlamLanded);
 	CameraBaseZ = Camera->GetRelativeLocation().Z;
 }
@@ -97,6 +102,24 @@ void ANoirCharacter::FellOutOfWorld(const UDamageType& DmgType)
 	{
 		Health->Kill(nullptr);
 	}
+}
+
+int32 ANoirCharacter::GetHitsLeft() const
+{
+	return Health ? FMath::CeilToInt(Health->GetHealth()) : 0;
+}
+
+void ANoirCharacter::HandleHealthChanged(float NewHealth, float Delta)
+{
+	if (Delta >= 0.f || NewHealth <= 0.f)
+	{
+		return; // refill, or the killing hit (HandleDied takes over)
+	}
+	if (HitCameraKick > 0.f)
+	{
+		AddCameraImpact(HitCameraKick);
+	}
+	OnPlayerHit(GetHitsLeft());
 }
 
 void ANoirCharacter::HandleDied(AActor* Killer)

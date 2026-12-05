@@ -25,6 +25,15 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Health", meta = (ClampMin = "1"))
 	float MaxHealth = 100.f;
 
+	/** Every damage event takes exactly 1 health, whatever its amount, so MaxHealth = hits to die.
+	 *  The player uses this (MaxHealth = ANoirCharacter::MaxHits). Enemies keep real damage numbers. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Health")
+	bool bCountHits = false;
+
+	/** After taking a hit, ignore damage for this long (seconds), so one bullet-hell wave can't drain every hit at once. 0 = off. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Health", meta = (ClampMin = "0"))
+	float HitInvulnerableTime = 0.f;
+
 	/** Ignore all damage (debug, cutscenes). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Health")
 	bool bInvulnerable = false;
@@ -34,6 +43,11 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Health") float GetHealth() const { return Health; }
 	UFUNCTION(BlueprintPure, Category = "Health") bool IsDead() const { return bDead; }
+	UFUNCTION(BlueprintPure, Category = "Health") float GetMaxHealth() const { return MaxHealth; }
+	/** 1 = full, 0 = dead. */
+	UFUNCTION(BlueprintPure, Category = "Health") float GetHealthFraction() const { return MaxHealth > 0.f ? Health / MaxHealth : 0.f; }
+	/** True during the short no-damage window after a hit (HitInvulnerableTime). */
+	UFUNCTION(BlueprintPure, Category = "Health") bool IsInHitGrace() const;
 
 	/** Sets MaxHealth and refills (enemies call this from their data asset). */
 	UFUNCTION(BlueprintCallable, Category = "Health")
@@ -55,4 +69,7 @@ private:
 
 	float Health = 100.f;
 	bool bDead = false;
+	double LastHitTime = -1000.0;
+
+	double Now() const;
 };

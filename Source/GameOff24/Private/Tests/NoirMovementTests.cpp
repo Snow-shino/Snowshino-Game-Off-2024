@@ -78,4 +78,22 @@ bool FNoirSpeedJumpTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNoirStrafeTest, "NoirRunner.Movement.StrafeSnap",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+
+bool FNoirStrafeTest::RunTest(const FString& Parameters)
+{
+	using M = UNoirMovementComponent;
+	TestEqual(TEXT("No input: untouched"), M::ComputeStrafeSpeed(300.f, 0.f, 900.f, 12000.f, 0.1f), 300.f);
+	TestEqual(TEXT("From still: accel * dt"), M::ComputeStrafeSpeed(0.f, 1.f, 900.f, 12000.f, 0.05f), 600.f);
+	TestEqual(TEXT("Caps at target"), M::ComputeStrafeSpeed(800.f, 1.f, 900.f, 12000.f, 0.05f), 900.f);
+	TestEqual(TEXT("Left works too"), M::ComputeStrafeSpeed(0.f, -1.f, 900.f, 12000.f, 0.05f), -600.f);
+	TestEqual(TEXT("Never cuts faster sideways speed (wall jump)"), M::ComputeStrafeSpeed(1500.f, 1.f, 900.f, 12000.f, 0.05f), 1500.f);
+	// A full left-to-right flip (-900 -> +900) at 12000 cm/s2 takes 0.15 s.
+	float Side = -900.f;
+	for (int32 i = 0; i < 9; ++i) { Side = M::ComputeStrafeSpeed(Side, 1.f, 900.f, 12000.f, 1.f / 60.f); }
+	TestTrue(TEXT("Flip reaches +900 in 0.15 s"), FMath::IsNearlyEqual(Side, 900.f, 1.f));
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

@@ -111,6 +111,33 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Slide", meta = (ClampMin = "0"))
 	float SlideBoostCooldown = 0.6f;
 
+	// ---------- Strafe (left/right snap, for dodging bullets) ----------
+
+	/** Extra left/right acceleration on top of normal movement, on foot, sliding and in the air.
+	 *  Only pushes sideways (camera right axis) and never slows forward speed, so you can sidestep bullets mid-run or mid-slide. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Strafe")
+	bool bStrafeBoost = true;
+
+	/** Sideways speed the boost pushes toward when holding A or D (cm/s). It won't cut sideways speed you already have above this. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Strafe", meta = (ClampMin = "0"))
+	float StrafeSpeed = 900.f;
+
+	/** Sideways acceleration on foot (cm/s2). 12000 = full StrafeSpeed in about 0.075 s, and a left/right flip in about 0.15 s. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Strafe", meta = (ClampMin = "0"))
+	float StrafeAcceleration = 12000.f;
+
+	/** Sideways acceleration while sliding (slide steering alone is SlideAcceleration, which is slow on purpose). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Strafe", meta = (ClampMin = "0"))
+	float StrafeSlideAcceleration = 9000.f;
+
+	/** Sideways speed target while sliding (cm/s). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Strafe", meta = (ClampMin = "0"))
+	float StrafeSlideSpeed = 850.f;
+
+	/** Sideways acceleration in the air (jumps, falls). 0 = air uses only normal AirControl. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Strafe", meta = (ClampMin = "0"))
+	float StrafeAirAcceleration = 6000.f;
+
 	// ---------- Wall run ----------
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Wall Run")
@@ -197,6 +224,10 @@ public:
 	/** 0 at or below StartSpeed, 1 at or above FullSpeed, linear in between. */
 	static float ComputeSpeedJumpAlpha(float GroundSpeed, float StartSpeed, float FullSpeed);
 
+	/** New sideways speed after one strafe step: moves CurrentSide toward Input * TargetSpeed at Accel, but never
+	 *  reduces sideways speed that is already past the target in the input's direction. Input is -1..1 (A..D). */
+	static float ComputeStrafeSpeed(float CurrentSide, float Input, float TargetSpeed, float Accel, float DeltaTime);
+
 	/** True if a surface with this normal counts as a runnable wall. */
 	static bool IsWallRunSurface(const FVector& Normal, float MaxNormalZ);
 
@@ -214,6 +245,7 @@ protected:
 	virtual void OnMovementModeChanged(EMovementMode PreviousMovementMode, uint8 PreviousCustomMode) override;
 
 private:
+	void ApplyStrafe(float DeltaTime);
 	void StartSlide();
 	void StopSlide();
 	bool FindWall(FHitResult& OutHit, float& OutSide) const;

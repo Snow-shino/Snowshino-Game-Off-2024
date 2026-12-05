@@ -68,6 +68,18 @@ bool FNoirHealthTest::RunTest(const FString& Parameters)
 	Health->Kill(nullptr);
 	TestTrue(TEXT("Kill works through invulnerable (falling out of the world)"), Health->IsDead());
 	TestTrue(TEXT("Invulnerable flag restored"), Health->bInvulnerable);
+
+	// Player rules: every damage event is one hit, whatever the number.
+	Health->bInvulnerable = false;
+	Health->bCountHits = true;
+	Health->ResetHealth(4.f);
+	TestEqual(TEXT("Big bullet = 1 hit"), Health->ApplyHealthDamage(100.f, nullptr), 1.f);
+	TestEqual(TEXT("Tiny bullet = 1 hit"), Health->ApplyHealthDamage(0.5f, nullptr), 1.f);
+	TestFalse(TEXT("Alive after 2 of 4"), Health->IsDead());
+	Health->ApplyHealthDamage(100.f, nullptr);
+	TestFalse(TEXT("Alive after 3 of 4"), Health->IsDead());
+	Health->ApplyHealthDamage(100.f, nullptr);
+	TestTrue(TEXT("Dead after 4 of 4"), Health->IsDead());
 	return true;
 }
 

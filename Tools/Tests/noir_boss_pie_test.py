@@ -334,7 +334,7 @@ def run():
     arena().trigger_enter()
     yield 2.0
     hits_mid = b.get_hits_left()
-    damage(pawn())
+    pawn().get_editor_property("health").kill(None)  # player takes several hits now; kill outright
     yield 0.2
     died = g.get_phase() == unreal.NoirRunPhase.FAILED
     yield 2.0

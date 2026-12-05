@@ -38,9 +38,30 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UNoirCardComponent> CardComponent;
 
-	/** MaxHealth 1 by default: one hit kills, the level restarts (speedrun rules). */
+	/** Counts hits: MaxHits bullets/contacts and the level restarts. Falling out of the world always kills. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UNoirHealthComponent> Health;
+
+	// ---------- Health ----------
+
+	/** Hits the player can take; the last one kills. Every bullet or contact is one hit, whatever its damage number. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Health", meta = (ClampMin = "1"))
+	int32 MaxHits = 4;
+
+	/** No damage for this long after a hit (seconds), so a bullet-hell wave takes one hit, not all of them. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Health", meta = (ClampMin = "0"))
+	float HitInvulnerableTime = 0.6f;
+
+	/** Camera dip on a hit (cm), same spring as the slam kick. 0 = none. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Health", meta = (ClampMin = "0"))
+	float HitCameraKick = 6.f;
+
+	/** Blueprint polish on a hit that didn't kill (sound, grunt). The red side vignette is already on the HUD. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Noir")
+	void OnPlayerHit(int32 HitsLeft);
+
+	UFUNCTION(BlueprintPure, Category = "Noir|Health")
+	int32 GetHitsLeft() const;
 
 	/** Blueprint polish on death (sound, camera tip-over). Input is already off and the game mode restarts the level. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "Noir")
@@ -106,6 +127,9 @@ private:
 
 	UFUNCTION()
 	void HandleDied(AActor* Killer);
+
+	UFUNCTION()
+	void HandleHealthChanged(float NewHealth, float Delta);
 
 	UFUNCTION()
 	void HandleSlamLanded(class UNoirCardData* Card);

@@ -15,6 +15,12 @@ MVFS first ([AGENT_PROTOCOL.md](../AGENT_PROTOCOL.md#minimum-viable-feature-spec
 ## Open issues
 - `AmmoCount`, `WBP_WeaponCard`, `WBP_WeaponDisplay` read `CBP_Player`; rebind to `UNoirCardComponent` events (`OnCardsChanged`, `OnAttack`, `OnBurnStarted/Finished`).
 
+## Hit vignette (MVFS, Taylor 2026-12-05: "sides pulsing red toon vignette")
+- **Owner:** `UNoirDamageVignetteWidget` (`Source/GameOff24/*/NoirDamageVignette.*`), presentation only; reads `ANoirCharacter::Health` (`OnHealthChanged`). Added by `ANoirPlayerController` (`DamageVignetteClass`) under the HUD (Z -1).
+- **Goal:** on a hit, red ink bands throb on the left and right screen edges, then fade; a faint wounded tint stays as hits run out; on the last hit it beats like a heart; full on death.
+- **Look:** drawn in UMG so it stays red over the B&W cel pass. Ink made in code (no assets): three flat red bands that reach in at the corners, a wobbly black ink line, a halftone dot fringe. Tuning: `SideWidth`, `ThrobScale`, `HitFlashTime`, `HitPulseRate`, `WoundedOpacity`, `LastHitHeartRate`, `Tint`.
+- **Acceptance:** opacity > 0.5 right after a hit, fades but stays > 0 when wounded, pulses with 1 hit left; HUD text stays readable. Test `Tools/Tests/noir_health_pie_test.py`, screenshots `Saved/Tests/health/`.
+
 ## Log
 ### 2026-12-04: pillar created; widgets not opened (Claude)
 ### 2026-12-05: C++ replacement written, not yet compiled (Claude, for Taylor's "redo all the systems in C++")

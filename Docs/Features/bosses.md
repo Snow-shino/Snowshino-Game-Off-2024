@@ -25,7 +25,7 @@ How a fight works (Claude's defaults, tunable in data):
 - **Attacks are data** (`FNoirBossAttack`): AimedBurst, Fan, Ring, Spiral, Curtain, Summon, Charge (touching it kills), Relocate.
 - **Bullet hell (Taylor, 2026-12-05: "bunch of bullets go out in a circle... run and jump and dodge... phase 2 goes crazy"):** Fan, Ring and Curtain repeat `Waves` times (`WaveInterval` apart; rings turn `WaveYawStep` per wave so the gaps move). Spiral fires `Arms` streams turning `SpinDegrees` per shot. Curtain is a wall toward the player with one hole (`GapWidth`; 0 = no hole). `Height` sets what the player must do: Chest (cover or jump), Low (jump, 35 cm), High (slide under, 140 cm), Alternate (low/high per wave or shot). Boss bullets never block each other. Every attack is telegraphed: the sprite flashes `WindupColor` for `Windup` seconds. A phase's `Tempo` scales windups and recoveries. Order is a loop or random (never the same twice in a row).
 - Killing it **completes the level** after `DefeatDelay` (`bCompleteLevelOnDefeat`): it calls `ANoirGameMode::TryCompleteLevel`, so normal counted enemies in the same level still have to die first. Minions should use enemy data with `bCountsTowardClear` off.
-- Dying mid-fight reloads the level as usual (one-hit death), so the boss starts over.
+- Dying mid-fight reloads the level as usual (the player has `MaxHits` hits, Taylor 2026-12-05), so the boss starts over.
 - Boss arena card pickups respawn (`bRespawns`, 4 s) in `L_BossTest`, so you never run dry mid-fight (Claude's default; normal levels keep hand-placed, non-respawning pickups).
 
 ## Owner and contract
@@ -54,7 +54,7 @@ Build, `Automation RunTests NoirRunner`, run the setup script, then the PIE test
 - Placeholder art and no sounds; the shield is a blue tint on the sprite.
 - L_BossTest look (2026-12-05): the arena uses **fixed exposure** (manual, bias -1) in its post-process volume, a sun at pitch -30 and sky light 3. With L_0-0's auto (histogram) exposure the open sky swung the arena between all white and all black. Real levels still use auto exposure; if a real boss level washes out the same way, copy this. Hands read dark on the dark floor; fine for a greybox.
 - Boss bullets are small at range (red dots in the ring shot). Bigger or a trail if they are hard to dodge in a hand-played run.
-- Charge kills on contact; it may feel unfair at one-hit death. Tune or drop it from phase 3 after a hand-played run.
+- Charge contact is one hit now (players have 4, Taylor 2026-12-05), not a kill. Tune or drop it from phase 3 after a hand-played run.
 - The Mob Boss "right goon" shield needs the case system (PR #12) to say which goon is the inside man.
 
 ## Log
