@@ -67,6 +67,28 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Cards|Events") FNoirCardBurn OnBurnFinished;
 	/** Fired when the slam lands, at the impact point (play NS_GroundSlam here). */
 	UPROPERTY(BlueprintAssignable, Category = "Cards|Events") FNoirCardAttack OnSlamLanded;
+	/** Switchblade dash started / ended. */
+	UPROPERTY(BlueprintAssignable, Category = "Cards|Events") FNoirCardAttack OnDashStarted;
+	UPROPERTY(BlueprintAssignable, Category = "Cards|Events") FNoirCardAttack OnDashEnded;
+
+	/** Ring spawned by slams whose card doesn't name its own SlamEffectClass. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cards")
+	TSubclassOf<AActor> DefaultSlamEffectClass;
+
+	/** Last slam impact point (for tests and effects). */
+	UFUNCTION(BlueprintPure, Category = "Cards") FVector GetLastSlamLocation() const { return LastSlamLocation; }
+	UFUNCTION(BlueprintPure, Category = "Cards") bool IsDashing() const { return DashTimeLeft > 0.f; }
+	UFUNCTION(BlueprintPure, Category = "Cards") bool IsSlamming() const { return bSlamming; }
+	UFUNCTION(BlueprintPure, Category = "Cards") bool IsTriggerHeld() const { return bTriggerHeld; }
+
+	// ---------- Pure math (unit tested in NoirWeaponTests.cpp) ----------
+
+	/** Velocity after one shot's recoil: pushed opposite AimDir, horizontal speed capped (never slowed), lift when shooting behind. */
+	static FVector ComputeRecoilVelocity(const FVector& Velocity, const FVector& AimDir, const FNoirAttackMovement& Settings, bool bInAir);
+	/** Velocity after a lunge: at least LungeSpeed along the (flattened) look direction, other motion kept. */
+	static FVector ComputeLungeVelocity(const FVector& Velocity, const FVector& LookDir, const FNoirAttackMovement& Settings);
+	/** Direction of a straight-line dash: where you look, Z limited. */
+	static FVector ComputeDashDirection(const FVector& LookDir, float MaxPitchZ);
 
 	/** Hook up the first-person flipbooks (the character does this in BeginPlay). */
 	UFUNCTION(BlueprintCallable, Category = "Cards")
@@ -106,6 +128,13 @@ private:
 	UFUNCTION()
 	void HandleOwnerLanded(const FHitResult& Hit);
 
+	void ApplyAttackMovement(const UNoirCardData* Card, const FVector& AimDir);
+	void StartDash(UNoirCardData* Card, const FVector& LookDir);
+	void TickDash(float DeltaTime);
+	void EndDash();
+	void TickHover();
+	void UpdateTickEnabled();
+
 	UPROPERTY() TArray<FNoirHeldCard> Cards;
 	int32 ActiveIndex = INDEX_NONE;
 
@@ -126,6 +155,15 @@ private:
 	// Slam
 	bool bSlamming = false;
 	UPROPERTY() TObjectPtr<UNoirCardData> SlamCard = nullptr;
+
+	FVector LastSlamLocation = FVector::ZeroVector;
+
+	// Dash
+	float DashTimeLeft = 0.f;
+	FVector DashDir = FVector::ZeroVector;
+	float DashSpeed = 0.f;
+	UPROPERTY() TObjectPtr<UNoirCardData> DashCard = nullptr;
+	UPROPERTY() TSet<TObjectPtr<AActor>> DashHitActors;
 
 	// Burn
 	bool bBurning = false;

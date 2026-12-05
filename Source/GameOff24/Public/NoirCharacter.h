@@ -71,6 +71,12 @@ public:
 	/** Camera tilt away from the wall while wall running (degrees). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera") float WallRunCameraRoll = 12.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera") float RollInterpSpeed = 10.f;
+	/** How fast the camera springs back after an impact dip (ground slam). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera") float ImpactRecoverSpeed = 9.f;
+
+	/** Dip the camera down by this much (cm) and spring back. The slam uses it; Blueprints can too. */
+	UFUNCTION(BlueprintCallable, Category = "Camera")
+	void AddCameraImpact(float DownCm);
 
 	// ACharacter
 	virtual void Tick(float DeltaSeconds) override;
@@ -98,6 +104,12 @@ private:
 
 	UFUNCTION()
 	void HandleDied(AActor* Killer);
+
+	UFUNCTION()
+	void HandleSlamLanded(class UNoirCardData* Card);
+
+	float CameraBaseZ = 64.f;
+	float CameraImpact = 0.f;
 
 	bool bJumpedSinceGrounded = false;
 	float CurrentRoll = 0.f;
