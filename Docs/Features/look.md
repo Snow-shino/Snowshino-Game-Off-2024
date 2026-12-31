@@ -4,6 +4,7 @@
 Existing. Renders in 5.8 (2026-12-03 smoke-test screenshots). No visual comparison with the 5.4 build has been made.
 
 ## Owner and contract
+- Taylor, 2026-12-31: use the [ground slam as the standard for every effect](ink-fx.md), including bullets. The current slam uses `ANoirInkSlamEffect` and `/Game/Niagra/InkSlam/M_FX_Ink`.
 - Post-process chain in `/Game/Mats/`: `PostProcess-Settings`, `MS_ToonShader`, `M_Posterize` (+ `_Inst`), `M-KuwaharaFilter` / `MI-KuwaharaFilter`, `M-Outline` / `MI-Outline`, `M_BNW`.
 - Card burn: `/Game/Mats/Burn/M_SpriteBurn` (`Burn`, `EdgeColor`, `EdgeIntensity`, `EdgeWidth`, `NoiseScale`).
 - Effects: `/Game/Niagra/NS_BulletBurst`, `NS_GroundSlam`.
