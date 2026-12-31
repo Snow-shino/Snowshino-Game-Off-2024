@@ -194,6 +194,7 @@ def open_or_create_map(level):
 
 
 def tagged(actor, label, folder):
+    actor.modify()
     actor.set_actor_label(label)
     actor.set_folder_path("Greybox/" + folder)
     actor.tags = [TAG]
@@ -270,21 +271,22 @@ def write_case(level, suspect_actor_names):
 def build_level(level, mis):
     problems = level.check()
     if problems:
-        p("LAYOUT PROBLEMS", level.id, problems)
+        raise RuntimeError("Layout problems for %s: %s" % (level.id, problems))
     path = open_or_create_map(level)
     world = ues.get_editor_world()
+    if world.get_path_name().split(".")[0] != path:
+        raise RuntimeError("Expected %s, got %s" % (path, world.get_path_name()))
+    actors = eas.get_all_level_actors()
+    old = [a for a in actors if TAG in [str(t) for t in a.tags]]
+    if any(isinstance(a, unreal.PlayerStart) and a not in old for a in actors):
+        raise RuntimeError("Untagged PlayerStart in %s; preserving the map" % path)
     ws = world.get_world_settings()
+    ws.modify()
     ws.set_editor_property("default_game_mode", unreal.NoirGameMode.static_class())
     ws.set_editor_property("kill_z", level.kill_z * 100.0)
 
-    old = [a for a in eas.get_all_level_actors() if TAG in [str(t) for t in a.tags]]
     for a in old:
         eas.destroy_actor(a)
-    # Older PlayerStarts (the template's was removed with the rest) would win over ours.
-    for a in eas.get_all_level_actors():
-        if isinstance(a, unreal.PlayerStart):
-            p("  removing untagged PlayerStart", a.get_actor_label())
-            eas.destroy_actor(a)
     p("level", level.id, "removed", len(old), "old greybox actors")
 
     cube = eal.load_asset(CUBE)
@@ -351,7 +353,8 @@ def build_level(level, mis):
     if level.case:
         write_case(level, suspect_names)
 
-    les.save_current_level()
+    if not les.save_current_level():
+        raise RuntimeError("Failed to save %s" % path)
     p("  saved", path, "boxes", len(level.boxes), "enemies", len(level.enemies), "cards", len(level.cards),
       "clues", len(level.clues), "tips", len(level.tips))
 

@@ -113,7 +113,7 @@ def tick(dt):
                 S["rec"] = None
                 m = menu()
                 entries = m.get_level_entries()
-                result("play_opens_case_files", m.is_level_select_open() and len(entries) == 10,
+                result("play_opens_case_files", m.is_level_select_open() and len(entries) == 21,
                        "open=%s, entries=%d" % (m.is_level_select_open(), len(entries)))
                 shot("03_case_files")
                 entries[0].get_menu_button().set_force_hover(True)
@@ -132,7 +132,7 @@ def tick(dt):
                 S["shot05"] = True
                 shot("05_swipe_cover")
             w = world()
-            if w and w.get_name() == "L_0-0" and unreal.GameplayStatics.get_player_pawn(w, 0):
+            if w and w.get_name() == "L_T-1" and unreal.GameplayStatics.get_player_pawn(w, 0):
                 S["loaded_at"] = t
                 next_step()
             elif t > 30.0:
@@ -143,7 +143,7 @@ def tick(dt):
             S["rec"] = None
             w = world()
             pawn = unreal.GameplayStatics.get_player_pawn(w, 0)
-            result("case_opens_level", w.get_name() == "L_0-0" and pawn is not None,
+            result("case_opens_level", w.get_name() == "L_T-1" and isinstance(pawn, unreal.NoirCharacter),
                    "map %s, pawn %s, load %.2f s" % (w.get_name(), pawn.get_class().get_name() if pawn else None, S["loaded_at"]))
             wipes = live(unreal.NoirScreenWipeWidget)
             result("swipe_reveals_and_cleans_up", len([x for x in wipes if x.is_in_viewport()]) == 0,

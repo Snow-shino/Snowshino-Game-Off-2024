@@ -14,7 +14,7 @@
 | PIE `Tools/Tests/noir_run_pie_test.py` in `L_RunTest` | **PASS** 2026-12-05, 13/13: game mode, waiting to start, enemies registered, timer runs, finish locked until clear, enemy shoots, revolver kills all 3, clue, pause holds the timer, level complete (5.4 s, clues 1/1), `OnLevelCompleted` fired once, death → reload, main menu opens. Re-run PASS 13/13 after the HUD polish (0c784db): counter reads "Enemies 2 / 3", stale message gone, no black hand on the complete screen | `run_results.json`, `run_out.txt`, screenshots `01..10` + `contact_sheet.png` (1280×720 with UI) in `Saved/ClaudeTransfer/run_flow/` of the main checkout |
 
 | Real levels (`noir_migrate_level.py` + `noir_level_pie_test.py`) | **PASS** 2026-12-05: all 10 game levels (`L_0-0`…`L_1-5`) switched; each 10/10 in PIE (start, every enemy killed with the revolver, clues, finish, `OnLevelCompleted`). Per-level counts in [Features/levels.md](Features/levels.md) | `<userdir>/Saved/Tests/levels/<level>/`; contact sheets on branch `claude/evidence-run-flow` |
-| Standalone start (`-game`, `noir_standalone_start_test.py`) | **PASS** 2026-12-05, 2/2: opens on `L_MainMenu`, Play opens `L_0-0` with `BP_NoirPlayer` | `<userdir>/Saved/Tests/standalone/` |
+| Standalone start (`-game`, `noir_standalone_start_test.py`) | **PASS** 2026-12-31, 2/2: opens on `L_MainMenu`, Play opens `L_T-1` with `BP_NoirPlayer` | `<userdir>/Saved/Tests/standalone/` |
 | B&W cel merge (PR 8, `dded488`) | **PASS** 2026-12-05: merged into this branch; the 10 maps conflicted (binary), took the B&W versions and re-ran `noir_migrate_level.py`; level PIE all pass again | merge `1de91fe` |
 | Tutorial tips (`ANoirTutorialTrigger`, tutorial card pickups) | **PASS** 2026-12-05: `L_0-2` slide tip 6/6 (walk in → tip shows, game paused, timer holds; Continue closes; standing run stops 1715 cm past the tip, a slide gets 6106 cm, under the low obstacle); card tips `DA_Card_Revolver` (`L_0-1`) and `DA_Card_Switchblade` (`L_1-0`) show their text | `Tools/Tests/noir_tutorial_pie_test.py`, `<userdir>/Saved/Tests/tutorial/<level>/` |
 | Enemy death burst | `DA_Enemy_Gunman` `DeathEffectScale` 0.25 (2026-12-05): small puff instead of flakes across the screen; run-flow PIE still 13/13 | run-flow `05_enemy_killed.png` |
@@ -73,7 +73,7 @@ Leaderboard hook: bind `UNoirProgressSubsystem::OnLevelCompletedNative` (C++) or
 
 - Complete screen shows the run time only; best time / rank come from `UNoirLeaderboardSubsystem` once PR #10 and this branch are both in.
 - `GameDefaultMap` is `L_MainMenu` since 2026-12-05 (Taylor via the project chat: keep going, make the new menu the startup map). `EditorStartupMap` stays `L_prototype`.
-- All 10 game levels use the new systems (2026-12-05), checked by teleporting; nobody has played them through with mouse and keyboard yet. `L_prototype` still uses the old ones.
+- All 21 configured levels use the native systems. The 10 jam levels passed scripted teleport checks on 2026-12-05. Hand play remains pending. `L_prototype` still uses the old systems.
 - Clue names/descriptions are placeholders (the old clue data was empty): write them in `DA_NoirClue_<level>`.
 - Tutorial tips pause the game (the old `TBP_SlideTut` stopped the timer the same way). Card pickups with `bShowTutorial` show the card's `CardName` + `TutorialDesc`; the old card tip texts are kept as they were.
 - The level PIE test's aim at an enemy occasionally misses all 6 shots (seen once in `L_1-2`, passed on re-run); it then kills the enemy by damage and reports FAIL, so a FAIL there means "look", not "broken".

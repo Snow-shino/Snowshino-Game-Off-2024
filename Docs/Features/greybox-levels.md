@@ -5,7 +5,7 @@
 ## What a greybox level is here
 
 - **Boxes and flat cards only.** Every solid is the engine cube, scaled (`/Engine/BasicShapes/Cube`). Kinds: `floor`, `wall`, `wallrun` (walls meant for running, drawn red), `cover`, `ledge`, `beam` (slide under it, yellow), plus `art` cards: 1 cm planes with no collision where Taylor's drawings go (signs, doors, facades, the case board). `water` / `fire` are no-collision surfaces over a pit: you fall through and die at the level's kill height.
-- **Taylor's art on top:** put your own planes anywhere. A rebuild only deletes actors tagged `NoirGreybox`, so anything you add by hand stays. To replace a greybox art card, hide or delete it and put yours in its place (if you delete one, it comes back on the next rebuild; change the layout instead, or just stop rebuilding that level).
+- **Taylor's art on top:** put your own planes anywhere. A rebuild only deletes actors tagged `NoirGreybox`. An untagged PlayerStart stops the build for that map before edits. To replace a greybox art card, hide or delete it and put yours in its place (if you delete one, it comes back on the next rebuild; change the layout instead, or just stop rebuilding that level).
 - **Look:** `/Game/Levels/Greybox/M_Greybox` (colour parameter + 1 m / 4 m world grid lines) and `MI_GB_<Kind>`. Sky, lights, fog and the B&W cel post process volume are copied from `L_0-1` when a map is first made. Wall-run walls and fire use CustomDepth stencil 2 / 1 so they keep their colour through `M_BNW_Cel`.
 - **Flow rules (Claude, from Taylor's "Neon White / Bloodthief" ask):** one fast main line; jump gaps ≤ 5.5 m, wall runs ≤ 15 m, slides under 1.15 m beams (limits in `greybox_layout.LIMITS`, from the new player's movement numbers). **The base route never needs a card**; card abilities (revolver double jump, switchblade dash, ...) make shortcuts or safer lines, so the route through the pickups is the strategy and a card retune can't softlock a level.
 - **Each level has a case** ([cases.md](cases.md)): 3 suspects (3 enemies with a label), 2 clues (one on the main line, one on a short detour), placeholder story text that adds a lead on the detective's own murder.
@@ -42,7 +42,7 @@ Enemy types: [enemies.md](enemies.md) (2026-12-05 log).
 ## Files
 
 - `Tools/Setup/greybox/greybox_layout.py`: the layout language (a cursor that walks forward; boxes, enemies, cards, clues, camera spots in its frame; route checks). Plain Python.
-- `Tools/Setup/greybox/greybox_levels.py`: the five levels and their cases. **Edit a level here**, then rebuild it.
+- `Tools/Setup/greybox/greybox_levels.py`: the five purgatory levels and their cases. Intake layouts live in `greybox_tutorial.py`. **Edit a level here**, then rebuild it.
 - `Tools/Setup/greybox/greybox_preview.py [out] [L_x-0 ...]`: checks every level (gap limits, overlapping solids, actors inside walls or floating) and draws a plan + side view PNG. Needs `matplotlib`. Runs anywhere.
 - `Tools/Setup/greybox/noir_greybox_build.py [L_x-0 ...]`: builds the maps in an editor (`-ExecCmds="py ..."`), writes `DA_Case_<level>` and `DA_NoirClue_<level>_<A|B>`, saves, quits. Log: `<saved>/ClaudeScripts/greybox_build.txt`.
 - `Tools/Tests/noir_greybox_pie_test.py L_x-0`: PIE pass with a screenshot from every camera spot in the layout, then clues → killer → clear → finish. Results and pictures: `<saved>/Tests/greybox/<level>/`.
@@ -52,8 +52,8 @@ Enemy types: [enemies.md](enemies.md) (2026-12-05 log).
 | Piece | State | Evidence |
 |---|---|---|
 | Layouts L_2-0 … L_6-0 | written 2026-12-05; `greybox_preview.py` 0 problems | plan PNGs in project files `gameplay-tests/greybox/` |
-| Build L_2-0, L_3-0 | NOT RUN yet | |
-| PIE | NOT RUN yet | |
+| Build L_T-1 … L_T-6, L_2-0, L_5-0 | PASS 2026-12-31 | Eight saves in `Saved/AstraQA/rebuild/Saved/ClaudeScripts/greybox_build.txt` |
+| PIE | PASS all 11 on 2026-12-31 ([merged checks](../TESTING.md)) | Scripts fly to the marked views, apply damage and reach the exit. Hand play remains pending. |
 
 ## Open issues / next
 

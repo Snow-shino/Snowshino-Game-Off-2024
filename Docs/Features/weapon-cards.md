@@ -1,7 +1,7 @@
 # Weapon cards
 
 ## Status and evidence
-Source present, compiled, scripted-PIE verified in `L_MoveTest` (2026-12-03): pickup, ammo, burn-away and every ability. **Damage to enemies not verified.** HUD not bound. `HotHands` flipbook is empty, waiting for Taylor's art.
+The native card component drives the HUD. Weapons PIE PASS 18/18 in L_RunTest on 2026-12-31. HotHands awaits Taylor’s art.
 
 ## The four weapons (Taylor, 2026-12-05)
 
@@ -35,14 +35,13 @@ Every piece is a flat plane with `M_FX_Ink`: a signed-distance texture threshold
 - Tests: `Source/GameOff24/Private/Tests/NoirWeaponTests.cpp`, [Tools/Tests/noir_weapons_pie_test.py](../../Tools/Tests/noir_weapons_pie_test.py) (L_RunTest)
 - `/Game/BPS/Player/Cards/DA_Card_Cigar|Revolver|BrassKnuckles|Switchblade|TommyGun` (ammo Revolver 6, Brass Knuckles 8, Switchblade 10, Tommy Gun 40 after `noir_weapon_setup.py`; cigar unlimited)
 - `/Game/BPS/Player/BP_CardPickup`, `/Game/Mats/Burn/M_SpriteBurn`
-- Old system (still used by real levels): `/Game/BPS/Weapons/` `DA_*`, `E_AbilityType`, `PBP_PickupAbility*`
+- Legacy assets: `/Game/BPS/Weapons/` `DA_*`, `E_AbilityType`, `PBP_PickupAbility*`
 
 ## Required validation
 For each card in `L_MoveTest`, with screenshots: pick up → attack until empty → burn → cigar; pick up again → ability → burn → cigar. Enemy takes damage and dies. Burn reads clearly at 1280×720.
 
 ## Open issues
-- Attacks use `ApplyPointDamage`; `CBP_Enemy` listens to `AnyDamage`, so damage should arrive, but it hasn't been tested.
-- HUD widgets (`AmmoCount`, `WBP_WeaponCard`, `WBP_WeaponDisplay`) still read `CBP_Player`.
+Hand-play the recoil and burn timing. Tommy Gun burst remains a placeholder.
 
 ## Log
 ### 2026-12-05: the four weapons reworked (Claude)

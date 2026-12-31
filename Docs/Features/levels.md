@@ -21,7 +21,7 @@ Old Blueprint classes (`CBP_Enemy`, `BP_Clues`, `BP_FinishLine`, `PBP_PickupAbil
 
 Clue data: every old `BP_Clues` used `DA_Clue_0_0`, which has no name, description or art. Each level now has its own `DA_NoirClue_<level>` (so the save tracks clues per level) with placeholder text "Evidence" / "Found at the scene (<level>)." for Taylor to write.
 
-The game opens on `L_MainMenu` (`GameDefaultMap`, 2026-12-05); standalone `-game` check: menu shows, Play opens `L_0-0` with `BP_NoirPlayer` and `NoirGameMode`, PASS 2/2 (`Tools/Tests/noir_standalone_start_test.py`).
+The game opens on `L_MainMenu` (`GameDefaultMap`, 2026-12-05); standalone `-game` check: menu shows, Play opens `L_T-1` with `BP_NoirPlayer` and `NoirGameMode`, PASS 2/2 on 2026-12-31 (`Tools/Tests/noir_standalone_start_test.py`).
 
 Earlier: 11 levels load and run 30 s in 5.8 with no input: smoke test 11/11 PASS 2026-12-03 (`Saved/UpgradeTest/contact_sheet.png`), old player.
 

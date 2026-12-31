@@ -63,7 +63,7 @@ def tick(dt):
             shot("01_main_menu")
             if menus:
                 menus[0].call_method("HandlePlay")  # Play opens the case files (2026-12-05) ...
-                menus[0].get_level_entries()[0].handle_clicked()  # ... and the first case swipes into L_0-0
+                menus[0].get_level_entries()[0].handle_clicked()  # ... and the first case swipes into L_T-1
                 state["t"] = 0.0
             else:
                 done()
@@ -72,7 +72,7 @@ def tick(dt):
             w = game_world()
             gm = unreal.GameplayStatics.get_game_mode(w)
             pawn = unreal.GameplayStatics.get_player_pawn(w, 0)
-            result("play_opens_first_level", w.get_name() == "L_0-0" and isinstance(gm, unreal.NoirGameMode)
+            result("play_opens_first_level", w.get_name() == "L_T-1" and isinstance(gm, unreal.NoirGameMode)
                    and pawn is not None and pawn.get_class().get_name() == "BP_NoirPlayer_C",
                    "map %s, game mode %s, pawn %s" % (w.get_name(), gm.get_class().get_name() if gm else None,
                                                       pawn.get_class().get_name() if pawn else None))
