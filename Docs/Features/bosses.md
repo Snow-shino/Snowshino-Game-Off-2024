@@ -1,7 +1,7 @@
 # Bosses
 
 ## Status and evidence
-Source present 2026-12-05 on branch `claude/project-thread-xgj0im` (stacked on the game systems branch, PR #11). Compile, automation, editor setup and PIE: see the table below (NOT RUN until filled in).
+The Coroner is in L_BossTest. Merged PIE PASS 17/17 on 2026-12-31. See [merged checks](../TESTING.md).
 
 | Gate | Result | Evidence |
 |---|---|---|

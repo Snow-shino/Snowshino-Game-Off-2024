@@ -1,7 +1,7 @@
 # Player movement
 
 ## Status and evidence
-New C++ player: source present, compiled, automation tested and scripted-PIE verified in `L_MoveTest` (2026-12-03). **Not feel-tested by hand.** Not used in any real level yet. Full detail: [PLAYER_CONTROLLER.md](../PLAYER_CONTROLLER.md).
+New C++ player: source present, compiled, automation tested and scripted-PIE verified in `L_MoveTest` (2026-12-03). **Not feel-tested by hand.** All 21 configured levels use BP_NoirPlayer. Full detail: [PLAYER_CONTROLLER.md](../PLAYER_CONTROLLER.md).
 
 ## Owner and contract
 - `UNoirMovementComponent` owns slide, wall run / wall jump, the slope-jump boost and landing momentum grace. All tuning values are under **Noir** on the Character Movement component of `BP_NoirPlayer`.
@@ -9,7 +9,7 @@ New C++ player: source present, compiled, automation tested and scripted-PIE ver
 - Strafe snap (Taylor, 2026-12-05: "make left and right acceleration faster and apply to slide too so we can dodge bullets"): `UNoirMovementComponent::ApplyStrafe` adds sideways-only acceleration on the pawn's right axis after normal movement, on foot (`StrafeAcceleration` 12000, to `StrafeSpeed` 900), sliding (`StrafeSlideAcceleration` 9000, to `StrafeSlideSpeed` 850) and in the air (`StrafeAirAcceleration` 6000). It never slows forward speed or cuts sideways speed above the target (wall jumps). Off switch `bStrafeBoost`. All under **Noir|Strafe**.
 - Events for sound, effects and HUD: `OnSlideStarted/Ended`, `OnWallRunStarted/Ended`, `OnWallJumped`.
 - Design (Taylor, 2026-12-03): base moves are always available (single jump with coyote time, slide, wall run); no resource meter; double jump only comes from the Revolver card.
-- The old player `CBP_Player` still drives every real level until they are switched over.
+- `CBP_Player` remains for legacy reference checks.
 
 ## Files and assets
 - `Source/GameOff24/Public|Private/NoirCharacter.*`, `NoirMovementComponent.*`; tests `Private/Tests/NoirMovementTests.cpp`

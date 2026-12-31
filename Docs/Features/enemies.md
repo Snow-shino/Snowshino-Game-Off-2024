@@ -1,27 +1,24 @@
 # Enemies
 
 ## Status and evidence
-Existing Blueprint system from the 2024 game. Not inspected since the 5.8 upgrade; Blueprints compile (0 errors, 2026-12-03). No enemy behaviour has been tested in 5.8.
+L_RunTest verified enemy fire, player damage and revolver kills. The weapons test passed 18/18. See [merged checks](../TESTING.md).
 
 ## Owner and contract
-- `CBP_Enemy` (base, `/Game/BPS/CBP_Enemy`) owns enemy health, death and attacks; data in `/Game/BPS/Enemies/DA_Enemies`; enemy bullets `/Game/BPS/Weapons/BP_EnemyBullet`.
-- Takes damage through `AnyDamage` (from the 2026-12-03 player notes; confirm in the graph).
-- Design (Taylor, 2026-12-03): enemies must be cleared to finish a level.
+`ANoirEnemy` owns attacks and movement, with `UNoirEnemyData` for tuning, `UNoirHealthComponent` for damage and `ANoirEnemyProjectile` for bullets. `ANoirGameMode` counts ordinary enemies plus the culprit in a case.
 
-## Files and assets
+## Legacy files and assets
 `/Game/BPS/CBP_Enemy`, `/Game/BPS/PBP_Character`, `/Game/BPS/Enemies/`, art `/Game/assets/enemies/`.
 
 ## Required validation
 In PIE with screenshots: enemy attacks the player; each weapon card kills it; the enemy count goes down; the finish opens when it reaches 0.
 
 ## Open issues
-- Damage from the new C++ player not tested.
-- How the game mode counts enemies is not documented yet; record it here when inspected.
+Jam level enemy pressure needs hand play.
 
 ## Log
 ### 2026-12-04: pillar created from asset names and earlier notes; graphs not opened (Claude)
-### 2026-12-05: C++ replacement written, not yet compiled (Claude, for Taylor's "redo all the systems in C++")
-New owner classes, flow and status: [GAME_SYSTEMS.md](../GAME_SYSTEMS.md). The Blueprint system above stays until levels switch.
+### 2026-12-05: C++ replacement written (Claude, for Taylor's "redo all the systems in C++")
+New owner classes, flow and status: [GAME_SYSTEMS.md](../GAME_SYSTEMS.md). Legacy assets remain pending reference checks.
 
 ### 2026-12-05: tougher enemy types (Claude, for Taylor: "make the enemies a little hard too", they only stood still)
 Taylor's words: "make the enemies a little hard too. They could just hold still, so then you could just run up to them." Agreed with the game-systems thread: this thread owns the change to `ANoirEnemy`.

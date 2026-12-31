@@ -39,13 +39,13 @@ $engine = 'C:\Program Files\Epic Games\UE_5.8\Engine'
 & "$engine\Build\BatchFiles\Build.bat" GameOff24Editor Win64 Development "-Project=$uproject" -WaitMutex
 
 # Blueprint compile check, no editor window
-& "$engine\Binaries\Win64\UnrealEditor-Cmd.exe" $uproject -run=CompileAllBlueprints -unattended -nullrhi
+& "$engine\Binaries\Win64\UnrealEditor-Cmd.exe" $uproject -nosound -run=CompileAllBlueprints -unattended -nullrhi
 
 # Automation tests (NoirRunner.*)
-& "$engine\Binaries\Win64\UnrealEditor-Cmd.exe" $uproject "-ExecCmds=Automation RunTests NoirRunner; Quit" -unattended -nullrhi -nosplash "-abslog=E:\GAMEDEV\NoirRunner\Saved\Tests\automation.log"
+& "$engine\Binaries\Win64\UnrealEditor-Cmd.exe" $uproject -nosound "-ExecCmds=Automation RunTests NoirRunner; Quit" -unattended -nullrhi -nosplash "-abslog=E:\GAMEDEV\NoirRunner\Saved\Tests\automation.log"
 
 # Scripted PIE test in a separate editor (own user dir so it doesn't touch Taylor's open editor)
-& "$engine\Binaries\Win64\UnrealEditor.exe" $uproject /Game/Levels/Test/L_MoveTest -userdir=E:\GAMEDEV\NoirRunner\Saved\Tests\UserDir "-ExecCmds=py E:/GAMEDEV/NoirRunner/Tools/Tests/noir_player_pie_test.py"
+& "$engine\Binaries\Win64\UnrealEditor.exe" $uproject -nosound /Game/Levels/Test/L_MoveTest -userdir=E:\GAMEDEV\NoirRunner\Saved\Tests\UserDir "-ExecCmds=py E:/GAMEDEV/NoirRunner/Tools/Tests/noir_player_pie_test.py"
 
 # Run a Python file in the editor that is already open
 python Tools\Invoke-UnrealPython.py path\to\script.py
@@ -53,7 +53,7 @@ python Tools\Invoke-UnrealPython.py path\to\script.py
 
 Notes:
 - Use `-ExecCmds="py <file>"` for PIE scripts, not `-ExecutePythonScript`: the latter quits the editor right after the script registers its tick.
-- `CompileAllBlueprints` exits 1 even with 0 Blueprint errors, because of the `GameFeatureData` asset-manager error below. Read the summary, not only the exit code.
+- Read the Blueprint error and failed-load counts alongside the exit code. The old GameFeatureData error was fixed on 2026-12-04.
 - [Tools/Invoke-UnrealPython.py](../Tools/Invoke-UnrealPython.py) needs Python remote execution, which `Config/DefaultEngine.ini` turns on (`[/Script/PythonScriptPlugin.PythonScriptPluginSettings] bRemoteExecution=True`, added 2026-12-04). It takes effect the next time the editor starts.
 - Editor Python runs actor functions under the editor script guard. For anything that must happen during gameplay ticks, drive it from a `register_slate_post_tick_callback` like the PIE test does.
 
@@ -64,11 +64,11 @@ Notes:
 | `NoirRunner.Movement.SlopeJumpKeepsUphillSpeed` | C++ automation (`Source/GameOff24/Private/Tests/NoirMovementTests.cpp`) | Jumping while running up a steep ramp keeps the uphill speed (the "no air on ramps" bug) | PASS 2026-12-03 |
 | `NoirRunner.Movement.WallRunSurface` | C++ automation | Which surfaces allow a wall run | PASS 2026-12-03 |
 | `Tools/Tests/noir_player_pie_test.py` | Scripted PIE in `L_MoveTest` | Spawn, walk speed, jump height on flat/30/40/44° ramps (and with the slope fix off), slide, wall run, wall jump, coyote jump, revolver ammo → burn → cigar, each card ability burning its card. Screenshots to `Saved/ClaudeTransfer/screens/` | 16/16 PASS 2026-12-03 |
-| `Tools/Tests/noir_health_pie_test.py` | Scripted PIE in `L_RunTest` | Enemy bullet = 1 hit, hit grace, `MaxHits` hits to die, hit vignette on/fade/heartbeat, strafe from standing, left-right flip and strafing in a slide vs. boost off. Screenshots `Saved/Tests/health/` | not run yet |
+| `Tools/Tests/noir_health_pie_test.py` | Scripted PIE in `L_RunTest` | Enemy bullet = 1 hit, hit grace, `MaxHits` hits to die, hit vignette on/fade/heartbeat, strafe from standing, left-right flip and strafing in a slide vs. boost off. Screenshots `Saved/Tests/health/` | PASS 12/12 2026-12-31, see below |
 | Level smoke test | PIE, all 11 levels, 30 s with no input | Each level loads and runs; HUD shows | 11/11 PASS 2026-12-03, contact sheet `Saved/UpgradeTest/contact_sheet.png` |
 | Packaged Win64 Shipping | `RunUAT BuildCookRun` | Whole game cooks and packages | **FAIL** 2026-12-03, exit 25 (see below); log `Saved/UpgradeTest/package.log` |
 
-Not tested yet: playing with mouse and keyboard (feel), damage from the new player's attacks to `CBP_Enemy`, the HUD with the new player, the leaderboard, a full level run start → finish.
+Hand play and feel remain NOT RUN. See the merged checks below for the native HUD and run flow.
 
 ## Test level
 
@@ -87,6 +87,28 @@ By hand, with screenshots:
 
 ## Known issues
 
-- **Packaging (2026-12-03):** the cook fails with "Asset Manager settings do not include an entry for assets of type GameFeatureData". Fix: add a `GameFeatureData` entry to `PrimaryAssetTypesToScan` in `Config/DefaultGame.ini`, or disable the plugin that pulls in GameFeatures. Not fixed yet.
-- **AllToolsets** Python toolsets fail to start in the editor (2026-12-03). The MCP server itself is configured; verify one real tool call before trusting it.
-- `GM_Runner`, `BP_Clues` and the HUD still cast to / read `CBP_Player`; with `BP_NoirPlayer` those parts fail. See [Features/run-flow.md](Features/run-flow.md).
+- **Packaging:** the 2026-12-03 failure was addressed by the GameFeatureData entry in `Config/DefaultGame.ini`. A fresh merged Win64 package is pending.
+- MCP port 8002 answered a read-only `list_toolsets` call during PIE on 2026-12-31. The gameplay checks and rebuild used Unreal Python.
+- Legacy Blueprint casts apply to the old systems. The configured levels use `NoirGameMode` and `BP_NoirPlayer`.
+
+## 2026-12-31 merged verification (Astra)
+
+Windows, UE 5.8, `main` at `2710c0d` before the test fixes and map rebuild. Isolated runs used `-nosound`. Local evidence is in `Saved/AstraQA/<run>/Saved/Tests/` and `Saved/AstraQA/<run>.log`.
+
+| Check | Result |
+|---|---|
+| GameOff24Editor Win64 Development | PASS, UBT exit 0 |
+| NoirRunner automation | PASS 18/18, `automation.log`, exit 0 |
+| Health, hit vignette and strafing | Initial FAIL (missing `wait`), corrected script PASS 12/12 in `health2`. Bullet 4 → 3, grace blocked the second hit, death restored 4. |
+| Run flow and weapons | PASS 13/13 and 18/18 |
+| Case test and L_0-1 | PASS 18/18 and 7/7 |
+| Coroner | PASS 17/17 |
+| Menu and standalone | Initial menu FAIL (stale 10-level and L_0-0 expectations). Updated for 21 entries and L_T-1. PASS 6/6 and 2/2. |
+| Jam levels | PASS 10/10 each, L_0-0 through L_0-3 and L_1-0 through L_1-5 |
+| Rebuild | PASS 8 saves, L_T-1 through L_T-6, L_2-0 and L_5-0. The builder now protects untagged starts. |
+| Other greyboxes | PASS 12/12 each for L_3-0, L_4-0 and L_6-0. |
+| Rebuilt maps | PASS 10/10 each for L_T-1 through L_T-5, 12/12 each for L_T-6, L_2-0 and L_5-0. The first L_5-0 launch stalled before PIE on SDK validation. Retry passed after the other build finished. |
+
+The pit floor and vault are visible in the rebuilt views. PIE captures were 1280×722 on this machine, standalone captures 1280×720. Scripted teleport and damage checks do not establish route quality. Hand play, a fresh package and a fresh full Blueprint compile are NOT RUN.
+
+Private screenshots: [purgatory](https://drive.google.com/file/d/12vnhNRIy-nqbc1W_tsm7xnbR8xYH-w-a/view) · [health](https://drive.google.com/file/d/14M5oQwDM8n7z2qNAqmaaphRh3h_kFXx5/view) · [run](https://drive.google.com/file/d/1HRnm-kNnfwIq3OLucR1ZQorsRYxcuZ6S/view) · [weapons](https://drive.google.com/file/d/1ZPBKM4proooRhhvfS8gwqHpGNN7-QwKo/view) · [cases](https://drive.google.com/file/d/1S5XiBamZrWqKvvmZAQyAKvo0ezbddiC4/view) · [boss](https://drive.google.com/file/d/1YwN_XVZDOhmTjFTI79woTWhDhvGgLPCA/view) · [menu](https://drive.google.com/file/d/1wp1eUP-zCAaOO21jNpcRr_BFQ-m5e0M6/view) · [precinct-before](https://drive.google.com/file/d/1h8XXCh3mNtinOHv8ge1cTvpad5IMQen1/view) · [intake-1-4](https://drive.google.com/file/d/1-WPwrrdrhGzKoleeW67yVD1HnOWbrb9C/view) · [intake-5-6](https://drive.google.com/file/d/1KKIaaj80gM5h3JqpIlgU5_u62JurO6wU/view) · [precinct-speakeasy](https://drive.google.com/file/d/1PSqjTCm79d8UczatmoO9fcgwn3_UUC5s/view) · [chapter-0](https://drive.google.com/file/d/1qKyR_A8um7FoXksmecREMB2dfM71g8zq/view) · [chapter-1](https://drive.google.com/file/d/1ynzmzFemzGvXDb88NkhCQUmmTGaYbvWN/view)

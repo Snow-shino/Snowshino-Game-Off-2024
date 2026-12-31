@@ -18,7 +18,7 @@ Set by Taylor on 2026-12-03 ([AGENTS.md](../AGENTS.md#current-design-priority)).
 
 ## Ship
 
-- [ ] Packaged Win64 build (fails today on `GameFeatureData`, see [TESTING.md](TESTING.md#known-issues))
-- [x] Main-menu map as `GameDefaultMap`: `L_MainMenu`; standalone `-game` opens it and Play starts `L_0-0` with the new player, PASS 2026-12-05 ([GAME_SYSTEMS.md](GAME_SYSTEMS.md))
+- [ ] Package and launch the merged Win64 game. The previous GameFeatureData blocker was fixed on 2026-12-04.
+- [x] `L_MainMenu` opens the first tutorial `L_T-1` through Play. Standalone PASS 2/2, 2026-12-31 ([TESTING.md](TESTING.md)).
 - [ ] Leaderboard service checked
-- [ ] `upgrade-5.8` merged into `main` (Taylor)
+- [x] UE 5.8 upgrade merged into main.

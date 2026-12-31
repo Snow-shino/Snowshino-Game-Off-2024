@@ -155,7 +155,7 @@ Every gameplay (PIE) test captures screenshots of the moments it checks, and the
 - Before committing: review `git diff` and `git status`; exclude build artifacts (`Binaries/`, `Intermediate/`, `DerivedDataCache/`, `Saved/`, `.vs/`), caches, secrets, Affinity lock files and photo dumps. `.uasset`/`.umap` are committed as normal binary files, not Git LFS. Do not migrate history to LFS. Use focused commits with understandable messages.
 - Fetch and reconcile the requested remote branch safely before pushing (fast-forward or a clean merge/rebase of your own commits). If a conflict requires a product or design decision, stop and report it instead of choosing for Taylor.
 - **Push completed, validated work to the authorized branch when the active task or established workflow authorizes it.** Never push broken or unverified work as complete; a user-requested checkpoint is allowed but must be labelled `WIP`/unverified in the commit message.
-- Branches: `main` is the release branch (last updated 2024-12-14). `upgrade-5.8` holds the UE 5.8 upgrade (PR #5 into `main`) until Taylor merges it; feature work branches from it. Keep the active branch unless Taylor requests another; do not retarget the remote default or switch branches implicitly.
+- Branches (Taylor, 2026-12-31): branch from current main and open a pull request. The 5.8 upgrade is merged. Merge only with Taylor’s approval. Never merge evidence branches.
 
 ## 8. Documentation is part of implementation
 

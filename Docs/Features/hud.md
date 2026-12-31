@@ -1,19 +1,19 @@
 # HUD
 
 ## Status and evidence
-Existing widgets. HUD appears in all 11 levels in 5.8 (time, enemy count, ammo, menu button; 2026-12-03 smoke test). Not bound to the new player.
+Health PIE PASS 12/12 on 2026-12-31. Hit opacity 0.54, wounded 0.11, last-hit pulse 0.25–0.39. See [merged checks](../TESTING.md).
 
 ## Owner and contract
-Presentation only. Widgets read from the owners ([ARCHITECTURE.md](../ARCHITECTURE.md)) and request actions; they never own the timer, ammo, cards, enemy count or clues.
+`ANoirPlayerController` displays `UNoirHUDWidget` and `UNoirDamageVignetteWidget`. The HUD reads `ANoirGameMode` and `UNoirCardComponent`.
 
-## Files and assets
+## Legacy files and assets
 `/Game/BPS/Widgets/`: `WBP_Hud`, `WBP_Timer`, `WBP_EnemyCount`, `AmmoCount`, `WBP_WeaponCard`, `WBP_WeaponDisplay`, `WBP_ClueHUD`, `WBP_StartLevel`, `WBP_TutorialPickups`, `BP_TutorialSlide`, `TBP_SlideTut`.
 
 ## Required validation
 MVFS first ([AGENT_PROTOCOL.md](../AGENT_PROTOCOL.md#minimum-viable-feature-specification-mvfs)). PIE screenshot at 1280×720 with each state: cigar only, card held with ammo, burning, out of ammo.
 
 ## Open issues
-- `AmmoCount`, `WBP_WeaponCard`, `WBP_WeaponDisplay` read `CBP_Player`; rebind to `UNoirCardComponent` events (`OnCardsChanged`, `OnAttack`, `OnBurnStarted/Finished`).
+Check legibility at speed by hand.
 
 ## Hit vignette (MVFS, Taylor 2026-12-05: "sides pulsing red toon vignette")
 - **Owner:** `UNoirDamageVignetteWidget` (`Source/GameOff24/*/NoirDamageVignette.*`), presentation only; reads `ANoirCharacter::Health` (`OnHealthChanged`). Added by `ANoirPlayerController` (`DamageVignetteClass`) under the HUD (Z -1).
@@ -23,5 +23,5 @@ MVFS first ([AGENT_PROTOCOL.md](../AGENT_PROTOCOL.md#minimum-viable-feature-spec
 
 ## Log
 ### 2026-12-04: pillar created; widgets not opened (Claude)
-### 2026-12-05: C++ replacement written, not yet compiled (Claude, for Taylor's "redo all the systems in C++")
-New owner classes, flow and status: [GAME_SYSTEMS.md](../GAME_SYSTEMS.md). The Blueprint system above stays until levels switch.
+### 2026-12-05: C++ replacement written (Claude, for Taylor's "redo all the systems in C++")
+New owner classes, flow and status: [GAME_SYSTEMS.md](../GAME_SYSTEMS.md). Legacy assets remain pending reference checks.

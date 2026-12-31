@@ -11,7 +11,7 @@ Every level has passed scripted PIE checks (load, start, kills, finish), but **n
 - **Rank target times** (S/A/B/C) are guesses where set and missing on the older levels. Set real ones after hand runs ([Features/leaderboard.md](Features/leaderboard.md)).
 - **Steam App ID.** `Config/DefaultEngine.ini` still uses the test ID `SteamDevAppId=480`. Replace it with the real ID and create the leaderboards in Steamworks as listed in [Features/leaderboard.md](Features/leaderboard.md).
 - **Weapons:** what the Tommy gun's right click does, and whether the revolver keeps 6 shots ([Features/weapon-cards.md](Features/weapon-cards.md)).
-- **Menu splatter:** pick the hover splatter version ([Features/menus.md](Features/menus.md)).
+- **Menu splatter:** keep the approved hover splatter and current buttons (Taylor, 2026-12-31) ([Features/menus.md](Features/menus.md)).
 - **Ink look:** Taylor asked (2026-12-05) for mostly white and black with only thin gray line-like shadows, plus a blotchy toon ink-spatter vignette. Not done yet; make it as a copy beside `M_BNW_Cel`, which stays ([BW_CEL_POSTPROCESS.md](BW_CEL_POSTPROCESS.md)).
 
 ## 3. Art and content swaps (Taylor)
@@ -24,9 +24,7 @@ Every level has passed scripted PIE checks (load, start, kills, finish), but **n
 
 ## 4. Engineering follow-ups
 
-- **Rebuild 8 greybox maps.** Commit c2784a6 fixed the Python layouts (lower void/water planes, darker fire glow, closer overview camera), but the committed `.umap`s still have the old planes, which hide the L_T-4 pit floor and the L_2-0 vault. Rerun `noir_greybox_build.py` for L_T-1..6, L_2-0 and L_5-0, then their greybox PIE tests.
-- **Re-run the in-game tests on the final state.** The final merge (13b7f32) built and passed automation 18/18, but the level, run, boss, menu and standalone PIE tests and the new `Tools/Tests/noir_health_pie_test.py` were NOT RUN after the player-health change (4 hits, red hit vignette, faster strafe), which changes death in the run and boss tests. Taylor asked to stop for now (2026-12-05).
-- The main folder `E:\GAMEDEV\NoirRunner` was switched to this code on 2026-12-05; its compiled binaries are from the old branch, so build (or let the editor rebuild) before opening it.
+- **2026-12-31 (Astra):** eight rebuilt maps, all 21 configured levels and the merged gameplay suite passed scripted checks. See [TESTING.md](TESTING.md) for failures, fixes and screenshots. Next is hand play, then the ink copy and a fresh package.
 - Folder rule (Taylor, 2026-12-05): work only in `E:\GAMEDEV\NoirRunner`, never extra worktrees or folders in `E:\GAMEDEV`.
 - Enemy behaviour: enemies should move and pressure the player, not stand still (purgatory thread notes).
 - Bosses: visual fixes after a hand play of The Coroner.
@@ -34,7 +32,7 @@ Every level has passed scripted PIE checks (load, start, kills, finish), but **n
 - `EditorStartupMap` is still `L_prototype`, and `L_prototype` is not migrated to the C++ game mode. Switch or remove it.
 - Run a fresh **packaged Win64 build** of the merged game (last packaged PASS was before the C++ systems landed; see [UPGRADE_5_8.md](UPGRADE_5_8.md)).
 - Once every level is verified on the C++ systems, remove the old Blueprint systems (`CBP_Player`, Blueprint timer/enemy count, `BP_TutorialSlide`) after checking references.
-- The Unreal MCP connection (port 8002) and the AllToolsets Python toolsets still don't start in the editor ([MCP_SETUP.md](MCP_SETUP.md)).
+- Unreal MCP answered a read-only list_toolsets call during PIE on port 8002 ([MCP_SETUP.md](MCP_SETUP.md)).
 
 ## 5. Rules that still hold
 

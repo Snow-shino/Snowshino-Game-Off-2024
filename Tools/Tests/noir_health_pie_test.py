@@ -59,6 +59,12 @@ def now():
     return unreal.GameplayStatics.get_time_seconds(world())
 
 
+def wait(sec):
+    start = now()
+    while now() - start < sec:
+        yield 0.0
+
+
 def h2(v):
     return math.hypot(v.x, v.y)
 
