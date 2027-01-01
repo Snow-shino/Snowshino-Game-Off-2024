@@ -145,7 +145,7 @@ class Level:
         self.clues.append({"key": key, "name": name, "text": text, "pos": self.w(f, s, dz)})
 
     def tip(self, f, s, title, body, dz=0.0, radius=2.0):
-        """Tutorial tip (ANoirTutorialTrigger): walking into it pauses and shows the text once."""
+        """Tutorial tip (ANoirTutorialTrigger): show a timed banner once while the player runs."""
         self.tips.append({"name": self._name("Tip"), "title": title, "body": body, "pos": self.w(f, s, dz),
                           "radius": radius})
 

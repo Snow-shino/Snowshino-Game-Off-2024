@@ -1,0 +1,4 @@
+interface:
+  display_name: "Speedrun Level Design"
+  short_description: "Build readable FPS routes and rewarding shortcuts"
+  default_prompt: "Use the speedrun-level-design skill to block out and test a first-person speedrunning level."

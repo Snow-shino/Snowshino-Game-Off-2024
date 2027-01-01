@@ -44,21 +44,22 @@ def t1_first_night():
     L.view("02_slide", 0.5, 0, 1.7, 0, -4)
     L.go(14)
     # Wall run: one long straight wall over the void.
-    L.floor(0, 4, -3, 3, name="WallRun_Ledge")
+    L.floor(0, 8, -3, 3, name="WallRun_Ledge")
+    L.wall(2, 8, 1.1, 0, 3, kind="wallrun", name="WallRun_Approach")
     L.tip(1, 0, "Wall run", "Jump at a red wall while running and hold forward: you run along it.\n"
           "SPACE again to jump off.")
-    L.go(4)
+    L.go(8)
     L.move("wallrun", 10, 0, "first wall run")
-    L.wall(0.2, 10, 2.5, -3, 5, kind="wallrun", name="WallRun_1")
+    L.wall(0, 10, 1.1, -3, 5, kind="wallrun", name="WallRun_1")
     L.go(10)
-    L.floor(0, 6, -3, 3, name="WallRun_Landing")
+    L.floor(0, 12, -3, 3, name="WallRun_Landing")
     L.view("03_wallrun", -12, 0, 1.7, 0, -4)
-    L.go(6)
+    L.go(12)
     # Zig-zag: two walls, jump from one to the other.
     L.tip(-2, 0, "Wall to wall", "Jump off one wall onto the next. Look where you want to go when you jump.")
     L.move("wallrun", 14, 0, "zig-zag (two walls)")
-    L.wall(0.2, 7, 2.5, -3, 5, kind="wallrun", name="ZigZag_L")
-    L.wall(6, 13.8, -2.5, -3, 5, kind="wallrun", name="ZigZag_R")
+    L.wall(0, 7, 1.1, -3, 5, kind="wallrun", name="ZigZag_L")
+    L.wall(5, 14, -1.5, -3, 5, kind="wallrun", name="ZigZag_R")
     L.go(14)
     # Up: a 1 m step, then the exit.
     L.z += 1.0

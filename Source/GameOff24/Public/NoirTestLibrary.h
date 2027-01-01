@@ -26,6 +26,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Noir|Test")
 	static bool StartPlayInNewWindow(int32 Width = 1280, int32 Height = 720);
 
+	/** Feed a gamepad key into Slate in an editor test session. Never sends desktop input. */
+	UFUNCTION(BlueprintCallable, Category = "Noir|Test")
+	static bool TestGamepadKey(FName KeyName, float Value);
+
 	/** Spawns the slam ink effect at Location with EndRadius set before it builds (Python can't spawn deferred). */
 	UFUNCTION(BlueprintCallable, Category = "Noir|Test", meta = (WorldContext = "WorldContext"))
 	static AActor* SpawnInkSlamEffect(const UObject* WorldContext, FVector Location, float EndRadius = 450.f);

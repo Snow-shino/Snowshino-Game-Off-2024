@@ -1,5 +1,11 @@
 # Greybox levels: the purgatory chapters
 
+
+## Roll Call route revision, 2026-12-31
+
+Taylor requested a speedrunning layout study. Astra's proposed route for /Game/Levels/Ch2/L_2-0 uses the existing precinct art and the project skill .agents/skills/speedrun-level-design. The generator in Tools/Setup/greybox/greybox_levels.py owns gameplay. precinct_art.py dresses it.
+
+Run through the lobby, jump to the desk and take the cabinet wall or the floating drawers. Collect the first clue on arrival. Round the flood on the right or spend the revolver to reach the upper gallery. Both lines pass the roster before the suspects. Slide through the broken corridor, turn left into the evidence vault and keep the blade for the flood crossing or take the desks. Clear the interrogation room to open the elevator. Check the base line and the two cuts separately. The case, enemy counts and normal card-free traversal remain the design constraints.
 **Ask (Taylor, 2026-12-05):** start the five map ideas (The Precinct Below, Neon Graveyard, The Infinite Hotel, Speakeasy Inferno, The Morgue Express) as levels "and then I'll replace like that". Neon White and Bloodthief style level flow. "We can use a lot of planes ... I'll draw buildings. So like super low poly, like flat walls, and then I'll just put like planes of whatever in there."
 
 ## What a greybox level is here
@@ -31,7 +37,7 @@ Tutorial levels are the only ones where a card ability is required (the card sit
 
 | Level | Chapter | Case | Route | Enemy types |
 |---|---|---|---|---|
-| `/Game/Levels/Ch2/L_2-0` "Roll Call" | The Precinct Below | Desk sergeant, pen through the eye | lobby → front desk → filing-cabinet wall run over the flood → bullpen (case board clue, suspects, mezzanine with clue B + switchblade) → slide under the collapsed ceiling → evidence vault → floating desks (or a dash) → interrogation room | gunmen, strafers |
+| `/Game/Levels/Ch2/L_2-0` "Roll Call" | The Precinct Below | Desk sergeant, pen through the eye | lobby → front desk → filing-cabinet wall run over the flood → bullpen (case board, records gallery or side walk, roster, suspects and switchblade) → slide under the collapsed ceiling → left turn into the evidence vault → floating desks (or a dash) → interrogation room | gunmen, strafers |
 | `/Game/Levels/Ch3/L_3-0` "Plot Twist" | Neon Graveyard | Priest buried face down | crypt roof → tombstone roof → alley wall run between mausoleum towers → chapel roof (altar clue, bell tower clue B) → slide under the fallen arch → slabs → crypt row → gate wall run (or dash) | + a sniper, a tommy-gun goon |
 | `/Game/Levels/Ch4/L_4-0` "Last Stop" | The Morgue Express | Brakeman nailed into a coffin | five train cars: luggage, drawers (slide under a gurney), dining (suspects), flatcar (crate clue), engine | strafers, tommy-gun goons |
 | `/Game/Levels/Ch5/L_5-0` "Last Call" | Speakeasy Inferno | Torch singer's voice cut out | balcony → chandeliers over the fire pit → bar + VIP booth → stage → crate stairs → catwalk wall run → office | all four |
@@ -60,3 +66,28 @@ Enemy types: [enemies.md](enemies.md) (2026-12-05 log).
 - Nobody has played these with mouse and keyboard; gap lengths are from the movement numbers, not from feel. Expect to tune.
 - Taylor's set pieces that need a small Blueprint each (not in the greybox): the speakeasy stage collapsing mid-run, the train world scrolling past, the hotel hallway changing while you look away.
 - Suspects all use the gunman sprite (see cases.md).
+
+## Precinct art pass (Taylor, 2026-12-31)
+
+Reference: [modular precinct mockup](https://drive.google.com/file/d/1-ttAgkYAGPneOH87g-dw6PIlQ51UwD3O/view). L_2-0 uses the existing layout as the gameplay owner. The precinct builder adds a stepped tower, black canopy, colonnade, flooded streets and ink details with flat materials in /Game/Levels/Ch2. Keep the wall-run lane and pickups clear, retain the two drawer landings, and avoid new collision or changes to the other levels. Rebuild only tagged scenery. Verify in fresh PIE from the spawn, wall run, vault and finish, including screenshots and case completion.
+UE 5.8 editor build PASS. Rebuild and fresh PIE PASS 12/12. [13 in-game views](https://drive.google.com/file/d/1GrLTl94QOblpXWGhmxXzCMmStp3V6R-S/view). The existing case and route remain playable in the scripted test. The test uses flight and direct damage, so hand-play and wall-run feel are NOT RUN. The flood reads dark and the vault and exit still have broad white surfaces.
+
+## Flow pass, 2027-01-01
+
+Taylor requested faster, smoother routes. Astra's layout changes target First Night and Roll Call only. Use the existing greybox builders, preserve hand art and verify the card-free line, the gallery and the blade cut. Test from spawn with movement input and capture the approach, turns and exit. Keep case resolution and scoring with the game mode.
+
+First Night extends the wall approach from 4 to 8 m and the recovery platform from 6 to 12 m. The first wall is 1.1 m off center. The second pair overlaps by 2 m. The original landing left a fast player airborne at the second takeoff. The longer platform gives the player time to land and jump again.
+
+Roll Call places both clues on the descent from the cabinet wall, before the route splits. The second clue leads the first suspect by 11.7 m, about 1.3 s at running speed. The suspects are staggered 2 m apart along the route. The slide now opens into a diagonal turn with a sightline into the vault. The side walkway and floating desks form the base route. The upper cut uses the revolver and the blade dash.
+
+**Verification** UE 5.8 editor build, static checks and both map rebuilds PASS. The standalone tests use simulated controller input from spawn, a fixed 60 fps, invulnerability and proximity damage. They check the real exit and case result. Times are traversal measurements, not rank targets. [29 gameplay screenshots](https://drive.google.com/file/d/1wpbWyQ4RUPXCNj5dSsHi3KOSP1SfbKcm/view?usp=drivesdk).
+
+| Route | Reached second clue | Vault | Finish | Result |
+|---|---:|---:|---:|---|
+| First Night | — | — | 8.22 s | PASS, slide, wall runs and exit |
+| Roll Call, walkway and desks | 5.47 s | 10.22 s | 13.78 s | PASS, both clues and closed case |
+| Roll Call, revolver and blade | 5.47 s | 9.98 s | 12.20 s | PASS, both clues and closed case |
+
+The shortcut saved 1.58 s. The test sampled 34 m/s during the dash. The scripted turn still drops to 9 m/s in the vault. Physical controller feel, unaided combat, alternate frame rates and other levels NOT RUN. The saved test uses direct damage to isolate movement. The editor's experimental toolset startup reported missing PythonTestRunner in standalone. The game scripts completed independently.
+
+Reproduce with `Tools/Tests/noir_flow_test.py` on /Game/Levels/ChT/L_T-1 and /Game/Levels/Ch2/L_2-0. Run each with -game -nosound -benchmark -fps=60, a separate -userdir and -ExecCmds="py <absolute script path>". Append fast inside the command for the shortcut. See Saved/Tests/Flow/results.txt under each userdir. Evidence directories under Saved/AstraQA are Intake5, Base4, Fast2, FlowCase and FlowAuto.

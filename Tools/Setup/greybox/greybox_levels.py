@@ -38,102 +38,98 @@ def _suspect(sid, name, tint, traits):
 # =====================================================================================================
 def precinct_below():
     L = Level("L_2-0", "Roll Call", "The Precinct Below", 2, "precinct", kill_z=-8.0)
-    W = 5.0  # half width of the big rooms
     # Flood water under everything (no collision: you sink through it and die at kill z).
     L.box(-20, 150, -30, 30, -2.7, -2.6, "water", "FloodWater")
 
-    # --- Lobby -------------------------------------------------------------------------------------
-    L.floor(-2, 14, -W, W, name="Lobby_Floor")
+    # First sightline: revolver, jump, gunman, then the cabinet wall.
+    L.floor(-2, 14, -5, 5, name="Lobby_Floor")
     L.player_start(1, 0)
-    L.cross_wall(-2.4, -W, W, 0, 4, name="Lobby_BackWall")
-    L.art(-1.9, -1.9, -3, 3, 1.5, 3.5, "Art_PrecinctSign")          # "PRECINCT 13" sign
+    L.cross_wall(-2.4, -5, 5, 0, 4, name="Lobby_BackWall")
     L.cover(6, -3, w=3.0, d=1.0, h=1.1, name="Lobby_FrontDesk")
-    L.card(9, 2, "Revolver")
-    L.art(14, 14, -W, -1.5, 0, 3, "Art_LobbyDoorFrameR")
-    L.art(14, 14, 1.5, W, 0, 3, "Art_LobbyDoorFrameL")
-    L.view("01_start", 1, 0, 1.7, 0, -8)
+    L.card(8, 0, "Revolver")
+    L.view("01_start", 1, 0, 1.7, 0, -5)
     L.go(14)
-
-    # --- Jump to the front desk platform -----------------------------------------------------------
     L.move("jump", 4.5, 0, "lobby -> front desk")
     L.go(4.5)
     L.floor(0, 12, -4, 4, name="FrontDesk_Floor")
-    L.cover(4, 1.5, w=2.0, d=0.8, h=1.0)
-    L.cover(8, -2, w=1.2, d=1.2, h=1.4)
-    L.enemy(9, -0.5)
-    L.art(0, 12, -4, -4, 0, 3, "Art_FrontDeskRail")
+    L.cover(5, -2.7, w=2, d=1, h=1)
+    L.enemy(8, -0.8)
     L.go(12)
 
-    # --- Filing cabinet wall run over the flooded hall ---------------------------------------------
-    L.move("wallrun", 14, 0, "filing cabinets, left wall")
-    L.wall(0.2, 13.8, 3.0, -1.5, 5.0, thick=0.8, kind="wallrun", name="FilingCabinets_WallRun")
-    L.art(0.2, 13.8, 2.98, 2.98, -1.5, 5.0, "Art_FilingCabinets")       # drawer fronts on the run side
-    for i, f in enumerate((4.0, 9.0)):                               # floating drawers: a slower, safe-ish line
-        L.box(f - 0.8, f + 0.8, -2.5, -0.9, -0.5, -0.2, "ledge", "FloatingDrawer_%d" % i)
-    L.view("02_wallrun", -2, 0, 1.7, 8, -6)
+    # Run against the left face or jump the drawers on the right.
+    L.move("wallrun", 14, 0, "filing cabinets")
+    L.wall(0, 14, 1.7, -1.5, 5, thick=0.8, kind="wallrun", name="FilingCabinets_WallRun")
+    for i, f in enumerate((4, 9)):
+        L.box(f - 1, f + 1, -2.8, -0.4, -0.5, -0.2, "ledge", "FloatingDrawer_%d" % i)
+    L.move("jump", 3, -0.2, "desk -> first drawer")
+    L.move("jump", 3, 0, "drawer -> drawer")
+    L.move("jump", 4, 0.2, "drawer -> bullpen")
+    L.view("02_wallrun", -2, 0, 1.7, 0, -6)
     L.go(14)
 
-    # --- Bullpen: the case ---------------------------------------------------------------------------
-    L.floor(0, 18, -7, 7, name="Bullpen_Floor")
-    for f, s in ((3, -3), (3, 3), (7, -3), (7, 3)):
-        L.cover(f, s, w=2.2, d=1.2, h=0.9)                           # desks
-    L.wall(0, 18, -7, 0, 4.5, name="Bullpen_WallR")
-    L.art(1, 7, -6.95, -6.95, 0.8, 3.2, "Art_CaseBoard")             # the case board
-    L.clue(3.5, -5.8, "A", "Case board", "Pinned over the coffee rings: a photo, a name, a trait.")
-    L.enemy(11, -4, label="Suspect_A", suspect="sully")
-    L.enemy(11, 0, label="Suspect_B", suspect="vera")
-    L.enemy(11, 4, label="Suspect_C", suspect="hatch")
-    # Mezzanine (gunman + switchblade + clue B), stepped up with crates.
-    L.box(12, 13.5, 4.5, 6.5, 0, 1.1, "ledge", "Mezz_StepCrate")
-    L.box(14, 18, 3, 7, 0, 2.2, "ledge", "Mezzanine")
-    L.move("jump", 0, 1.1, "crate -> mezzanine")
-    L.enemy(17, 4.5, dz=2.2)
-    L.card(15, 6, "Switchblade", dz=2.2)
-    L.clue(17.2, 6.2, "B", "Duty roster", "Somebody signed in after midnight. One line is still wet.", dz=2.2)
-    L.view("03_bullpen", 0.5, 0, 2.0, 0, -12)
-    L.go(18)
+    # The two paths share both clues. The upper shelf cuts the right bend.
+    L.floor(0, 6, -7, 7, name="Bullpen_Entry")
+    L.floor(6, 13, -7, -3, name="RecordsWalk")
+    L.floor(13, 24, -7, 7, name="Bullpen_Floor")
+    L.wall(0, 24, -7, 0, 4.5, name="Bullpen_WallR")
+    L.cover(4, 4, w=2.2, d=1.2, h=0.9)
+    L.clue(3.8, 0.7, "A", "Case board", "Pinned over the coffee rings: a photo, a name, a trait.")
+    L.box(8, 13, -1.7, 1.7, 1.9, 2.4, "ledge", "RecordsGallery")
+    L.move("double_jump", 2, 2.4, "revolver -> records gallery")
+    L.move("drop", 0, -2.4, "gallery -> suspects")
+    L.clue(5.3, 0, "B", "Duty roster", "Somebody signed in after midnight. One line is still wet.")
+    L.enemy(17, -3, label="Suspect_A", suspect="sully")
+    L.enemy(19, 0, label="Suspect_B", suspect="vera")
+    L.enemy(21, 3, label="Suspect_C", suspect="hatch")
+    L.enemy(22, -2.5)
+    L.card(22, 0, "Switchblade")
+    L.view("03_bullpen", 1, 0, 1.7, 0, -6)
+    L.view("03_gallery", 10, 0, 4.1, 0, -16)
+    L.go(24)
 
-    # --- Collapsed ceiling: slide corridor -----------------------------------------------------------
+    # The low ceiling frames the bright left turn into the vault.
     L.floor(0, 12, -3, 3, name="Corridor_Floor")
-    L.wall(0, 12, 3, 0, 3.4, name="Corridor_WallL")
+    L.wall(0, 9, 3, 0, 3.4, name="Corridor_WallL")
     L.wall(0, 12, -3, 0, 3.4, name="Corridor_WallR")
     L.box(3, 9, -3, 3, 1.15, 3.4, "beam", "CollapsedCeiling")
     L.move("slide", 6, 1.15, "collapsed ceiling")
     L.view("04_slide", 0, 0, 1.7, 0, -5)
     L.go(12)
-
-    # --- Drop into the evidence vault ------------------------------------------------------------------
-    L.move("drop", 2, -2.0, "corridor -> vault")
-    L.go(2, -2.0)
+    L.floor(0, 12, -3, 3, name="TurnLanding")
+    L.wall(0, 6, -3, 0, 4.5, name="TurnSide")
+    L.go(6)
+    L.turn(45)
+    L.wall(-4.24, 4.24, -4.24, 0, 4.5, name="TurnWall")
+    L.view("04_corner", -6, 0, 1.2, 0, -8)
+    L.turn(-45)
+    L.turn(90)
+    L.go(3)
+    L.move("drop", 0, -2, "turn -> evidence vault")
+    L.go(0, -2)
     L.floor(0, 16, -6, 6, name="Vault_Floor")
-    L.box(6, 9, -6, -3, 0, 3.0, "ledge", "EvidenceLockers")
-    L.art(6, 9, -3, -3, 0, 3.0, "Art_LockerDoors")
-    L.enemy(7.5, -4.5, dz=3.0)                                         # on top of the lockers
-    L.enemy(13, 3, kind="strafer")
-    L.card(3, 3, "BrassKnuckles")
-    L.cover(11, -1, w=1.6, d=1.6, h=1.2)
+    L.box(6, 9, -6, -3, 0, 3, "ledge", "EvidenceLockers")
+    L.enemy(7.5, -3.5, dz=3)
+    L.enemy(12, 3, kind="strafer")
+    L.card(4, 3, "BrassKnuckles")
     L.view("05_vault", 0.5, 0, 1.7, 0, -6)
     L.go(16)
 
-    # --- Flooded hall: stepping desks (base) or a straight dash ---------------------------------------
-    L.move("jump", 3.5, 0, "vault -> desk 1")
-    L.box(3.5, 5.5, -1, 1, -0.4, 0, "ledge", "FloatingDesk_1")
-    L.move("jump", 2.0, 0, "desk 1 -> desk 2")
-    L.box(7.5, 9.5, -1, 1, -0.4, 0, "ledge", "FloatingDesk_2")
-    L.move("jump", 2.5, 1.0, "desk 2 -> interrogation (step up 1 m)")
-    L.go(12)
-
-    # --- Interrogation room + finish (the elevator down) --------------------------------------------
-    L.z += 1.0
+    # The inside cut is straight. The base line bends across two desks.
+    L.move("dash", 10, 0, "jump and dash across the flood")
+    L.move("jump", 3, 0, "vault -> desk 1")
+    L.box(3, 5, -4, -1.5, -0.4, 0, "ledge", "FloatingDesk_1")
+    L.move("jump", 2, 0, "desk 1 -> desk 2")
+    L.box(7, 9, -4, -1.5, -0.4, 0, "ledge", "FloatingDesk_2")
+    L.move("jump", 1, 0, "desk 2 -> interrogation")
+    L.view("05_crossing", -2, 0, 1.7, 0, -9)
+    L.go(10)
     L.floor(0, 14, -5, 5, name="Interrogation_Floor")
     L.wall(0, 14, 5, 0, 4, name="Interrogation_WallL")
     L.wall(0, 14, -5, 0, 4, name="Interrogation_WallR")
-    L.art(5, 5, -5, 0.8, 0.8, 2.8, "Art_OneWayGlass")
     L.cover(5, 3, w=1.2, d=2.4, h=0.8, name="Interrogation_Table")
-    L.enemy(9, -3)
+    L.enemy(8, -1.5)
     L.enemy(10, 3.5, kind="strafer")
     L.cross_wall(14, -5, 5, 0, 4, name="Elevator_BackWall")
-    L.art(13.5, 13.5, -1.6, 1.6, 0, 3, "Art_ElevatorDoors")
     L.finish_at(12.5, 0)
     L.view("06_finish", 2, 0, 1.7, 0, -5)
 
@@ -147,6 +143,8 @@ def precinct_below():
         [_suspect("sully", "Sully Banks", "E0362B", ["horns", "tail"]),
          _suspect("vera", "Vera Kline", "1FB5A8", ["wings", "tail"]),
          _suspect("hatch", "Hatchet Hal", "E8C21A", ["horns", "hooves"])])
+    from precinct_art import dress
+    dress(L)
     return L
 
 

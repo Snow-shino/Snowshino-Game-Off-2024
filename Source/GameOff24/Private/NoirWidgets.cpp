@@ -20,6 +20,7 @@
 #include "NoirCaseData.h"
 #include "NoirGameMode.h"
 #include "NoirPlayerController.h"
+#include "NoirPlaySettings.h"
 #include "NoirProgressSubsystem.h"
 
 #define LOCTEXT_NAMESPACE "NoirUI"
@@ -88,6 +89,35 @@ UButton* UNoirWidget::MakeButton(const FText& Label, UPanelWidget* Parent)
 		Parent->AddChild(Button);
 	}
 	return Button;
+}
+
+FReply UNoirWidget::Navigate(const FKeyEvent& Event, const TArray<UButton*>& Buttons)
+{
+	const FKey Key = Event.GetKey();
+	const bool Up = Key == EKeys::Gamepad_DPad_Up || Key == EKeys::Gamepad_LeftStick_Up;
+	const bool Down = Key == EKeys::Gamepad_DPad_Down || Key == EKeys::Gamepad_LeftStick_Down;
+	const bool Select = Key == EKeys::Gamepad_FaceButton_Bottom;
+	if (!Up && !Down && !Select) return FReply::Unhandled();
+	TArray<UButton*> Available;
+	int32 Current = INDEX_NONE;
+	for (UButton* Button : Buttons)
+	{
+		if (!Button || !Button->GetIsEnabled() || !Button->IsVisible()) continue;
+		if (Button->HasKeyboardFocus()) Current = Available.Num();
+		Available.Add(Button);
+	}
+	if (Available.IsEmpty()) return FReply::Unhandled();
+	if (Select)
+	{
+		if (!Event.IsRepeat()) Available[FMath::Max(0, Current)]->OnClicked.Broadcast();
+	}
+	else
+	{
+		// The first entry is selected even if Slate is still focusing the parent widget.
+		const int32 Target = (FMath::Max(0, Current) + (Up ? -1 : 1) + Available.Num()) % Available.Num();
+		Available[Target]->SetKeyboardFocus();
+	}
+	return FReply::Handled();
 }
 
 UVerticalBox* UNoirWidget::MakeCentredColumn(UCanvasPanel* Root, float DimAlpha)
@@ -391,6 +421,11 @@ void UNoirLevelCompleteWidget::HandleNext()
 	if (ANoirPlayerController* PC = GetNoirController()) PC->GoToNextLevel();
 }
 
+FReply UNoirLevelCompleteWidget::NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event)
+{
+	return Navigate(Event, {NextButton, RestartButton, MenuButton});
+}
+
 void UNoirLevelCompleteWidget::HandleRestart()
 {
 	if (ANoirPlayerController* PC = GetNoirController()) PC->RestartRun();
@@ -409,6 +444,7 @@ void UNoirPauseWidget::BuildDefaultLayout()
 	UVerticalBox* Column = MakeCentredColumn(Root, 0.6f);
 	AddToColumn(Column, MakeText(LOCTEXT("Paused", "PAUSED"), 56), 24.f);
 	ResumeButton = MakeButton(LOCTEXT("Resume", "Resume"), Column);
+	SettingsButton = MakeButton(LOCTEXT("Settings", "Settings"), Column);
 	RestartButton = MakeButton(LOCTEXT("Restart", "Restart level"), Column);
 	MenuButton = MakeButton(LOCTEXT("PauseMenu", "Main menu"), Column);
 	QuitButton = MakeButton(LOCTEXT("Quit", "Quit to desktop"), Column);
@@ -419,6 +455,7 @@ void UNoirPauseWidget::NativeOnInitialized()
 	Super::NativeOnInitialized();
 	SetIsFocusable(true);
 	if (ResumeButton) ResumeButton->OnClicked.AddUniqueDynamic(this, &UNoirPauseWidget::HandleResume);
+	if (SettingsButton) SettingsButton->OnClicked.AddUniqueDynamic(this, &UNoirPauseWidget::HandleSettings);
 	if (RestartButton) RestartButton->OnClicked.AddUniqueDynamic(this, &UNoirPauseWidget::HandleRestart);
 	if (MenuButton) MenuButton->OnClicked.AddUniqueDynamic(this, &UNoirPauseWidget::HandleMenu);
 	if (QuitButton) QuitButton->OnClicked.AddUniqueDynamic(this, &UNoirPauseWidget::HandleQuit);
@@ -427,7 +464,7 @@ void UNoirPauseWidget::NativeOnInitialized()
 FReply UNoirPauseWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
 {
 	const ANoirPlayerController* PC = GetNoirController();
-	if (PC && PC->PauseKeys.Contains(InKeyEvent.GetKey()))
+	if (PC && (PC->PauseKeys.Contains(InKeyEvent.GetKey()) || InKeyEvent.GetKey() == EKeys::Gamepad_FaceButton_Right))
 	{
 		HandleResume();
 		return FReply::Handled();
@@ -435,9 +472,19 @@ FReply UNoirPauseWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKey
 	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
 }
 
+FReply UNoirPauseWidget::NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event)
+{
+	return Navigate(Event, {ResumeButton, SettingsButton, RestartButton, MenuButton, QuitButton});
+}
+
 void UNoirPauseWidget::HandleResume()
 {
 	if (ANoirPlayerController* PC = GetNoirController()) PC->SetMenuPaused(false);
+}
+
+void UNoirPauseWidget::HandleSettings()
+{
+	UNoirSettingsWidget::Open(SettingsButton);
 }
 
 void UNoirPauseWidget::HandleRestart()
@@ -460,27 +507,22 @@ void UNoirPauseWidget::HandleQuit()
 void UNoirTutorialWidget::BuildDefaultLayout()
 {
 	UCanvasPanel* Root = MakeRootCanvas();
-	UVerticalBox* Column = MakeCentredColumn(Root, 0.55f);
-	TitleText = MakeText(FText::GetEmpty(), 44, NoirRed);
-	AddToColumn(Column, TitleText, 16.f);
-	BodyText = MakeText(FText::GetEmpty(), 28);
-	BodyText->SetAutoWrapText(true); // card tips are long sentences
-	USizeBox* BodyBox = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("BodyBox"));
-	BodyBox->SetWidthOverride(900.f);
-	BodyBox->AddChild(BodyText);
-	AddToColumn(Column, BodyBox, 28.f);
-	ContinueButton = MakeButton(LOCTEXT("TipContinue", "Continue"), Column);
-}
-
-void UNoirTutorialWidget::NativeOnInitialized()
-{
-	Super::NativeOnInitialized();
-	SetIsFocusable(true);
-	if (ContinueButton) ContinueButton->OnClicked.AddUniqueDynamic(this, &UNoirTutorialWidget::HandleContinue);
+	auto* Banner = WidgetTree->ConstructWidget<UBorder>();
+	Banner->SetBrushColor(FLinearColor(0.f, 0.f, 0.f, 0.85f));
+	Banner->SetPadding(FMargin(18.f, 8.f));
+	auto* Column = WidgetTree->ConstructWidget<UVerticalBox>();
+	Banner->AddChild(Column);
+	AddAnchored(Root, Banner, FVector2D(0.5, 1), FVector2D(0, -84));
+	TitleText = MakeText(FText::GetEmpty(), 21, NoirRed);
+	Column->AddChildToVerticalBox(TitleText);
+	BodyText = MakeText(FText::GetEmpty(), 18);
+	BodyText->SetWrapTextAt(760.f);
+	Column->AddChildToVerticalBox(BodyText);
 }
 
 void UNoirTutorialWidget::SetTip(const FText& Title, const FText& Body)
 {
+	if (ContinueButton) ContinueButton->SetVisibility(ESlateVisibility::Collapsed);
 	if (TitleText)
 	{
 		TitleText->SetText(Title);
@@ -489,20 +531,5 @@ void UNoirTutorialWidget::SetTip(const FText& Title, const FText& Body)
 	if (BodyText) BodyText->SetText(Body);
 }
 
-FReply UNoirTutorialWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
-{
-	const FKey Key = InKeyEvent.GetKey();
-	if (Key == EKeys::Enter || Key == EKeys::SpaceBar || Key == EKeys::Gamepad_FaceButton_Bottom)
-	{
-		HandleContinue();
-		return FReply::Handled();
-	}
-	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
-}
-
-void UNoirTutorialWidget::HandleContinue()
-{
-	if (ANoirPlayerController* PC = GetNoirController()) PC->HideTutorial();
-}
 
 #undef LOCTEXT_NAMESPACE
