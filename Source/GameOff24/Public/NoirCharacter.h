@@ -124,6 +124,9 @@ private:
 	void AttackReleased();
 	void AbilityPressed();
 	void Swap(const FInputActionValue& Value);
+	void SwapNext();
+	void SwapPrevious();
+	void UpdateGamepad(float DeltaSeconds);
 
 	UFUNCTION()
 	void HandleDied(AActor* Killer);

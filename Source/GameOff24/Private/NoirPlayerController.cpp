@@ -9,6 +9,8 @@
 #include "NoirProgressSubsystem.h"
 #include "NoirMenuWidgets.h"
 #include "NoirWidgets.h"
+#include "NoirPlaySettings.h"
+#include "Components/Button.h"
 
 ANoirPlayerController::ANoirPlayerController()
 {
@@ -32,6 +34,7 @@ void ANoirPlayerController::BeginPlay()
 	}
 
 	// Finish the side swipe started in the menu (on top of everything added below).
+	if (auto* Settings = UNoirUserSettings::Get()) Settings->ApplyVolume(GetWorld());
 	UNoirScreenWipeWidget::PlayRevealIfPending(this);
 	SetUIMode(false, nullptr);
 	if (DamageVignetteClass)
@@ -78,7 +81,7 @@ void ANoirPlayerController::SetupInputComponent()
 
 void ANoirPlayerController::HandleAnyKey(FKey Key)
 {
-	if (bMenuPaused || bTutorialShowing || PauseKeys.Contains(Key) || RestartKeys.Contains(Key))
+	if (bMenuPaused || bTutorialShowing || Key.IsAnalog() || PauseKeys.Contains(Key) || RestartKeys.Contains(Key))
 	{
 		return;
 	}
@@ -159,6 +162,7 @@ void ANoirPlayerController::HandleLevelCompleted(const FNoirLevelResult& Result)
 		LevelCompleteWidget->SetResult(Result);
 		LevelCompleteWidget->AddToViewport(20);
 		SetUIMode(true, LevelCompleteWidget);
+		if (LevelCompleteWidget->NextButton) LevelCompleteWidget->NextButton->SetKeyboardFocus();
 	}
 }
 
@@ -197,6 +201,7 @@ void ANoirPlayerController::SetMenuPaused(bool bPaused)
 			PauseWidget->AddToViewport(30);
 		}
 		SetUIMode(true, PauseWidget);
+		if (PauseWidget && PauseWidget->ResumeButton) PauseWidget->ResumeButton->SetKeyboardFocus();
 	}
 	else
 	{
@@ -229,6 +234,7 @@ bool ANoirPlayerController::ShowTutorial(const FText& Title, const FText& Body)
 	TutorialWidget->SetTip(Title, Body);
 	TutorialWidget->AddToViewport(25);
 	SetUIMode(true, TutorialWidget);
+	if (TutorialWidget->ContinueButton) TutorialWidget->ContinueButton->SetKeyboardFocus();
 	return true;
 }
 
@@ -319,10 +325,15 @@ void ANoirMenuPlayerController::BeginPlay()
 		return;
 	}
 	MenuWidget->AddToViewport();
+	if (auto* Settings = UNoirUserSettings::Get()) Settings->ApplyVolume(GetWorld());
 	SetShowMouseCursor(true);
 	FInputModeUIOnly Mode;
 	Mode.SetWidgetToFocus(MenuWidget->TakeWidget());
 	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 	SetInputMode(Mode);
+	if (auto* Main = Cast<UNoirMainMenuWidget>(MenuWidget))
+	{
+		if (Main->PlayButton) Main->PlayButton->SetKeyboardFocus();
+	}
 	UNoirScreenWipeWidget::PlayRevealIfPending(this);
 }

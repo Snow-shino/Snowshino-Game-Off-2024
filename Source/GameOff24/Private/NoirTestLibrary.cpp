@@ -8,6 +8,7 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
+#include "InputCoreTypes.h"
 #include "HAL/FileManager.h"
 #include "ImageUtils.h"
 #include "Misc/FileHelper.h"
@@ -53,6 +54,23 @@ FIntPoint UNoirTestLibrary::SaveViewportWithUI(const UObject* WorldContext, cons
 		return FIntPoint::ZeroValue;
 	}
 	return FIntPoint(Size.X, Size.Y);
+}
+
+bool UNoirTestLibrary::TestGamepadKey(FName KeyName, float Value)
+{
+#if WITH_EDITOR
+	const FKey Key(KeyName);
+	if (!Key.IsGamepadKey() || !FSlateApplication::IsInitialized()) return false;
+	auto& Slate = FSlateApplication::Get();
+	if (Key.IsAnalog())
+	{
+		return Slate.ProcessAnalogInputEvent(FAnalogInputEvent(Key, FModifierKeysState(), 0u, false, 0, 0, Value));
+	}
+	const FKeyEvent Event(Key, FModifierKeysState(), 0u, false, 0, 0);
+	return Value > 0.f ? Slate.ProcessKeyDownEvent(Event) : Slate.ProcessKeyUpEvent(Event);
+#else
+	return false;
+#endif
 }
 
 bool UNoirTestLibrary::StartPlayInNewWindow(int32 Width, int32 Height)

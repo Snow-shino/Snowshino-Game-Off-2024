@@ -41,6 +41,7 @@ protected:
 	/** Centred column on a dimmed background (menus). */
 	UVerticalBox* MakeCentredColumn(UCanvasPanel* Root, float DimAlpha);
 	void AddAnchored(UCanvasPanel* Root, class UWidget* Child, const FVector2D& Anchor, const FVector2D& Offset);
+	FReply Navigate(const FKeyEvent& Event, const TArray<UButton*>& Buttons);
 };
 
 /** Always-on run HUD: timer, enemies left, card + ammo, clues, crosshair, messages. */
@@ -133,6 +134,9 @@ private:
 	UFUNCTION() void HandleMenu();
 
 	FNoirLevelResult Result;
+
+protected:
+	virtual FReply NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event) override;
 };
 
 /** Pause menu. */
@@ -146,17 +150,20 @@ public:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> RestartButton;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> MenuButton;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> QuitButton;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> SettingsButton;
 
 protected:
 	virtual void BuildDefaultLayout() override;
 	virtual void NativeOnInitialized() override;
 	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
+	virtual FReply NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event) override;
 
 private:
 	UFUNCTION() void HandleResume();
 	UFUNCTION() void HandleRestart();
 	UFUNCTION() void HandleMenu();
 	UFUNCTION() void HandleQuit();
+	UFUNCTION() void HandleSettings();
 };
 
 /** Tutorial tip over the paused game (ANoirTutorialTrigger, tutorial card pickups). Continue / Enter / Space closes it. */
