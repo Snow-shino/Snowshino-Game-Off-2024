@@ -60,3 +60,8 @@ Enemy types: [enemies.md](enemies.md) (2026-12-05 log).
 - Nobody has played these with mouse and keyboard; gap lengths are from the movement numbers, not from feel. Expect to tune.
 - Taylor's set pieces that need a small Blueprint each (not in the greybox): the speakeasy stage collapsing mid-run, the train world scrolling past, the hotel hallway changing while you look away.
 - Suspects all use the gunman sprite (see cases.md).
+
+## Precinct art pass (Taylor, 2026-12-31)
+
+Reference: [modular precinct mockup](https://drive.google.com/file/d/1-ttAgkYAGPneOH87g-dw6PIlQ51UwD3O/view). L_2-0 uses the existing layout as the gameplay owner. The precinct builder adds a stepped tower, black canopy, colonnade, flooded streets and ink details with flat materials in /Game/Levels/Ch2. Keep the wall-run lane and pickups clear, retain the two drawer landings, and avoid new collision or changes to the other levels. Rebuild only tagged scenery. Verify in fresh PIE from the spawn, wall run, vault and finish, including screenshots and case completion.
+UE 5.8 editor build PASS. Rebuild and fresh PIE PASS 12/12. [13 in-game views](https://drive.google.com/file/d/1GrLTl94QOblpXWGhmxXzCMmStp3V6R-S/view). The existing case and route remain playable in the scripted test. The test uses flight and direct damage, so hand-play and wall-run feel are NOT RUN. The flood reads dark and the vault and exit still have broad white surfaces.

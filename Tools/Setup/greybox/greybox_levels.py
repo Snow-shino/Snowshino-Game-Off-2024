@@ -147,6 +147,8 @@ def precinct_below():
         [_suspect("sully", "Sully Banks", "E0362B", ["horns", "tail"]),
          _suspect("vera", "Vera Kline", "1FB5A8", ["wings", "tail"]),
          _suspect("hatch", "Hatchet Hal", "E8C21A", ["horns", "hooves"])])
+    from precinct_art import dress
+    dress(L)
     return L
 
 
