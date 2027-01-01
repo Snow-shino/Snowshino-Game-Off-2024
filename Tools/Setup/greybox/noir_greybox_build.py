@@ -193,7 +193,43 @@ def open_or_create_map(level):
     return path
 
 
+def precinct_materials():
+    """Separate flat surfaces from the shared grid used by the other maps."""
+    directory = "/Game/Levels/Ch2"
+    path = directory + "/M_Precinct"
+    base = eal.load_asset(path) if eal.does_asset_exist(path) else None
+    if not base:
+        base = tools.create_asset("M_Precinct", directory, unreal.Material, unreal.MaterialFactoryNew())
+        for i, (name, prop) in enumerate((("Ink", unreal.MaterialProperty.MP_BASE_COLOR),
+                                           ("Roughness", unreal.MaterialProperty.MP_ROUGHNESS),
+                                           ("Metallic", unreal.MaterialProperty.MP_METALLIC))):
+            cls = unreal.MaterialExpressionVectorParameter if i == 0 else unreal.MaterialExpressionScalarParameter
+            node = mel.create_material_expression(base, cls, -360, i * 160)
+            node.set_editor_property("parameter_name", name)
+            node.set_editor_property("default_value", lc((1, 1, 1)) if i == 0 else float(i == 1))
+            mel.connect_material_property(node, "", prop)
+        mel.recompile_material(base)
+        eal.save_loaded_asset(base)
+    result = {}
+    for name, value, rough, metal in (("Paper", .96, .88, 0.), ("Ink", .002, .94, 0.), ("Flood", .06, .05, 1.)):
+        asset = "MI_Precinct" + name
+        path = directory + "/" + asset
+        mi = eal.load_asset(path) if eal.does_asset_exist(path) else tools.create_asset(
+            asset, directory, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        mel.set_material_instance_parent(mi, base)
+        mel.set_material_instance_vector_parameter_value(mi, "Ink", lc((value, value, value)))
+        mel.set_material_instance_scalar_parameter_value(mi, "Roughness", rough)
+        mel.set_material_instance_scalar_parameter_value(mi, "Metallic", metal)
+        mel.update_material_instance(mi)
+        eal.save_loaded_asset(mi)
+        result[name] = mi
+    for kind in ("finish", "wallrun"):
+        result[kind] = eal.load_asset(MAT_DIR + "/MI_GB_" + kind.capitalize())
+    return result
+
+
 def tagged(actor, label, folder):
+    actor.modify()
     actor.set_actor_label(label)
     actor.set_folder_path("Greybox/" + folder)
     actor.tags = [TAG]
@@ -206,7 +242,11 @@ def spawn_box(b, mis, cube):
     comp = a.static_mesh_component
     comp.set_editor_property("mobility", unreal.ComponentMobility.STATIC)
     comp.set_static_mesh(cube)
-    comp.set_material(0, mis[kind])
+    if "Paper" in mis and kind not in ("finish", "wallrun"):
+        surface = "Flood" if kind == "water" else "Ink" if b.get("ink", kind in ("cover", "beam")) else "Paper"
+        comp.set_material(0, mis[surface])
+    else:
+        comp.set_material(0, mis[kind])
     sx, sy, sz = b["size"]
     a.set_actor_scale3d(unreal.Vector(sx, sy, sz))  # engine cube is 1 m
     if not greybox_layout.KINDS[kind][0]:
@@ -273,18 +313,19 @@ def build_level(level, mis):
         p("LAYOUT PROBLEMS", level.id, problems)
     path = open_or_create_map(level)
     world = ues.get_editor_world()
+    if world.get_path_name().split(".")[0] != path:
+        raise RuntimeError("Wrong level loaded: " + world.get_path_name())
+    actors = eas.get_all_level_actors()
+    old = [a for a in actors if TAG in [str(t) for t in a.tags]]
+    if any(isinstance(a, unreal.PlayerStart) and a not in old for a in actors):
+        raise RuntimeError("Preserving untagged PlayerStart in " + path)
     ws = world.get_world_settings()
+    ws.modify()
     ws.set_editor_property("default_game_mode", unreal.NoirGameMode.static_class())
     ws.set_editor_property("kill_z", level.kill_z * 100.0)
 
-    old = [a for a in eas.get_all_level_actors() if TAG in [str(t) for t in a.tags]]
     for a in old:
         eas.destroy_actor(a)
-    # Older PlayerStarts (the template's was removed with the rest) would win over ours.
-    for a in eas.get_all_level_actors():
-        if isinstance(a, unreal.PlayerStart):
-            p("  removing untagged PlayerStart", a.get_actor_label())
-            eas.destroy_actor(a)
     p("level", level.id, "removed", len(old), "old greybox actors")
 
     cube = eal.load_asset(CUBE)
@@ -351,7 +392,8 @@ def build_level(level, mis):
     if level.case:
         write_case(level, suspect_names)
 
-    les.save_current_level()
+    if not les.save_current_level():
+        raise RuntimeError("Save failed: " + path)
     p("  saved", path, "boxes", len(level.boxes), "enemies", len(level.enemies), "cards", len(level.cards),
       "clues", len(level.clues), "tips", len(level.tips))
 
@@ -359,10 +401,10 @@ def build_level(level, mis):
 def main():
     ids = [a for a in sys.argv[1:] if a.startswith("L_")] or list(greybox_levels.LEVELS)
     p("building", ids)
-    mis = ensure_materials()
+    mis = ensure_materials() if any(lid != "L_2-0" for lid in ids) else None
     for lid in ids:
         try:
-            build_level(greybox_levels.build(lid), mis)
+            build_level(greybox_levels.build(lid), precinct_materials() if lid == "L_2-0" else mis)
         except Exception:
             p("EXCEPTION", lid, traceback.format_exc())
     p("DONE")
