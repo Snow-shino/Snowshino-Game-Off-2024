@@ -78,3 +78,8 @@ Every case's closed line gives the detective one more piece of their own murder 
 ## Log
 ### 2026-12-05: Taylor chose "change the killer each run"
 ### 2026-12-05: prototype source, test map setup and PIE test written (Claude)
+## Flow pass, 2027-01-01
+
+Taylor requested uninterrupted routes. Astra's change lets runners pass through cleared suspects. Their visibility collision remains active for shots and the existing wrong-kill penalty. Verify the case test and the Roll Call approach with both clues.
+
+PASS L_CaseTest PIE 18/18, including the cold-case penalty. The Roll Call traversal script uses direct damage within 11 m to isolate movement from aim. It checks both clues, the closed outcome and the finish gate.

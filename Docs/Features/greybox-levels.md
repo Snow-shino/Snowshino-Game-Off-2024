@@ -71,3 +71,23 @@ Enemy types: [enemies.md](enemies.md) (2026-12-05 log).
 
 Reference: [modular precinct mockup](https://drive.google.com/file/d/1-ttAgkYAGPneOH87g-dw6PIlQ51UwD3O/view). L_2-0 uses the existing layout as the gameplay owner. The precinct builder adds a stepped tower, black canopy, colonnade, flooded streets and ink details with flat materials in /Game/Levels/Ch2. Keep the wall-run lane and pickups clear, retain the two drawer landings, and avoid new collision or changes to the other levels. Rebuild only tagged scenery. Verify in fresh PIE from the spawn, wall run, vault and finish, including screenshots and case completion.
 UE 5.8 editor build PASS. Rebuild and fresh PIE PASS 12/12. [13 in-game views](https://drive.google.com/file/d/1GrLTl94QOblpXWGhmxXzCMmStp3V6R-S/view). The existing case and route remain playable in the scripted test. The test uses flight and direct damage, so hand-play and wall-run feel are NOT RUN. The flood reads dark and the vault and exit still have broad white surfaces.
+
+## Flow pass, 2027-01-01
+
+Taylor requested faster, smoother routes. Astra's layout changes target First Night and Roll Call only. Use the existing greybox builders, preserve hand art and verify the card-free line, the gallery and the blade cut. Test from spawn with movement input and capture the approach, turns and exit. Keep case resolution and scoring with the game mode.
+
+First Night extends the wall approach from 4 to 8 m and the recovery platform from 6 to 12 m. The first wall is 1.1 m off center. The second pair overlaps by 2 m. The original landing left a fast player airborne at the second takeoff. The longer platform gives the player time to land and jump again.
+
+Roll Call places both clues on the descent from the cabinet wall, before the route splits. The second clue leads the first suspect by 11.7 m, about 1.3 s at running speed. The suspects are staggered 2 m apart along the route. The slide now opens into a diagonal turn with a sightline into the vault. The side walkway and floating desks form the base route. The upper cut uses the revolver and the blade dash.
+
+**Verification** UE 5.8 editor build, static checks and both map rebuilds PASS. The standalone tests use simulated controller input from spawn, a fixed 60 fps, invulnerability and proximity damage. They check the real exit and case result. Times are traversal measurements, not rank targets. [29 gameplay screenshots](https://drive.google.com/file/d/1wpbWyQ4RUPXCNj5dSsHi3KOSP1SfbKcm/view?usp=drivesdk).
+
+| Route | Reached second clue | Vault | Finish | Result |
+|---|---:|---:|---:|---|
+| First Night | — | — | 8.22 s | PASS, slide, wall runs and exit |
+| Roll Call, walkway and desks | 5.47 s | 10.22 s | 13.78 s | PASS, both clues and closed case |
+| Roll Call, revolver and blade | 5.47 s | 9.98 s | 12.20 s | PASS, both clues and closed case |
+
+The shortcut saved 1.58 s. The test sampled 34 m/s during the dash. The scripted turn still drops to 9 m/s in the vault. Physical controller feel, unaided combat, alternate frame rates and other levels NOT RUN. The saved test uses direct damage to isolate movement. The editor's experimental toolset startup reported missing PythonTestRunner in standalone. The game scripts completed independently.
+
+Reproduce with `Tools/Tests/noir_flow_test.py` on /Game/Levels/ChT/L_T-1 and /Game/Levels/Ch2/L_2-0. Run each with -game -nosound -benchmark -fps=60, a separate -userdir and -ExecCmds="py <absolute script path>". Append fast inside the command for the shortcut. See Saved/Tests/Flow/results.txt under each userdir. Evidence directories under Saved/AstraQA are Intake5, Base4, Fast2, FlowCase and FlowAuto.

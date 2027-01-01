@@ -226,7 +226,11 @@ void ANoirCharacter::UpdateGamepad(float DeltaSeconds)
 	if (MoveAxis.IsNearlyZero(0.15f) && LookAxis.IsNearlyZero(0.15f)) return;
 	if (GM->GetPhase() == ENoirRunPhase::WaitingToStart) GM->StartRun();
 	if (GM->GetPhase() != ENoirRunPhase::Running) return;
-	if (!MoveAxis.IsNearlyZero(0.15f)) Move(FInputActionValue(MoveAxis));
+	if (!MoveAxis.IsNearlyZero(0.15f))
+	{
+		const double Strength = FMath::Clamp((MoveAxis.Size() - 0.15) / 0.85, 0.0, 1.0);
+		Move(FInputActionValue(MoveAxis.GetSafeNormal() * Strength));
+	}
 	if (!LookAxis.IsNearlyZero(0.15f))
 	{
 		const auto* Settings = UNoirUserSettings::Get();

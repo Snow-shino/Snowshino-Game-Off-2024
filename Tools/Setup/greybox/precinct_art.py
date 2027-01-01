@@ -72,7 +72,11 @@ def dress(level):
     for pos in (51, 54, 57):
         column("WalkColumn"+str(pos), pos, -6.35, 0, 5.6)
     # Frame the right turn with a tall opening and a contrasting rear wall.
-    piece("TurnPanel", 92.46, 92.5, -2.8, 2.8, 0, 4.5, True)
+    level.x = 86.5
+    level.turn(45)
+    piece("TurnPanel", -4.2, 4.2, -4.24, -4.22, 0, 4.5, True)
+    level.turn(-45)
+    level.x = 0
     for side in (-1, 1):
         column("VaultPier"+str(side), 86.5+side*5.3, 4, -2, 5)
         piece("VaultEdge"+str(side), 86.5+side*5.94, 86.5+side*6, 3, 19, -2.55, -2.05, True)

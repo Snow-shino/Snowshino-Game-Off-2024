@@ -324,6 +324,9 @@ void ANoirEnemy::SetupAsSuspect(const FText& Name, const FText& TraitsLine, cons
 void ANoirEnemy::SetSuspectState(ENoirSuspectState NewState, bool bShootBack)
 {
 	SuspectState = NewState;
+	// Cleared witnesses still take hits, but shouldn't stop a runner mid-route.
+	Capsule->SetCollisionResponseToChannel(ECC_Pawn,
+		NewState == ENoirSuspectState::Cleared ? ECR_Ignore : ECR_Block);
 	bHoldFire = NewState == ENoirSuspectState::Suspect || NewState == ENoirSuspectState::Cleared
 		|| (NewState == ENoirSuspectState::Exposed && !bShootBack);
 
