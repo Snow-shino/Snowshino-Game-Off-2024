@@ -126,8 +126,14 @@ public:
 protected:
 	virtual void BuildDefaultLayout() override;
 	virtual void NativeOnInitialized() override;
+	virtual void NativeTick(const FGeometry& Geometry, float DeltaSeconds) override;
 
 private:
+	UPROPERTY() TObjectPtr<UWidget> Stamp;
+	UPROPERTY() TObjectPtr<UTextBlock> CulpritText;
+	UPROPERTY() TObjectPtr<UTextBlock> TargetText;
+	float StampTime = 0.f;
+
 	UFUNCTION() void HandleNext();
 	UFUNCTION() void HandleRestart();
 	UFUNCTION() void HandleMenu();
