@@ -230,10 +230,15 @@ void ANoirCharacter::UpdateGamepad(float DeltaSeconds)
 	if (!LookAxis.IsNearlyZero(0.15f))
 	{
 		const auto* Settings = UNoirUserSettings::Get();
-		const float Scale = Settings ? Settings->StickSensitivity / 100.f : 1.f;
-		const float Rate = 150.f * Scale * DeltaSeconds;
-		AddControllerYawInput(LookAxis.X * Rate);
-		AddControllerPitchInput(LookAxis.Y * Rate * (Settings && Settings->bInvertY ? -1.f : 1.f));
+		const float Scale = Settings ? Settings->StickSensitivity / 100.f : 0.5f;
+		const double Magnitude = FMath::Clamp((LookAxis.Size() - 0.15) / 0.85, 0.0, 1.0);
+		const FVector2D Turn = LookAxis.GetSafeNormal() * (180.0 * Scale * DeltaSeconds * FMath::Square(Magnitude));
+		// Stick input is in degrees per second, independent of legacy mouse input scales.
+		FRotator Rotation = PC->GetControlRotation();
+		Rotation.Yaw += Turn.X;
+		Rotation.Pitch = FMath::Clamp(FRotator::NormalizeAxis(Rotation.Pitch)
+			+ Turn.Y * (Settings && Settings->bInvertY ? -1.0 : 1.0), -89.0, 89.0);
+		PC->SetControlRotation(Rotation);
 	}
 }
 
@@ -272,10 +277,16 @@ void ANoirCharacter::Swap(const FInputActionValue& Value)
 
 void ANoirCharacter::Jump()
 {
+	BufferedJumpUntil = -1.0;
 	UNoirMovementComponent* Move = GetNoirMovement();
 	if (Move && Move->TryWallJump(GetControlRotation().Vector()))
 	{
 		bJumpedSinceGrounded = true;
+		return;
+	}
+	if (Move && Move->IsFalling() && !CanJump())
+	{
+		BufferedJumpUntil = GetWorld()->GetTimeSeconds() + 0.12;
 		return;
 	}
 	Super::Jump();
@@ -319,6 +330,10 @@ void ANoirCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	UpdateGamepad(DeltaSeconds);
+	if (BufferedJumpUntil >= GetWorld()->GetTimeSeconds() && GetCharacterMovement()->IsMovingOnGround())
+	{
+		Jump();
+	}
 
 	const UNoirMovementComponent* Move = GetNoirMovement();
 	if (!Move)

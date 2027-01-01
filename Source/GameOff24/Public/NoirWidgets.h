@@ -166,7 +166,7 @@ private:
 	UFUNCTION() void HandleSettings();
 };
 
-/** Tutorial tip over the paused game (ANoirTutorialTrigger, tutorial card pickups). Continue / Enter / Space closes it. */
+/** Timed, non-interactive tip for tutorial triggers and card pickups. */
 UCLASS()
 class GAMEOFF24_API UNoirTutorialWidget : public UNoirWidget
 {
@@ -181,11 +181,6 @@ public:
 
 protected:
 	virtual void BuildDefaultLayout() override;
-	virtual void NativeOnInitialized() override;
-	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
-
-private:
-	UFUNCTION() void HandleContinue();
 };
 
 // Main menu, level select and the screen wipe: NoirMenuWidgets.h.

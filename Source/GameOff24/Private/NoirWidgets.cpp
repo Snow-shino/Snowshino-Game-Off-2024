@@ -507,27 +507,22 @@ void UNoirPauseWidget::HandleQuit()
 void UNoirTutorialWidget::BuildDefaultLayout()
 {
 	UCanvasPanel* Root = MakeRootCanvas();
-	UVerticalBox* Column = MakeCentredColumn(Root, 0.55f);
-	TitleText = MakeText(FText::GetEmpty(), 44, NoirRed);
-	AddToColumn(Column, TitleText, 16.f);
-	BodyText = MakeText(FText::GetEmpty(), 28);
-	BodyText->SetAutoWrapText(true); // card tips are long sentences
-	USizeBox* BodyBox = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("BodyBox"));
-	BodyBox->SetWidthOverride(900.f);
-	BodyBox->AddChild(BodyText);
-	AddToColumn(Column, BodyBox, 28.f);
-	ContinueButton = MakeButton(LOCTEXT("TipContinue", "Continue"), Column);
-}
-
-void UNoirTutorialWidget::NativeOnInitialized()
-{
-	Super::NativeOnInitialized();
-	SetIsFocusable(true);
-	if (ContinueButton) ContinueButton->OnClicked.AddUniqueDynamic(this, &UNoirTutorialWidget::HandleContinue);
+	auto* Banner = WidgetTree->ConstructWidget<UBorder>();
+	Banner->SetBrushColor(FLinearColor(0.f, 0.f, 0.f, 0.85f));
+	Banner->SetPadding(FMargin(18.f, 8.f));
+	auto* Column = WidgetTree->ConstructWidget<UVerticalBox>();
+	Banner->AddChild(Column);
+	AddAnchored(Root, Banner, FVector2D(0.5, 1), FVector2D(0, -84));
+	TitleText = MakeText(FText::GetEmpty(), 21, NoirRed);
+	Column->AddChildToVerticalBox(TitleText);
+	BodyText = MakeText(FText::GetEmpty(), 18);
+	BodyText->SetWrapTextAt(760.f);
+	Column->AddChildToVerticalBox(BodyText);
 }
 
 void UNoirTutorialWidget::SetTip(const FText& Title, const FText& Body)
 {
+	if (ContinueButton) ContinueButton->SetVisibility(ESlateVisibility::Collapsed);
 	if (TitleText)
 	{
 		TitleText->SetText(Title);
@@ -536,20 +531,5 @@ void UNoirTutorialWidget::SetTip(const FText& Title, const FText& Body)
 	if (BodyText) BodyText->SetText(Body);
 }
 
-FReply UNoirTutorialWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
-{
-	const FKey Key = InKeyEvent.GetKey();
-	if (Key == EKeys::Enter || Key == EKeys::SpaceBar || Key == EKeys::Gamepad_FaceButton_Bottom || Key == EKeys::Gamepad_FaceButton_Right)
-	{
-		HandleContinue();
-		return FReply::Handled();
-	}
-	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
-}
-
-void UNoirTutorialWidget::HandleContinue()
-{
-	if (ANoirPlayerController* PC = GetNoirController()) PC->HideTutorial();
-}
 
 #undef LOCTEXT_NAMESPACE

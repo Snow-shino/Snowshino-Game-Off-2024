@@ -81,7 +81,7 @@ void ANoirPlayerController::SetupInputComponent()
 
 void ANoirPlayerController::HandleAnyKey(FKey Key)
 {
-	if (bMenuPaused || bTutorialShowing || Key.IsAnalog() || PauseKeys.Contains(Key) || RestartKeys.Contains(Key))
+	if (bMenuPaused || Key.IsAnalog() || PauseKeys.Contains(Key) || RestartKeys.Contains(Key))
 	{
 		return;
 	}
@@ -96,18 +96,13 @@ void ANoirPlayerController::HandleAnyKey(FKey Key)
 
 void ANoirPlayerController::HandlePauseKey()
 {
-	if (bTutorialShowing)
-	{
-		HideTutorial(); // Esc closes the tip instead of opening the pause menu over it
-		return;
-	}
 	TogglePause();
 }
 
 void ANoirPlayerController::HandleRestartKey()
 {
 	const ANoirGameMode* GM = ANoirGameMode::Get(this);
-	if (!bMenuPaused && !bTutorialShowing && (!GM || GM->GetPhase() != ENoirRunPhase::Completed))
+	if (!bMenuPaused && (!GM || GM->GetPhase() != ENoirRunPhase::Completed))
 	{
 		RestartRun();
 	}
@@ -178,11 +173,12 @@ void ANoirPlayerController::SetMenuPaused(bool bPaused)
 	{
 		return; // the complete screen has its own buttons; death restarts by itself
 	}
-	if (bPaused == bMenuPaused || (bPaused && bTutorialShowing))
+	if (bPaused == bMenuPaused)
 	{
 		return;
 	}
 	bMenuPaused = bPaused;
+	if (bPaused) HideTutorial();
 	SetPause(bPaused);
 	if (HUDWidget)
 	{
@@ -216,7 +212,7 @@ void ANoirPlayerController::SetMenuPaused(bool bPaused)
 bool ANoirPlayerController::ShowTutorial(const FText& Title, const FText& Body)
 {
 	const ANoirGameMode* GM = ANoirGameMode::Get(this);
-	if (bMenuPaused || bTutorialShowing || !TutorialWidgetClass
+	if (bMenuPaused || !TutorialWidgetClass
 		|| (GM && (GM->GetPhase() == ENoirRunPhase::Completed || GM->GetPhase() == ENoirRunPhase::Failed)))
 	{
 		return false;
@@ -229,12 +225,11 @@ bool ANoirPlayerController::ShowTutorial(const FText& Title, const FText& Body)
 			return false;
 		}
 	}
-	bTutorialShowing = true;
-	SetPause(true); // game time stops, so the run timer does too
 	TutorialWidget->SetTip(Title, Body);
-	TutorialWidget->AddToViewport(25);
-	SetUIMode(true, TutorialWidget);
-	if (TutorialWidget->ContinueButton) TutorialWidget->ContinueButton->SetKeyboardFocus();
+	TutorialWidget->SetVisibility(ESlateVisibility::HitTestInvisible);
+	if (!bTutorialShowing) TutorialWidget->AddToViewport(25);
+	bTutorialShowing = true;
+	GetWorldTimerManager().SetTimer(TutorialTimer, this, &ANoirPlayerController::HideTutorial, 4.f, false);
 	return true;
 }
 
@@ -245,12 +240,11 @@ void ANoirPlayerController::HideTutorial()
 		return;
 	}
 	bTutorialShowing = false;
+	GetWorldTimerManager().ClearTimer(TutorialTimer);
 	if (TutorialWidget)
 	{
 		TutorialWidget->RemoveFromParent();
 	}
-	SetPause(false);
-	SetUIMode(false, nullptr);
 }
 
 void ANoirPlayerController::SetUIMode(bool bUI, UUserWidget* Focus)

@@ -143,5 +143,6 @@ private:
 	float SmoothFOV = 0.f;
 
 	bool bJumpedSinceGrounded = false;
+	double BufferedJumpUntil = -1.0;
 	float CurrentRoll = 0.f;
 };

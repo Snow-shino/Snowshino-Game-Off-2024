@@ -85,7 +85,7 @@ void UNoirSettingsWidget::BuildDefaultLayout()
 	Values[Resolution] = 0;
 	RefreshResolutions();
 	const int32 Current = Resolutions.IndexOfByKey(Settings->GetScreenResolution());
-	if (Current != INDEX_NONE) Values[Resolution] = Current;
+	if (Current != INDEX_NONE && Values[Mode] != EWindowMode::WindowedFullscreen) Values[Resolution] = Current;
 	Values[VSync] = Settings->IsVSyncEnabled();
 	Values[Limit] = FMath::Max(0, int32(TArrayView<const int32>(Caps).Find(FMath::RoundToInt(Settings->GetFrameRateLimit()))));
 	Values[Quality] = Settings->GetOverallScalabilityLevel();
@@ -103,9 +103,7 @@ void UNoirSettingsWidget::BuildDefaultLayout()
 		Row->OnClicked.AddDynamic(this, &UNoirSettingsWidget::ClickOption);
 		Rows.Add(Row);
 	}
-	ApplyButton = MakeButton(FText::FromString(TEXT("Apply")), Column);
 	BackButton = MakeButton(FText::FromString(TEXT("Back")), Column);
-	ApplyButton->OnClicked.AddDynamic(this, &UNoirSettingsWidget::Apply);
 	BackButton->OnClicked.AddDynamic(this, &UNoirSettingsWidget::Cancel);
 	Hint = MakeText(FText::FromString(TEXT("Left / Right to change    A / Enter to select    B / Esc to go back")), 15);
 	Column->AddChildToVerticalBox(Hint);
@@ -120,11 +118,22 @@ void UNoirSettingsWidget::RefreshResolutions()
 	const auto* Monitor = Monitors.IsValidIndex(Values[Display]) ? &Monitors[Values[Display]] : nullptr;
 	const FIntPoint Native = Monitor ? FIntPoint(Monitor->DisplayRect.Right - Monitor->DisplayRect.Left,
 		Monitor->DisplayRect.Bottom - Monitor->DisplayRect.Top) : UNoirUserSettings::Get()->GetDesktopResolution();
-	for (auto Size : { FIntPoint(1280,720), FIntPoint(1600,900), FIntPoint(1920,1080), FIntPoint(2560,1440), FIntPoint(3840,2160) })
+	FIntPoint LimitSize = Native;
+	if (Monitor && Values[Mode] == EWindowMode::Windowed)
 	{
-		if (Size.X <= Native.X && Size.Y <= Native.Y) Resolutions.Add(Size);
+		const auto& Work = Monitor->WorkArea;
+		LimitSize = FIntPoint(Work.Right - Work.Left, Work.Bottom - Work.Top);
 	}
-	Resolutions.AddUnique(Native.X > 0 && Native.Y > 0 ? Native : FIntPoint(1280,720));
+	for (auto Size : { FIntPoint(1280,720), FIntPoint(1600,900), FIntPoint(1920,1080), FIntPoint(1920,1200),
+		FIntPoint(2560,1080), FIntPoint(2560,1440), FIntPoint(2560,1600), FIntPoint(3440,1440),
+		FIntPoint(3840,1600), FIntPoint(3840,2160), FIntPoint(5120,1440), FIntPoint(5120,2160) })
+	{
+		if (Size.X <= LimitSize.X && Size.Y <= LimitSize.Y) Resolutions.Add(Size);
+	}
+	if (Values[Mode] != EWindowMode::Windowed || Resolutions.IsEmpty())
+	{
+		Resolutions.AddUnique(LimitSize.X > 0 && LimitSize.Y > 0 ? LimitSize : FIntPoint(1280,720));
+	}
 	Values[Resolution] = Resolutions.IndexOfByKey(Last);
 	if (Values[Resolution] == INDEX_NONE || Values[Mode] == EWindowMode::WindowedFullscreen)
 	{
@@ -146,14 +155,12 @@ void UNoirSettingsWidget::Refresh()
 	};
 	for (int32 I = 0; I < Count; ++I)
 	{
-		const bool Enabled = !ConfirmUntil && (I != Resolution || Values[Mode] != EWindowMode::WindowedFullscreen)
+		const bool Enabled = (I != Resolution || Values[Mode] != EWindowMode::WindowedFullscreen)
 			&& (I != Display || Monitors.Num() > 1);
 		Rows[I]->SetIsEnabled(Enabled);
 		auto* Text = CastChecked<UTextBlock>(Rows[I]->GetChildAt(0));
 		Text->SetText(FText::FromString(FString::Printf(TEXT("%s     %s"), Names[I], *Labels[I])));
 	}
-	CastChecked<UTextBlock>(ApplyButton->GetChildAt(0))->SetText(FText::FromString(ConfirmUntil ? TEXT("Keep changes") : TEXT("Apply")));
-	CastChecked<UTextBlock>(BackButton->GetChildAt(0))->SetText(FText::FromString(ConfirmUntil ? TEXT("Revert") : TEXT("Back")));
 }
 
 void UNoirSettingsWidget::ChangeOption(int32 Option, int32 Direction)
@@ -170,8 +177,40 @@ void UNoirSettingsWidget::ChangeOption(int32 Option, int32 Direction)
 	{
 		Value = (Value + Step + Sizes[Option]) % Sizes[Option];
 	}
-	if (Option == Mode || Option == Display) RefreshResolutions();
+	auto* Settings = UNoirUserSettings::Get();
+	if (!Settings) return;
+	if (Option == Mode || Option == Display)
+	{
+		Values[Resolution] = INDEX_NONE;
+		RefreshResolutions();
+	}
+	if (Option <= Resolution)
+	{
+		const int32 Target = Values[Display];
+		if (Monitors.IsValidIndex(Target)) Settings->SetDisplayProperties(Monitors[Target].ID, Target);
+		Settings->SetFullscreenMode(static_cast<EWindowMode::Type>(Values[Mode]));
+		Settings->SetScreenResolution(Resolutions[Values[Resolution]]);
+		Settings->ApplyResolutionSettings(false);
+		Settings->ConfirmVideoMode();
+	}
+	else if (Option <= Quality)
+	{
+		if (Option == VSync) Settings->SetVSyncEnabled(Value != 0);
+		if (Option == Limit) Settings->SetFrameRateLimit(Caps[Value]);
+		if (Option == Quality) Settings->SetOverallScalabilityLevel(Value);
+		Settings->ApplyNonResolutionSettings();
+	}
+	else if (Option == Volume)
+	{
+		Settings->Volume = Value;
+		Settings->ApplyVolume(GetWorld());
+	}
+	else if (Option == Mouse) Settings->MouseSensitivity = Value;
+	else if (Option == Stick) Settings->StickSensitivity = Value;
+	else if (Option == Invert) Settings->bInvertY = Value != 0;
+	Settings->SaveSettings();
 	Refresh();
+	Rows[Option]->SetKeyboardFocus();
 }
 
 void UNoirSettingsWidget::ClickOption()
@@ -205,7 +244,6 @@ FReply UNoirSettingsWidget::NativeOnPreviewKeyDown(const FGeometry& Geometry, co
 		return FReply::Handled();
 	}
 	TArray<UButton*> Buttons = ObjectPtrDecay(Rows);
-	Buttons.Add(ApplyButton);
 	Buttons.Add(BackButton);
 	const FReply Reply = Navigate(Event, Buttons);
 	if (Reply.IsEventHandled()) return Reply;
@@ -215,80 +253,16 @@ FReply UNoirSettingsWidget::NativeOnPreviewKeyDown(const FGeometry& Geometry, co
 void UNoirSettingsWidget::NativeTick(const FGeometry& Geometry, float DeltaSeconds)
 {
 	Super::NativeTick(Geometry, DeltaSeconds);
-	for (UButton* Row : Rows)
+	TArray<UButton*> Buttons = ObjectPtrDecay(Rows);
+	Buttons.Add(BackButton);
+	for (UButton* Row : Buttons)
 	{
 		Row->SetBackgroundColor(Row->HasKeyboardFocus() || Row->IsHovered() ? FLinearColor(0.8f,0.01f,0.02f) : FLinearColor(0.06f,0.06f,0.06f));
 	}
-	if (ConfirmUntil)
-	{
-		const double Remaining = ConfirmUntil - FPlatformTime::Seconds();
-		if (Remaining <= 0) { Cancel(); return; }
-		Hint->SetText(FText::FromString(FString::Printf(TEXT("Keep this display? Reverting in %d seconds"), FMath::CeilToInt(Remaining))));
-	}
-}
-
-void UNoirSettingsWidget::Apply()
-{
-	auto* Settings = UNoirUserSettings::Get();
-	if (!Settings) return;
-	if (!ConfirmUntil)
-	{
-		const int32 Target = Values[Display];
-		const FIntPoint Size = Resolutions[Values[Resolution]];
-		const auto WindowMode = static_cast<EWindowMode::Type>(Values[Mode]);
-		const bool bChanged = Settings->GetFullscreenMode() != WindowMode || Settings->GetScreenResolution() != Size
-			|| (Monitors.IsValidIndex(Target) && Settings->GetClosestMonitorIndex() != Target);
-		if (bChanged)
-		{
-			Settings->ConfirmVideoMode();
-			if (Monitors.IsValidIndex(Target)) Settings->SetDisplayProperties(Monitors[Target].ID, Target);
-			Settings->SetFullscreenMode(WindowMode);
-			Settings->SetScreenResolution(Size);
-			ConfirmUntil = FPlatformTime::Seconds() + 15.0;
-			Settings->ApplyResolutionSettings(false);
-			Refresh();
-			ApplyButton->SetKeyboardFocus();
-			return;
-		}
-	}
-	ConfirmUntil = 0;
-	Settings->ConfirmVideoMode();
-	Settings->SetVSyncEnabled(Values[VSync] != 0);
-	Settings->SetFrameRateLimit(Caps[Values[Limit]]);
-	if (Values[Quality] >= 0 && Values[Quality] != Settings->GetOverallScalabilityLevel())
-	{
-		Settings->SetOverallScalabilityLevel(Values[Quality]);
-	}
-	Settings->Volume = Values[Volume];
-	Settings->MouseSensitivity = Values[Mouse];
-	Settings->StickSensitivity = Values[Stick];
-	Settings->bInvertY = Values[Invert] != 0;
-	Settings->ApplyVolume(GetWorld());
-	Settings->ApplyNonResolutionSettings();
-	Settings->SaveSettings();
-	Close();
-}
-
-void UNoirSettingsWidget::RestoreDisplay()
-{
-	if (!ConfirmUntil) return;
-	ConfirmUntil = 0;
-	if (auto* Settings = UNoirUserSettings::Get())
-	{
-		Settings->RevertVideoMode();
-		Settings->ApplyResolutionSettings(false);
-	}
-}
-
-void UNoirSettingsWidget::NativeDestruct()
-{
-	RestoreDisplay();
-	Super::NativeDestruct();
 }
 
 void UNoirSettingsWidget::Cancel()
 {
-	RestoreDisplay();
 	Close();
 }
 

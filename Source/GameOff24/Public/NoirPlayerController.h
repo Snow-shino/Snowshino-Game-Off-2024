@@ -84,6 +84,7 @@ private:
 
 	bool bMenuPaused = false;
 	bool bTutorialShowing = false;
+	FTimerHandle TutorialTimer;
 };
 
 /** Main menu map: shows UNoirMainMenuWidget with the mouse. */

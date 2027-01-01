@@ -26,3 +26,5 @@ Automation `NoirRunner.Movement.*`; `Tools/Tests/noir_player_pie_test.py` (scree
 ## Log
 ### 2026-12-03: C++ player built and scripted-PIE tested (Claude)
 16/16 scripted PIE checks PASS. Jump clearance at 900 cm/s: flat 158 cm, 30° 165, 40° 171, 44° 174; with the slope fix off on 40°: 14 cm (the old "no air on ramps" bug). Slide 900 → 1414 cm/s; wall run holds 1.5 s; coyote jump works at 0.05 s and is refused at 0.3 s. Screenshots `Saved/ClaudeTransfer/screens/01–04`.
+
+Taylor, 2026-12-31. Tutorial tips are four-second banners that leave movement and the clock running. Buffer jump presses up to 120 ms before landing. Aim uses a curved stick response with 90 degrees per second at full default deflection.
