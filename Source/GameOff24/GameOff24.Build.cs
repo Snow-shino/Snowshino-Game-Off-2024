@@ -9,7 +9,7 @@ public class GameOff24 : ModuleRules
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
 			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "Paper2D",
-			"UMG", "Slate", "SlateCore", "Niagara", "DeveloperSettings"
+			"UMG", "Slate", "SlateCore", "Niagara", "DeveloperSettings", "ApplicationCore"
 		});
 
 		PrivateDependencyModuleNames.Add("OnlineSubsystem");

@@ -13,6 +13,7 @@
 #include "NoirGameMode.h"
 #include "NoirHealthComponent.h"
 #include "NoirMovementComponent.h"
+#include "NoirPlaySettings.h"
 #include "PaperFlipbookComponent.h"
 
 ANoirCharacter::ANoirCharacter(const FObjectInitializer& ObjectInitializer)
@@ -183,6 +184,17 @@ void ANoirCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 	}
 	if (AbilityAction) Input->BindAction(AbilityAction, ETriggerEvent::Started, this, &ANoirCharacter::AbilityPressed);
 	if (SwapAction) Input->BindAction(SwapAction, ETriggerEvent::Started, this, &ANoirCharacter::Swap);
+
+	// IMC_Default supplies mouse and keyboard. Use the same gameplay handlers for the pad.
+	PlayerInputComponent->BindKey(EKeys::Gamepad_FaceButton_Bottom, IE_Pressed, this, &ANoirCharacter::Jump);
+	PlayerInputComponent->BindKey(EKeys::Gamepad_FaceButton_Bottom, IE_Released, this, &ANoirCharacter::StopJumping);
+	PlayerInputComponent->BindKey(EKeys::Gamepad_FaceButton_Right, IE_Pressed, this, &ANoirCharacter::SlidePressed);
+	PlayerInputComponent->BindKey(EKeys::Gamepad_FaceButton_Right, IE_Released, this, &ANoirCharacter::SlideReleased);
+	PlayerInputComponent->BindKey(EKeys::Gamepad_RightTrigger, IE_Pressed, this, &ANoirCharacter::AttackPressed);
+	PlayerInputComponent->BindKey(EKeys::Gamepad_RightTrigger, IE_Released, this, &ANoirCharacter::AttackReleased);
+	PlayerInputComponent->BindKey(EKeys::Gamepad_LeftTrigger, IE_Pressed, this, &ANoirCharacter::AbilityPressed);
+	PlayerInputComponent->BindKey(EKeys::Gamepad_LeftShoulder, IE_Pressed, this, &ANoirCharacter::SwapPrevious);
+	PlayerInputComponent->BindKey(EKeys::Gamepad_RightShoulder, IE_Pressed, this, &ANoirCharacter::SwapNext);
 }
 
 // ---------- input handlers ----------
@@ -197,9 +209,41 @@ void ANoirCharacter::Move(const FInputActionValue& Value)
 void ANoirCharacter::Look(const FInputActionValue& Value)
 {
 	const FVector2D Axis = Value.Get<FVector2D>();
-	AddControllerYawInput(Axis.X);
-	AddControllerPitchInput(Axis.Y);
+	const auto* Settings = UNoirUserSettings::Get();
+	const float Scale = Settings ? Settings->MouseSensitivity / 100.f : 1.f;
+	AddControllerYawInput(Axis.X * Scale);
+	AddControllerPitchInput(Axis.Y * Scale * (Settings && Settings->bInvertY ? -1.f : 1.f));
 }
+
+void ANoirCharacter::UpdateGamepad(float DeltaSeconds)
+{
+	auto* PC = Cast<APlayerController>(Controller);
+	auto* GM = ANoirGameMode::Get(this);
+	if (!PC || !PC->IsLocalController() || PC->IsPaused() || !GM || !InputEnabled()) return;
+	FVector2D MoveAxis, LookAxis;
+	PC->GetInputAnalogStickState(EControllerAnalogStick::CAS_LeftStick, MoveAxis.X, MoveAxis.Y);
+	PC->GetInputAnalogStickState(EControllerAnalogStick::CAS_RightStick, LookAxis.X, LookAxis.Y);
+	if (MoveAxis.IsNearlyZero(0.15f) && LookAxis.IsNearlyZero(0.15f)) return;
+	if (GM->GetPhase() == ENoirRunPhase::WaitingToStart) GM->StartRun();
+	if (GM->GetPhase() != ENoirRunPhase::Running) return;
+	if (!MoveAxis.IsNearlyZero(0.15f)) Move(FInputActionValue(MoveAxis));
+	if (!LookAxis.IsNearlyZero(0.15f))
+	{
+		const auto* Settings = UNoirUserSettings::Get();
+		const float Scale = Settings ? Settings->StickSensitivity / 100.f : 0.5f;
+		const double Magnitude = FMath::Clamp((LookAxis.Size() - 0.15) / 0.85, 0.0, 1.0);
+		const FVector2D Turn = LookAxis.GetSafeNormal() * (180.0 * Scale * DeltaSeconds * FMath::Square(Magnitude));
+		// Stick input is in degrees per second, independent of legacy mouse input scales.
+		FRotator Rotation = PC->GetControlRotation();
+		Rotation.Yaw += Turn.X;
+		Rotation.Pitch = FMath::Clamp(FRotator::NormalizeAxis(Rotation.Pitch)
+			+ Turn.Y * (Settings && Settings->bInvertY ? -1.0 : 1.0), -89.0, 89.0);
+		PC->SetControlRotation(Rotation);
+	}
+}
+
+void ANoirCharacter::SwapNext() { CardComponent->CycleCard(1); }
+void ANoirCharacter::SwapPrevious() { CardComponent->CycleCard(-1); }
 
 void ANoirCharacter::SlidePressed()
 {
@@ -233,10 +277,16 @@ void ANoirCharacter::Swap(const FInputActionValue& Value)
 
 void ANoirCharacter::Jump()
 {
+	BufferedJumpUntil = -1.0;
 	UNoirMovementComponent* Move = GetNoirMovement();
 	if (Move && Move->TryWallJump(GetControlRotation().Vector()))
 	{
 		bJumpedSinceGrounded = true;
+		return;
+	}
+	if (Move && Move->IsFalling() && !CanJump())
+	{
+		BufferedJumpUntil = GetWorld()->GetTimeSeconds() + 0.12;
 		return;
 	}
 	Super::Jump();
@@ -279,6 +329,11 @@ void ANoirCharacter::Landed(const FHitResult& Hit)
 void ANoirCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	UpdateGamepad(DeltaSeconds);
+	if (BufferedJumpUntil >= GetWorld()->GetTimeSeconds() && GetCharacterMovement()->IsMovingOnGround())
+	{
+		Jump();
+	}
 
 	const UNoirMovementComponent* Move = GetNoirMovement();
 	if (!Move)
