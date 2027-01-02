@@ -2,7 +2,9 @@
 
 ## Demo integration
 
-The astra/demo-playtest branch includes the movement and controller work, Roll Call, demon animation, ink projectiles and case results. The editor opens on L_MainMenu. The local best is visible on results. See [menus](Features/menus.md) and [HUD](Features/hud.md) for the current test evidence. The remaining demo work starts with packaged Win64 verification, then clue placement, enemy pressure and distinct layouts for L_1-2 through L_1-5. Keep the older notes below as history.
+The astra/demo-playtest branch includes the movement and controller work, Roll Call, demon animation, ink projectiles and case results. The editor opens on L_MainMenu. The local best is visible on results. See [menus](Features/menus.md) and [HUD](Features/hud.md) for the current test evidence.
+
+Win64 Development BuildCookRun PASS, exit 0. The package at Saved/AstraQA/DemoWin64/Windows/GameOff24.exe opened L_MainMenu and exited cleanly after the timed -nosound smoke test. See Saved/AstraQA/DemoSmoke/run.log. Packaged gameplay and hand play NOT RUN. Next check clue placement in L_0-0 through L_0-2, then enemy pressure and distinct layouts for L_1-2 through L_1-5. Keep the older notes below as history.
 
 Written 2026-12-05 by Claude after merging every open branch into `main` (Taylor, 2026-12-05: "push all to main"; Taylor, 2026-12-04: "leave a note on what needs to happen next"). Each item links to the doc that owns it. Status words follow [TESTING.md](TESTING.md): nothing below is claimed as hand-played.
 
