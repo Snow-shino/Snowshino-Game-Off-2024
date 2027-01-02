@@ -1,19 +1,21 @@
 # Clues
 
 ## Status and evidence
-Chapter 0 route audit, 2027-01-01. The three maps share a clue at (-1030, 3170, 1830) cm. A downward editor visibility trace found no floor within 50 m on any of them. The same trace could not confirm safe placements 2.5–7 m ahead of the starts. The placement script skipped all three maps. See Saved/AstraQA/ClueInspect/run.log and Saved/AstraQA/PlaceClues/run.log.
+2027-01-01. Taylor requested an autonomous playable build. The old shared Chapter 0 clue position (-1030, 3170, 1830) did not follow the playable routes. A real pawn under gamepad input identified grounded points even where the editor visibility trace missed. Placed the existing pickups at these coordinates (Unreal cm).
 
-Next check the actual walkable surface using the player's capsule in PIE. Place evidence on the running line before the suspects in L_0-1. Verify pickup overlap and HUD count from spawn.
+| Map | X | Y | Z |
+| --- | ---: | ---: | ---: |
+| L_0-0 | -10 | 505 | 194 |
+| L_0-1 | -895 | -6027 | -4836 |
+| L_0-2 | -895 | 63737 | 4899 |
+
+Standalone PASS 3/3. Forward input from spawn collected one clue per map without teleporting. Stop or jump after pickup in L_0-0, as holding forward alone takes the pawn off the edge. L_0-1 delivers its case hint before the suspects. [Before and after screenshots](https://drive.google.com/file/d/1MTeTk_xnp307advbmsjlYTHlcvvl_mUA/view). Logs under Saved/AstraQA/FerryProbe and Ferryverify.
 
 ## Owner and contract
 - `ANoirClue` owns overlap on `BP_NoirClue`. The game mode owns the count and case hints. `UNoirHUDWidget` and `UNoirLevelCompleteWidget` display the results. Per-level data lives in `/Game/BPS/Clues`.
 
 ## Required validation
 Collect each clue in a level with screenshots: HUD count rises; end screen lists the clues.
-
-## Open issues
-- Cast to `CBP_Player` breaks with the new player.
-- Who stores the collected count (game mode, player or the widget) is not documented; check and record. It must not be the widget.
 
 ## Log
 ### 2026-12-04: pillar created; graphs not opened (Claude)
