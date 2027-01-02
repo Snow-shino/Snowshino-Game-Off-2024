@@ -91,6 +91,9 @@ def run():
 
     # Watch for ~5 s: wind-up flashes, bullet counts per enemy, strafer movement.
     flashed = {k: False for k in enemies}
+    aimed = set()
+    fired = set()
+    directed = set()
     first_shot_t = {}
     burst = {k: 0 for k in enemies}
     seen = {k: set() for k in enemies}
@@ -101,6 +104,18 @@ def run():
     while t < 5.0:
         for k, e in enemies.items():
             c = e.get_editor_property("sprite").get_sprite_color()
+            book = e.get_editor_property("sprite").get_flipbook()
+            if book == datas[k].get_editor_property("aim_flipbook"):
+                aimed.add(k)
+            if book == datas[k].get_editor_property("shoot_flipbook") and k not in fired:
+                fired.add(k)
+                yield from shot("fire_" + k)
+            for bullet in bullets_of(e):
+                target = pw.get_actor_location() - bullet.get_actor_location()
+                velocity = bullet.get_velocity()
+                dot = velocity.x * target.x + velocity.y * target.y + velocity.z * target.z
+                if dot > 0.95 * target.length() * velocity.length():
+                    directed.add(k)
             if c.r > 0.9 and c.g < 0.3 and c.b < 0.3:
                 flashed[k] = True
                 if not took_windup:
@@ -131,6 +146,9 @@ def run():
         want = datas["Typewriter"].get_editor_property("shots_per_burst")
         result("typewriter_bursts", burst["Typewriter"] >= want, "%d bullets in 0.6 s (want %d)" % (burst["Typewriter"], want))
     result("everyone_shoots", all(k in first_shot_t for k in enemies), first_shot_t)
+    result("aim_poses", aimed == set(TYPES), aimed)
+    result("firing_poses", fired == set(TYPES), fired)
+    result("shots_toward_player", directed == set(TYPES), directed)
     result("windup_flash", all(flashed[k] for k in enemies if datas[k].get_editor_property("wind_up_time") > 0.0), flashed)
     if "Sniper" in enemies:
         result("sniper_bullet_fast", datas["Sniper"].get_editor_property("projectile_speed") >

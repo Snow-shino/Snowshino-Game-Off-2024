@@ -1,11 +1,18 @@
 # Enemies
 
+## Forward-facing demons, 2027-01-01
+
+Taylor approved the four demon designs and requested shots aimed at the player. Astra's animation pass uses the [early Disney model sheet](https://www.acmi.net.au/works/119139--mickey-mouse-model-sheet/) for weight, anticipation and rebound. Keep feet planted, lower the shoulders into the aim, expose the barrel, flash on the projectile frame and kick back before settling. The designs use Noir Runner's own silhouettes.
+
+ANoirEnemy owns the player-facing plane, wind-up and firing. UNoirEnemyData supplies the idle, aim and fire flipbooks in /Game/BPS/Enemies/Demons. The source is AssetArtwork/Enemies/Demons.png. Keep the existing suspect tint, wind-up warning, lead, spread and collision. Fall back to the existing animation for enemies without an aim book. Verify the four types, each burst, their muzzle alignment and case behavior with the enemy and case tests.
+
 ## Status and evidence
-Existing Blueprint system from the 2024 game. Not inspected since the 5.8 upgrade; Blueprints compile (0 errors, 2026-12-03). No enemy behaviour has been tested in 5.8.
+UE 5.8 Win64 editor build and atlas import PASS. L_RunTest enemy PIE PASS 9/9. All four types showed aim and fire poses and each fired a projectile toward the stationary player. The Typewriter fired four shots within 0.6 s. Physical play NOT RUN.
+
+L_CaseTest PIE PASS 18/18. The original overview was occluded by a gunman. The revised check watches for a projectile owned by the exposed killer from a clear lane. [15 in-game captures](https://drive.google.com/file/d/1MV_kTUccKFB6cyXgXrZ5vYTat73PCAJb/view?usp=drivesdk).
 
 ## Owner and contract
-- `CBP_Enemy` (base, `/Game/BPS/CBP_Enemy`) owns enemy health, death and attacks; data in `/Game/BPS/Enemies/DA_Enemies`; enemy bullets `/Game/BPS/Weapons/BP_EnemyBullet`.
-- Takes damage through `AnyDamage` (from the 2026-12-03 player notes; confirm in the graph).
+- `ANoirEnemy` and `UNoirHealthComponent` own attacks, damage and death for `BP_NoirEnemy`. The four DA_Enemy assets in `/Game/BPS/Enemies` supply tuning. `ANoirEnemyProjectile` handles bullets.
 - Design (Taylor, 2026-12-03): enemies must be cleared to finish a level.
 
 ## Files and assets
@@ -39,4 +46,4 @@ Types (`Tools/Setup/noir_enemy_types_setup.py`, copies of `DA_Enemy_Gunman` with
 | `DA_Enemy_Typewriter` | 4-round bursts with spread | burst every 2.2 s, 0.45 s wind-up |
 | `DA_Enemy_Sniper` | long range, fast bullet, full lead | 90 m sight, 60 m/s bullet, 0.7 s wind-up |
 
-All use the gunman sprite until Taylor draws them. Greybox levels pick a type per enemy (`kind=` in `Tools/Setup/greybox/*.py`). Status: source written, NOT compiled yet.
+Greybox levels pick a type per enemy (`kind=` in `Tools/Setup/greybox/*.py`). Run `Tools/Setup/noir_demon_art.py` last after any enemy setup scripts. It imports the transparent PhotoCraft atlas, builds 16 sprites and 12 flipbooks, and binds the four data assets. At 24 fps the shot holds the flash for two frames, recoil for three and the aim pose for two. The burst restarts this sequence on each projectile. [Atlas](https://drive.google.com/file/d/1Pgz-q2X-r76uJYH_pYZnqB15IMZhB-OX/view?usp=drivesdk).
