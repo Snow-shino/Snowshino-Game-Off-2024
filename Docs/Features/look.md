@@ -17,13 +17,21 @@ Existing. Renders in 5.8 (2026-12-03 smoke-test screenshots). No visual comparis
 
 ## Environment art direction
 
-Taylor, 2027-01-01. Keep the simplicity of Neon White in a stylized, flooded 1930s city in Hell. The world should read at sprint speed. [Four first-person concept paintings in Drive](https://drive.google.com/file/d/1UbTlU8TsxXiPCVbWb8CB0DQx1rOh-a7C/view). These are proposals for composition. The saved maps and encounter placements remain unchanged.
+Taylor, 2027-01-01. Keep the simplicity of Neon White in a stylized, flooded 1930s city in purgatory. The world should read at sprint speed. [Four first-person concept paintings in Drive](https://drive.google.com/file/d/1UbTlU8TsxXiPCVbWb8CB0DQx1rOh-a7C/view). These are proposals for composition. The saved maps and encounter placements remain unchanged.
+
+Taylor, 2027-01-01, lighting feedback. The four compositions are close. Use Neon Graveyard (lower right) as the mood reference across the city. Keep the bold silhouettes and reduce the area of bright white on screen for player comfort.
+
+### Lighting approach to test
+
+Let the sky, water and undersides of structures carry large dark shapes. Use softer paper tones on broad lit surfaces and save pure white for small focal points and landing edges. Preserve crisp ink shadows and separation around enemies. Each district can have its own hour of the day.
+
+For First Night, try a dusk sky, a pier mostly in railway shadow and a luminous clock face reflected in broken streaks on black water. Check the first turn at speed and replay it several times on a large display. Look for glare from the sky and reflections, abrupt brightness changes under the tracks and any landing that disappears into shadow. Comfort still needs player feedback.
 
 ### What to draw
 
 - Start with the view through the player's camera. Give each stretch one recognizable destination. Use repeated pillars, roof edges and reflections to point toward it. Leave clear sky or a blank facade behind enemies. The player should see the next landing before takeoff.
 - Build large, simple Art Deco forms with flat surfaces. Spend geometry on silhouettes, traversable edges and openings. Taylor can draw distant buildings, signs and ornament on planes. Keep seams and decorative trim off running surfaces.
-- Use paper white and solid ink black. Reserve gray for thin shadow accents and separating distant silhouettes. Keep cloud edges expressive, water reflections broken and distant windows sparse. Reflections should never suggest another landing.
+- Use paper tones and solid ink black. Reserve gray for thin shadow accents and separating distant silhouettes. Keep cloud edges expressive, water reflections broken and distant windows sparse. Reflections should never suggest another landing.
 - Preserve Taylor's colored sprite arms, cards, enemies and clues. The red figures on the board indicate target placement. Keep the existing color art. Use the ground slam's graphic burst, spatter and ripple as the effects reference. Keep projectiles visible across both light and dark. Let the edges carry the ink vignette.
 - Give the city a jazz-noir pulse. Rain on water, an elevated train overhead and uncanny distant echoes can establish place between fights. Leave attacks and pickups audible.
 
