@@ -1,7 +1,8 @@
 # Standalone -game -nosound -benchmark -fps=60, separate userdir.
 # Run with -ExecCmds="py Tools/Tests/noir_flow_test.py" on L_T-1 or L_2-0.
 # Add "fast" to the Python arguments for the gallery and dash route.
-# No teleports. Controller input is injected into Unreal only. Roll Call isolates traversal from combat.
+# No teleports. Intake uses controller input. Roll Call uses directional movement,
+# a real revolver shot against the killer and proximity damage for other enemies.
 import math
 import os
 import traceback
@@ -150,6 +151,9 @@ def run():
     aim = killer.get_actor_location() - pawn.get_editor_property("camera").get_world_location()
     pc.set_control_rotation(unreal.Rotator(roll=0, pitch=math.degrees(math.atan2(aim.z, math.hypot(aim.x, aim.y))),
                                            yaw=math.degrees(math.atan2(aim.y, aim.x))))
+    # GetPlayerViewPoint reads the camera manager's last completed frame.
+    yield 0.0
+    shot("04c_aim")
     cards.start_attack()
     cards.stop_attack()
     pc.set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=0))
