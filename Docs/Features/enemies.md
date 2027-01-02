@@ -1,5 +1,13 @@
 # Enemies
 
+## Hostile rounds
+
+2027-01-01. The four Fire cel centers in local pixels are Gunman (159, 123), Strafer (179, 131), Typewriter (157, 131) and Sniper (158, 106). Run `noir_demon_art.py muzzles` to update the data assets alone. The launch point is 2 cm in front of the sprite. The ink layers face the camera independently of the collision sphere. Boss actors retain their custom bullet mesh.
+
+PASS UE 5.8 build and muzzle import. Enemy PIE 11/11 and run flow 13/13 before widening the rim. Rebuild PASS and case PIE 19/19 with the wider rim. The exposed killer's projectile reduced health from four hits to three. [Gameplay captures](https://drive.google.com/file/d/10M1cufYnNR9fXiycO3gpdzLjVwNpIzoS/view?usp=drivesdk). Boss play and hand play NOT RUN.
+
+Taylor requested ink bullets from the weapon barrel. ANoirEnemy owns the launch point and ANoirEnemyProjectile owns the moving visual. Use the slam's /Game/Niagra/InkSlam/M_FX_Ink and T_FX_InkDrop for the hostile round. The red rim and white core indicate danger. Use the fire cel's barrel center for each demon. Keep the existing hit volume, flight, impacts and boss projectile appearance. Test barrel alignment, flight direction, player damage and the four-shot burst in PIE.
+
 ## Forward-facing demons, 2027-01-01
 
 Taylor approved the four demon designs and requested shots aimed at the player. Astra's animation pass uses the [early Disney model sheet](https://www.acmi.net.au/works/119139--mickey-mouse-model-sheet/) for weight, anticipation and rebound. Keep feet planted, lower the shoulders into the aim, expose the barrel, flash on the projectile frame and kick back before settling. The designs use Noir Runner's own silhouettes.

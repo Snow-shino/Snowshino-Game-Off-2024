@@ -110,7 +110,8 @@ void ANoirEnemy::PlayIdle()
 		if (EnemyData->AimFlipbook)
 		{
 			Sprite->SetRelativeScale3D(FVector::OneVector);
-			Muzzle->SetRelativeLocation(FVector(50.f, 0.f, EnemyData->MuzzleHeight));
+			// The gun is painted on the billboard. Start just in front of its firing cel.
+			Muzzle->SetRelativeLocation(FVector(2.f, EnemyData->MuzzleSide, EnemyData->MuzzleHeight));
 		}
 		Sprite->SetFlipbook(EnemyData->IdleFlipbook);
 		Sprite->SetLooping(true);

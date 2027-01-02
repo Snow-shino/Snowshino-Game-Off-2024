@@ -18,11 +18,12 @@ class GAMEOFF24_API ANoirEnemyProjectile : public AActor
 
 public:
 	ANoirEnemyProjectile();
+	virtual void Tick(float DeltaSeconds) override;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<USphereComponent> Collision;
 
-	/** Engine sphere by default; swap the mesh/material in a Blueprint child. */
+	/** Demon rounds use the ink plane. Boss bullets retain their custom mesh. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> Mesh;
 
@@ -54,6 +55,12 @@ private:
 	void HandleStop(const FHitResult& Hit);
 
 	void Pop(const FVector& Where);
+	void SetUpInkRound();
+
+	UPROPERTY() TObjectPtr<UStaticMesh> InkPlane;
+	UPROPERTY() TObjectPtr<UMaterialInterface> InkMaterial;
+	UPROPERTY() TObjectPtr<UTexture> InkDrop;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> InkOutline;
 
 	float Damage = 100.f;
 	bool bPopped = false;

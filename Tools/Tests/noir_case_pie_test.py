@@ -182,6 +182,14 @@ def one_run(killer, wrong_kill):
             yield 0.0
         result("exposed_killer_shoots", fired, "projectile observed %s" % fired)
         yield from shot("04_exposed")
+        health = pawn().get_editor_property("health")
+        before = pawn().get_hits_left()
+        health.set_editor_property("invulnerable", False)
+        yield 0.25
+        health.set_editor_property("invulnerable", True)
+        after = pawn().get_hits_left()
+        result("projectile_damage", after == before - 1, "hits %d -> %d" % (before, after))
+        yield from shot("04b_hit")
 
         forced = []
         for e in gunmen() + [culprit]:
