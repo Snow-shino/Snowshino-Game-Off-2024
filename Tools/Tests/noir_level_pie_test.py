@@ -124,6 +124,40 @@ def wait_for_world(timeout=60.0):
     return False
 
 
+def check_pressure(g, enemies, role):
+    guard, = [e for e in enemies if e.get_editor_property("enemy_data").get_name() == "DA_Enemy_" + role]
+    target = guard.get_actor_location()
+    distances = (3000., 2400., 1800., 1500., 1200., 900., 600.) if role == "Sniper" else (1500., 1200., 900., 600., 400.)
+    spot = clear_spot_near(guard, target, distances)
+    result("pressure_sightline", spot is not None, str(spot))
+    if not spot:
+        return
+    teleport(spot)
+    yield .1
+    look_at(target)
+    seen = {}
+    peak = 0
+    speed = 0.
+    start = g.get_run_time()
+    for _ in range(600):
+        now = g.get_run_time()
+        if now - start >= 4.0:
+            break
+        for bullet in actors_of(unreal.NoirEnemyProjectile):
+            if bullet.get_owner() == guard:
+                seen.setdefault(bullet.get_path_name(), now)
+                speed = max(speed, bullet.get_velocity().length())
+        peak = max(peak, sum(now - t <= .6 for t in seen.values()))
+        if peak >= 4 or (role == "Sniper" and seen):
+            break
+        yield 0.0
+    yield from shot("01_" + role)
+    if role == "Typewriter":
+        result("four_round_burst", peak == 4, "%d distinct rounds within 0.6 s" % peak)
+    else:
+        result("sniper_shot", speed >= 5900, "%.1f cm/s" % speed)
+
+
 def run():
     yield from wait_for_world()
     unreal.SystemLibrary.execute_console_command(world(), "DisableAllScreenMessages")
@@ -172,30 +206,9 @@ def run():
         yield 0.4
     result("clues_collected", g.get_clues_found() == len(clues), "%d/%d" % (g.get_clues_found(), len(clues)))
 
-    if NAME == "L_0-2":
-        # Observe the second guard from the approach before clearing the room.
-        guard, = [e for e in enemies if e.get_editor_property("enemy_data").get_name() == "DA_Enemy_Typewriter"]
-        target = guard.get_actor_location()
-        spot = clear_spot_near(guard, target, (1500., 1200., 900., 600., 400.))
-        result("burst_sightline", spot is not None, str(spot))
-        if spot:
-            teleport(spot)
-            yield .1
-            look_at(target)
-            seen = {}
-            peak = 0
-            start = g.get_run_time()
-            for _ in range(600):
-                if g.get_run_time() - start >= 4.0 or peak >= 4:
-                    break
-                now = g.get_run_time()
-                for bullet in actors_of(unreal.NoirEnemyProjectile):
-                    if bullet.get_owner() == guard:
-                        seen.setdefault(bullet.get_path_name(), now)
-                peak = max(peak, sum(now - t <= .6 for t in seen.values()))
-                yield 0.0
-            yield from shot("01_burst")
-            result("four_round_burst", peak == 4, "%d distinct rounds within 0.6 s" % peak)
+    role = {"L_0-2": "Typewriter", "L_0-3": "Sniper", "L_1-0": "Typewriter", "L_1-1": "Typewriter"}.get(NAME)
+    if role:
+        yield from check_pressure(g, enemies, role)
 
     cards = pawn().get_editor_property("card_component")
     revolver = unreal.load_asset("/Game/BPS/Player/Cards/DA_Card_Revolver")

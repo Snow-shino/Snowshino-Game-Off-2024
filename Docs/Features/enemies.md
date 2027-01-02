@@ -1,5 +1,17 @@
 # Enemies
 
+## Jam firing lanes, 2027-01-02
+
+Taylor requested enemy pressure while preserving speed. This pass changes one existing guard per map. Actor locations, cards, clues and exits are unchanged.
+
+| Level | Guard in Unreal cm | PIE observation |
+| --- | --- | --- |
+| L_0-3 | (610, -20200, -1125) | Sniper round measured 6000 cm/s. 3/3 revolver kills. |
+| L_1-0 | (-730, -9075, -4835) | The front Strafer fired three times but travelled 0 cm. Replaced with a Typewriter. Four shots observed within 0.6 s at 15 m. 5/5 revolver kills. |
+| L_1-1 | (610, -20200, -1125) | Typewriter fired four rounds within 0.6 s. 3/3 revolver kills. |
+
+Editor build PASS. Tools/Tests/noir_level_pie_test.py initial L_1-0 movement FAIL 11/12, final three maps PASS 12/12 each, including the completion event. [PIE screenshots including the rejected placement](https://drive.google.com/file/d/1fJk9vEzuzWGW-FJvwvUEPaP5BEPysewC/view). Logs under Saved/AstraQA/Pressure0-3, Pressure1-0, Pressure10B and Pressure1-1. The test teleports an invulnerable pawn into a firing lane, supplies revolver cards and checks one exit. Unassisted traversal, balance, the second L_1-0 exit and repackaging NOT RUN.
+
 ## L_0-2 burst lane, 2027-01-02
 
 Taylor requested more pressure from jam enemies. The second guard at (-940, -9905, -4020) cm uses the existing Typewriter. Its delayed four-round burst covers the checkerboard approach. The first single-shot enemy, pickups and exit are unchanged.
