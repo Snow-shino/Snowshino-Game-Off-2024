@@ -241,17 +241,23 @@ def spawn_box(b, mis, cube):
     a = eas.spawn_actor_from_class(unreal.StaticMeshActor, V(b["center"]), R(b["yaw"]))
     comp = a.static_mesh_component
     comp.set_editor_property("mobility", unreal.ComponentMobility.STATIC)
-    comp.set_static_mesh(cube)
+    if b.get("disc"):
+        comp.set_static_mesh(eal.load_asset("/Engine/BasicShapes/Cylinder"))
+        a.set_actor_rotation(unreal.Rotator(pitch=90.0, yaw=-b["yaw"], roll=0.0), False)
+    else:
+        comp.set_static_mesh(cube)
     if "Paper" in mis and kind not in ("finish", "wallrun"):
         surface = "Flood" if kind == "water" else "Ink" if b.get("ink", kind in ("cover", "beam")) else "Paper"
         comp.set_material(0, mis[surface])
     else:
         comp.set_material(0, mis[kind])
     sx, sy, sz = b["size"]
-    a.set_actor_scale3d(unreal.Vector(sx, sy, sz))  # engine cube is 1 m
+    if b.get("disc"):
+        sx, sz = sz, sx
+    a.set_actor_scale3d(unreal.Vector(sx, sy, sz))
     if not greybox_layout.KINDS[kind][0]:
         comp.set_collision_profile_name("NoCollision")
-        comp.set_editor_property("cast_shadow", kind == "art")
+        comp.set_editor_property("cast_shadow", kind == "art" and not b.get("backdrop"))
     stencil = LOOK[kind][1]
     if stencil:
         comp.set_render_custom_depth(True)
@@ -401,10 +407,21 @@ def build_level(level, mis):
 def main():
     ids = [a for a in sys.argv[1:] if a.startswith("L_")] or list(greybox_levels.LEVELS)
     p("building", ids)
-    mis = ensure_materials() if any(lid != "L_2-0" for lid in ids) else None
+    mis = ensure_materials() if any(lid not in ("L_T-1", "L_2-0") for lid in ids) else None
     for lid in ids:
         try:
-            build_level(greybox_levels.build(lid), precinct_materials() if lid == "L_2-0" else mis)
+            palette = mis
+            if lid == "L_T-1":
+                # Read existing assets without resaving shared material instances.
+                palette = {n: eal.load_asset("/Game/Levels/Ch2/MI_Precinct" + n)
+                           for n in ("Ink", "Paper", "Flood")}
+                for kind in ("finish", "wallrun"):
+                    palette[kind] = eal.load_asset(MAT_DIR + "/MI_GB_" + kind.capitalize())
+                if not all(palette.values()):
+                    raise RuntimeError("Missing First Night materials")
+            elif lid == "L_2-0":
+                palette = precinct_materials()
+            build_level(greybox_levels.build(lid), palette)
         except Exception:
             p("EXCEPTION", lid, traceback.format_exc())
     p("DONE")

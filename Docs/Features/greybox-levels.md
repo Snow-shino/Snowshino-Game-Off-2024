@@ -1,6 +1,24 @@
 # Greybox levels: the purgatory chapters
 
 
+## First Night, Last Ferry waterfront • 2027-01-01
+
+Taylor approved the darker waterfront direction and asked for handcrafted levels with a clear first run and a rewarding faster line. This pass targets /Game/Levels/ChT/L_T-1 only. [In-game view](https://drive.google.com/file/d/1rEYYYQb1g1pQbJFzhblyFyhVpOqPcoRR/view).
+
+- greybox_tutorial.t1_first_night owns collision. Keep the movement-only opening, 3 m and 4 m jumps and 1.15 m shutter clearance. Slide along the left edge and jump at about 15 m to skip the middle pier. The extra lip begins at 26.5 m for shorter jumps. The measured fast run was still airborne above it. This test demonstrates the skip, not a required landing on the lip.
+- The original blunt wall at 53 m caught the player coming out of the slide. A 13 m taper now guides the left side of the corridor into a continuous red wall at 50 m. No movement tuning changed.
+- first_night_art.dress places nonblocking waterfront scenery, the elevated railway, customs clock, moon and wharf. The builder reads the existing precinct palette, uses cylinders for circular silhouettes and keeps the traversal colors. Rebuild only L_T-1 with noir_greybox_build.py. All generated actors use NoirGreybox.
+- Run Tools/Tests/noir_ferry_test.py with normal and fast separately on L_T-1 using -game -nosound -benchmark -fps=60 -windowed -ResX=1280 -ResY=720 and isolated userdirs. The script sends gamepad events from spawn, holds forward and samples horizontal speed per tick. Logs are in Saved/Tests/Ferry under each userdir.
+
+| Scripted route | Initial time | Revised time | Minimum speed between slide exit and first wall split, before → after |
+| --- | ---: | ---: | ---: |
+| Two jumps | 10.300 s | 7.667 s | 2.03 → 16.34 m/s |
+| Slide jump | 9.367 s | 6.783 s | 2.11 → 16.01 m/s |
+
+One run per route per layout. The revised shortcut saved 0.884 s at the finish. These are regression samples, not rank targets. [Baseline screenshots](https://drive.google.com/file/d/1knLwu-EHfG3YOjVTGkHAfI18sHoXhJI9/view) and [revised screenshots](https://drive.google.com/file/d/1uEIaxnpTZlUd1Gx45xmuvmdn8WILcudj/view).
+
+Win64 editor build PASS. Both standalone routes PASS. Greybox PIE PASS 10/10 for placement and completion using its flying camera. Manual controller play, comfort and packaged build of this revision NOT RUN. Watch the visibility of landing edges against the water and the last tutorial tip persisting briefly on results.
+
 ## Roll Call route revision, 2026-12-31
 
 Taylor requested a speedrunning layout study. Astra's proposed route for /Game/Levels/Ch2/L_2-0 uses the existing precinct art and the project skill .agents/skills/speedrun-level-design. The generator in Tools/Setup/greybox/greybox_levels.py owns gameplay. precinct_art.py dresses it.

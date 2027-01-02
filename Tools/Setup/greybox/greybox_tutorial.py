@@ -4,6 +4,8 @@
 # One new thing per level, shown by a tip right before you need it, then used straight away; short (20-40 s).
 #   T-1 movement only (no cards, no enemies) -> T-2 revolver -> T-3 switchblade -> T-4 brass knuckles
 #   -> T-5 tommy gun -> T-6 the first case. The purgatory chapters (greybox_levels.py) come after.
+import math
+
 from greybox_layout import Level
 
 
@@ -19,7 +21,6 @@ def t1_first_night():
     L = _tut("L_T-1", "First Night", 1)
     L.floor(-2, 16, -4, 4, name="Arrival")
     L.cross_wall(-2.4, -4, 4, 0, 4, name="Arrival_Back")
-    L.art(-1.9, -1.9, -2.5, 2.5, 1, 3.5, "Art_WelcomeSign")
     L.player_start(0, 0)
     L.tip(3, 0, "Dead on arrival", "You're dead, detective. Doesn't mean you can stand still.\n"
           "WASD to run, mouse to look. The clock starts when you move. Get to the exit.")
@@ -30,11 +31,19 @@ def t1_first_night():
     L.move("jump", 3.0, 0, "gap 1")
     L.floor(3, 9, -3, 3, name="Jump_Step1")
     L.move("jump", 4.0, 0, "gap 2")
+    # A slide jump from the left edge can skip the middle pier.
+    # The two jumps down the centre are unchanged.
+    L.floor(10.5, 13, .75, 3, name="Ferry_Catch")
     L.floor(13, 21, -3, 3, name="Jump_Step2")
     L.go(21)
-    # Slide: under a beam, then down a ramp of steps (slide keeps speed).
+    # Slide: the left wall funnels into the wall run before the player jumps.
     L.floor(0, 14, -3, 3, name="SlideHall")
-    L.wall(0, 14, 3, 0, 3, name="SlideHall_WallL")
+    # Join the inside faces at x=50. The outer thickness sits outside the lane.
+    angle = math.atan2(-1.9, 13)
+    half = math.hypot(13, 1.9) / 2
+    cx, cy = 6.5 - .2 * math.sin(angle), 2.05 + .2 * math.cos(angle)
+    guide = L.box(cx-half, cx+half, cy-.2, cy+.2, 0, 3, "wall", "SlideHall_WallL")
+    guide["yaw"] = math.degrees(angle)
     L.wall(0, 14, -3, 0, 3, name="SlideHall_WallR")
     L.tip(1, 0, "Slide", "C or CTRL while running to slide. You fit under things and come out faster.")
     L.box(5, 8, -3, 3, 1.15, 3, "beam", "SlideBeam1")
@@ -45,7 +54,7 @@ def t1_first_night():
     L.go(14)
     # Wall run: one long straight wall over the void.
     L.floor(0, 8, -3, 3, name="WallRun_Ledge")
-    L.wall(2, 8, 1.1, 0, 3, kind="wallrun", name="WallRun_Approach")
+    L.wall(-1, 8, 1.1, 0, 3, kind="wallrun", name="WallRun_Approach")
     L.tip(1, 0, "Wall run", "Jump at a red wall while running and hold forward: you run along it.\n"
           "SPACE again to jump off.")
     L.go(8)
@@ -69,6 +78,8 @@ def t1_first_night():
     L.cross_wall(10, -4, 4, 0, 4, name="Exit_Back")
     L.finish_at(8.5, 0)
     L.view("04_exit", -1, 0, 2, 0, -6)
+    import first_night_art
+    first_night_art.dress(L)
     return L
 
 
