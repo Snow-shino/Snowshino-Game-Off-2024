@@ -44,7 +44,7 @@ def run():
                 continue
             if enemy.get_suspect_state() == unreal.NoirSuspectState.CLEARED:
                 continue
-            if enemy == case.get_culprit_enemy() and gm.get_clues_found() < 2:
+            if enemy == case.get_culprit_enemy():
                 continue
             unreal.GameplayStatics.apply_damage(enemy, 1000.0, pc, pawn, unreal.DamageType)
 
@@ -76,8 +76,13 @@ def run():
                 return
             if pos.z < -350:
                 break
-            key("LeftY", 1)
-            key("LeftX", min(1, max(-1, (lane - side) / 120)))
+            steer = min(1, max(-1, (lane - side) / 120))
+            if enemies:
+                pc.set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=-90 if turn else 0))
+                pawn.add_movement_input(unreal.Vector(steer, -1, 0) if turn else unreal.Vector(1, steer, 0), 1, True)
+            else:
+                key("LeftY", 1)
+                key("LeftX", steer)
             yield 0.0
         shot("blocked_" + name)
         raise RuntimeError("%s at %s" % (name, pawn.get_actor_location()))
@@ -113,11 +118,12 @@ def run():
         shot("05_finish")
         return
 
+    gm.start_run()
     yield from step("lobby", 1290)
-    yield from step("desk", 2450, -105, jump=True)
+    yield from step("desk", 2450, -145, jump=True)
     shot("01_desk")
-    yield from step("takeoff", 2940, -105)
-    yield from step("wall", 3650, -105, jump=True)
+    yield from step("takeoff", 2940, -145)
+    yield from step("wall", 3650, -145, jump=True)
     shot("02_wall")
     yield from step("arrival", 4500, -100)
     yield from step("board", 4820, -70)
@@ -125,7 +131,7 @@ def run():
     shot("03_roster")
     assert gm.get_clues_found() == 2
     if fast:
-        yield from step("boost", 5190, jump=True)
+        yield from step("boost", 5030, jump=True)
         key("LeftTrigger", 1)
         yield from step("gallery", 5480)
         key("LeftTrigger", 0)
@@ -134,21 +140,38 @@ def run():
         yield from step("side", 5030, 460, jump=True)
         yield from step("walk", 5770, 460)
     shot("04_route")
+    yield from step("suspect_approach", 6170)
+    shot("04b_suspects")
+    # Use the actual revolver against the exposed suspect during the run.
+    case = gm.get_editor_property("case")
+    killer = case.get_culprit_enemy()
+    assert case.is_culprit_exposed()
+    assert "Revolver" in cards.get_active_card().get_name()
+    aim = killer.get_actor_location() - pawn.get_editor_property("camera").get_world_location()
+    pc.set_control_rotation(unreal.Rotator(roll=0, pitch=math.degrees(math.atan2(aim.z, math.hypot(aim.x, aim.y))),
+                                           yaw=math.degrees(math.atan2(aim.y, aim.x))))
+    cards.start_attack()
+    cards.stop_attack()
+    pc.set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=0))
+    assert killer.is_dead(), "revolver missed exposed suspect"
+    log("revolver closed case at %.2fs" % gm.get_run_time())
     yield from step("suspects", 6450)
     yield from step("corridor", 6950)
     slide(True)
     yield from step("beam", 7440)
     shot("05_slide")
-    yield from step("turn", 8210)
-    slide(False)
+    yield from step("turn", 7880)
     for frame in range(60):
-        key("RightX", -1)
-        key("LeftX", 0)
-        key("LeftY", 1)
+        if frame == 12:
+            slide(False)
+        if frame == 28:
+            shot("05b_corner")
+        yaw = -math.pi * (frame + 1) / 120
+        pc.set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(yaw)))
+        pawn.add_movement_input(unreal.Vector(math.cos(yaw), math.sin(yaw), 0), 1, True)
         yield 0.0
-        if abs((pc.get_control_rotation().yaw + 180) % 360 - 180) >= 88:
-            break
-    key("RightX", 0)
+    slide(False)
+    shot("05c_arch")
     yield from step("vault", 880, 8650, True)
     shot("06_vault")
     target = 8650 if fast else 8920

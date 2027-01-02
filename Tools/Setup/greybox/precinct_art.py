@@ -71,16 +71,26 @@ def dress(level):
     piece("WalkTrim", 50.5, 57.5, -3.04, -3, -.5, -.05, True)
     for pos in (51, 54, 57):
         column("WalkColumn"+str(pos), pos, -6.35, 0, 5.6)
-    # Frame the right turn with a tall opening and a contrasting rear wall.
+    # The dark outside wall and tapered trim lead the eye around the left turn.
     level.x = 86.5
     level.turn(45)
-    piece("TurnPanel", -4.2, 4.2, -4.24, -4.22, 0, 4.5, True)
+    piece("TurnPanel", -4.2, 4.2, -5.65, -5.63, 0, 4.5, True)
+    for i in range(3):
+        z0 = .4 + i * 1.25
+        piece("TurnStripe"+str(i), -4.2, 4.2, -5.62, -5.6, z0, z0+.08)
     level.turn(-45)
     level.x = 0
     for side in (-1, 1):
         column("VaultPier"+str(side), 86.5+side*5.3, 4, -2, 5)
+        piece("VaultTrim"+str(side), 86.5+side*4.6, 86.5+side*4.85, 3, 8, .01, .03, True)
+        piece("VaultReveal"+str(side), 86.5+side*5.65, 86.5+side*6, 4, 19, -2, 4, True)
         piece("VaultEdge"+str(side), 86.5+side*5.94, 86.5+side*6, 3, 19, -2.55, -2.05, True)
     piece("VaultHeader", 80.5, 92.5, 3, 3.5, 5, 5.5, True)
+    piece("VaultLintel", 81.5, 91.5, 3, 3.5, 4.8, 5)
+    piece("VaultStep", 80.5, 92.5, 7.78, 8, .01, .03, True)
+    for i in range(5):
+        pos = 81.5 + i * 2.4
+        piece("VaultBand"+str(i), pos, pos+.6, 3, 3.5, 5.1, 5.4)
     for i in range(3):
         pos = 9+i
         piece("Locker"+str(i), 83.5, 83.52, pos+.04, pos+.96, -1.94, .92, True)
