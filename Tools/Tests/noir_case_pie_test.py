@@ -168,9 +168,19 @@ def one_run(killer, wrong_kill):
         innocents = [s for s in sus if s != culprit]
         result("innocents_cleared", all(s.get_suspect_state() == S.CLEARED for s in innocents),
                [str(s.get_suspect_state()) for s in innocents])
-        yield from overview()
-        yield 1.5
-        result("exposed_killer_shoots", culprit.is_alerted(), "alerted %s" % culprit.is_alerted())
+        # The wide overview lines up the left gunman with Lefty. Test a clear lane.
+        target = culprit.get_actor_location()
+        teleport(target + unreal.Vector(-450, 0, 0))
+        yield 0.1
+        look_at(target)
+        fired = False
+        for _ in range(60):
+            if any(b.get_owner() == culprit for b in unreal.GameplayStatics.get_all_actors_of_class(
+                    world(), unreal.NoirEnemyProjectile)):
+                fired = True
+                break
+            yield 0.0
+        result("exposed_killer_shoots", fired, "projectile observed %s" % fired)
         yield from shot("04_exposed")
 
         forced = []

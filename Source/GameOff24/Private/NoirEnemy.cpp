@@ -107,6 +107,11 @@ void ANoirEnemy::PlayIdle()
 {
 	if (EnemyData && EnemyData->IdleFlipbook)
 	{
+		if (EnemyData->AimFlipbook)
+		{
+			Sprite->SetRelativeScale3D(FVector::OneVector);
+			Muzzle->SetRelativeLocation(FVector(50.f, 0.f, EnemyData->MuzzleHeight));
+		}
 		Sprite->SetFlipbook(EnemyData->IdleFlipbook);
 		Sprite->SetLooping(true);
 		Sprite->PlayFromStart();
@@ -214,6 +219,20 @@ void ANoirEnemy::SetWindUp(bool bOn)
 		return;
 	}
 	bWindingUp = bOn;
+	if (EnemyData && EnemyData->AimFlipbook && !IsDead())
+	{
+		if (bOn)
+		{
+			GetWorldTimerManager().ClearTimer(ShootAnimTimer);
+			Sprite->SetFlipbook(EnemyData->AimFlipbook);
+			Sprite->SetLooping(false);
+			Sprite->PlayFromStart();
+		}
+		else
+		{
+			PlayIdle();
+		}
+	}
 	const bool bTinted = SuspectState == ENoirSuspectState::Suspect || SuspectState == ENoirSuspectState::Exposed;
 	Sprite->SetSpriteColor(bOn && EnemyData ? EnemyData->WindUpColor : (bTinted ? SuspectTint : FLinearColor::White));
 }
@@ -263,7 +282,11 @@ void ANoirEnemy::Shoot(const APawn* Target)
 	BurstShotsLeft = FMath::Max(0, EnemyData->ShotsPerBurst - 1);
 	NextBurstShotTime = GetWorld()->GetTimeSeconds() + EnemyData->BurstInterval;
 	FireBullet(Target);
+	OnShot();
+}
 
+void ANoirEnemy::FireBullet(const APawn* Target)
+{
 	if (EnemyData->ShootFlipbook)
 	{
 		Sprite->SetFlipbook(EnemyData->ShootFlipbook);
@@ -272,11 +295,6 @@ void ANoirEnemy::Shoot(const APawn* Target)
 		GetWorldTimerManager().SetTimer(ShootAnimTimer, this, &ANoirEnemy::PlayIdle,
 			FMath::Max(0.05f, EnemyData->ShootFlipbook->GetTotalDuration()));
 	}
-	OnShot();
-}
-
-void ANoirEnemy::FireBullet(const APawn* Target)
-{
 	const FVector Start = Muzzle->GetComponentLocation();
 	FVector Aim = Target->GetActorLocation();
 	if (EnemyData->AimLead > 0.f)
