@@ -1,5 +1,11 @@
 # Enemies
 
+## Welcome Wagon gallery, 2027-01-01
+
+Taylor requested pressure in the jam levels. L_0-1 uses DA_Enemy_Strafer on the existing regular enemy at (-330, 5085, -2670) cm. The opening gunman and three suspect bindings are unchanged. The gallery introduces lateral movement where the player has space to dodge.
+
+Editor build PASS. noir_case_level_pie_test.py PASS 10/10. The mover travelled 288.4 cm from the first observation and fired an owned projectile. The clue exposed Rattling Pete, both innocents survived and the case closed. Scripted teleports, invulnerability and three direct damage fallbacks mean combat balance and unassisted shooting remain NOT RUN. [Six PIE screenshots](https://drive.google.com/file/d/1nlLt7kRwvXQcRr7CXlWBnrxbpHpR_WM3/view). The existing Win64 playtest package predates this change.
+
 ## Hostile rounds
 
 2027-01-01. The four Fire cel centers in local pixels are Gunman (159, 123), Strafer (179, 131), Typewriter (157, 131) and Sniper (158, 106). Run `noir_demon_art.py muzzles` to update the data assets alone. The launch point is 2 cm in front of the sprite. The ink layers face the camera independently of the collision sphere. Boss actors retain their custom bullet mesh.

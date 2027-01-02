@@ -8,7 +8,7 @@ The astra/demo-playtest branch includes the movement and controller work, Roll C
 
 Win64 Development BuildCookRun PASS (Saved/AstraQA/PlayPack.log). All 21 maps and menu cooked. Packaged main menu and timed direct launches of L_T-1, L_0-1 and L_6-0 PASS. See [startup captures](https://drive.google.com/file/d/1xsqveKhih7sTvvWlsucKspyCxRPyY8uA/view) and [First Night at frame 47](https://drive.google.com/file/d/1_zxKFtWC4wF3quAvtZLC4Q183YgA8FvL/view). The first startup capture for L_T-1 preceded geometry display. Local launcher Saved/AstraQA/NoirRunnerPlay/Windows/Play Noir Runner.cmd keeps saves under NoirRunnerPlay/Player and uses -nosound. Full packaged traversal and human controller feel NOT RUN.
 
-Next check jam enemy pressure and distinct layouts for L_1-2 through L_1-5. Keep the older notes below as history.
+The [L_0-1 gallery Strafer](Features/enemies.md) passed PIE after packaging. Next check pressure in L_0-2, L_0-3 and L_1-0 through L_1-1, then design distinct layouts for L_1-2 through L_1-5 with their own encounters. L_0-0 has no enemies. Keep the older notes below as history.
 
 Written 2026-12-05 by Claude after merging every open branch into `main` (Taylor, 2026-12-05: "push all to main"; Taylor, 2026-12-04: "leave a note on what needs to happen next"). Each item links to the doc that owns it. Status words follow [TESTING.md](TESTING.md): nothing below is claimed as hand-played.
 
