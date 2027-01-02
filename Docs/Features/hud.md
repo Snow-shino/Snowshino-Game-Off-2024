@@ -1,5 +1,13 @@
 # HUD
 
+## Case results, 2026-12-31
+
+Taylor requested a stronger Case Closed presentation. Astra's design uses a red ink stamp over a black case file, with the verdict and story opposite the time and rank. UNoirLevelCompleteWidget in Source/GameOff24/Private/NoirWidgets.cpp reads FNoirLevelResult, UNoirCaseData and UNoirRankLibrary. Next, retry and menu retain their actions. The compact HUD verdict stays outside the reticle.
+
+Use the existing /Game/assets/gui/T_UI_MenuHoverSplatter through UNoirGameSettings, with a solid ink fallback. Keep the killer and penalty explicit for cold cases. Hide empty clue and story rows. A room without a case reads ROOM CLEAR. Verify closed and cold results in L_CaseTest and a normal clear at 1280×720, including the stamp, readable story, full time, rank and visible buttons.
+
+Win64 editor build PASS. L_CaseTest PIE PASS 18/18 and L_RunTest PIE PASS 13/13. The first capture showed the story touching the divider. The revised layout fits the full lead and all three buttons at 1280×720. [Final results](https://drive.google.com/file/d/14baO76wudgyxewPyF0J6Xyoz3Sxo5YrL/view?usp=drivesdk). Hand play and other resolutions NOT RUN.
+
 ## Status and evidence
 Existing widgets. HUD appears in all 11 levels in 5.8 (time, enemy count, ammo, menu button; 2026-12-03 smoke test). Not bound to the new player.
 
