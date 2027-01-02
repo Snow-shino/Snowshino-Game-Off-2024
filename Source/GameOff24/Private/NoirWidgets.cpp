@@ -10,6 +10,7 @@
 #include "Components/ScaleBoxSlot.h"
 #include "Engine/Texture2D.h"
 #include "NoirGameSettings.h"
+#include "NoirLeaderboardSubsystem.h"
 #include "Components/PanelWidget.h"
 #include "Components/ScrollBox.h"
 #include "Components/SizeBox.h"
@@ -438,12 +439,14 @@ void UNoirLevelCompleteWidget::BuildDefaultLayout()
 	TimeText = MakeText(FText::GetEmpty(), 55);
 	Place(TimeText, 610, 44, 410, 90);
 	RankText = MakeText(FText::GetEmpty(), 52);
-	Place(RankText, 610, 142, 410, 88);
+	Place(RankText, 610, 126, 410, 80);
+	BestText = MakeText(FText::GetEmpty(), 24);
+	Place(BestText, 610, 215, 410, 42);
 	TargetText = MakeText(FText::GetEmpty(), 18, NoirGrey);
 	TargetText->SetWrapTextAt(390);
-	Place(TargetText, 610, 230, 410, 64);
+	Place(TargetText, 610, 267, 410, 44);
 	CluesText = MakeText(FText::GetEmpty(), 21);
-	Place(CluesText, 610, 310, 410, 44);
+	Place(CluesText, 610, 324, 410, 44);
 	NextButton = MakeButton(LOCTEXT("Next", "Next case"), nullptr);
 	RestartButton = MakeButton(LOCTEXT("Retry", "Run it again (R)"), nullptr);
 	MenuButton = MakeButton(LOCTEXT("Menu", "Main menu"), nullptr);
@@ -489,6 +492,18 @@ void UNoirLevelCompleteWidget::SetResult(const FNoirLevelResult& InResult)
 	if (Stamp) Stamp->SetRenderOpacity(0.f);
 	if (LevelNameText) LevelNameText->SetText(Result.LevelName);
 	if (TimeText) TimeText->SetText(FText::FromString(NoirRun::FormatTime(Result.TimeSeconds)));
+	if (BestText)
+	{
+		const auto* Board = UNoirLeaderboardSubsystem::Get(this);
+		float Best = 0.f;
+		const bool bHasBest = Board && Board->GetLocalBestTime(Result.LevelId, Best);
+		BestText->SetVisibility(bHasBest ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+		if (bHasBest)
+		{
+			BestText->SetText(FText::Format(LOCTEXT("LocalBest", "BEST   {0}"),
+				FText::FromString(NoirRun::FormatTime(Best))));
+		}
+	}
 	if (RankText)
 	{
 		const FNoirRankResult Rank = UNoirRankLibrary::GetRankForLevel(Result.LevelId, static_cast<float>(Result.TimeSeconds));

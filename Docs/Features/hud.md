@@ -1,5 +1,11 @@
 # HUD
 
+## Demo playtest
+
+Taylor requested the local best on the results page. The completion widget reads UNoirLeaderboardSubsystem after the run is submitted, displays the fastest time beside rank and hides the row if no time is stored. Check the first clear and a slower retry offline, including controller navigation and the existing case stamp.
+
+PASS L_CaseTest 19/19. The results screen retained 0:07.833 after a 0:14.014 cold case. [Screenshots](https://drive.google.com/file/d/15lIQ8gIMeEdNKpDObdQ6wTx4cGZGhhF8/view?usp=drivesdk).
+
 ## Case results, 2026-12-31
 
 Taylor requested a stronger Case Closed presentation. Astra's design uses a red ink stamp over a black case file, with the verdict and story opposite the time and rank. UNoirLevelCompleteWidget in Source/GameOff24/Private/NoirWidgets.cpp reads FNoirLevelResult, UNoirCaseData and UNoirRankLibrary. Next, retry and menu retain their actions. The compact HUD verdict stays outside the reticle.

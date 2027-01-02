@@ -133,6 +133,7 @@ private:
 	UPROPERTY() TObjectPtr<UWidget> Stamp;
 	UPROPERTY() TObjectPtr<UTextBlock> CulpritText;
 	UPROPERTY() TObjectPtr<UTextBlock> TargetText;
+	UPROPERTY() TObjectPtr<UTextBlock> BestText;
 	float StampTime = 0.f;
 
 	UFUNCTION() void HandleNext();

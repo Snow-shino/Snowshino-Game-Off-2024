@@ -743,6 +743,13 @@ void UNoirMainMenuWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
 		}
 		LastCursor = CursorPos;
 	}
+	// Slate can return focus to the viewport during startup. Wait until the first
+	// layout is ready, then establish the initial controller selection once.
+	if (IntroT < 1.f && IntroT + InDeltaTime / 0.6f >= 1.f && !HasAnyUserFocus() && !HasFocusedDescendants())
+	{
+		SetUserFocus(GetOwningPlayer());
+		FocusFirstButton();
+	}
 	IntroT = FMath::Min(1.f, IntroT + InDeltaTime / 0.6f);
 	const float Target = bLevelSelect ? 1.f : 0.f;
 	PanelT = FMath::FInterpConstantTo(PanelT, Target, InDeltaTime, 1.f / FMath::Max(PanelSlideTime, 0.01f));
