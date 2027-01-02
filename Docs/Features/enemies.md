@@ -1,5 +1,11 @@
 # Enemies
 
+## L_0-2 burst lane, 2027-01-02
+
+Taylor requested more pressure from jam enemies. The second guard at (-940, -9905, -4020) cm uses the existing Typewriter. Its delayed four-round burst covers the checkerboard approach. The first single-shot enemy, pickups and exit are unchanged.
+
+Editor build PASS. noir_level_pie_test.py L_0-2 PASS 12/12. From 15 m the test saw four distinct projectiles owned by this guard within 0.6 s. The revolver killed all four enemies without fallback damage. The clue and completion event registered. [PIE screenshots](https://drive.google.com/file/d/1ps_VZaTwyEusz8zYaERF9vVpEdBczaln/view). Teleports and invulnerability were enabled. Unassisted traversal, difficulty and a new package NOT RUN.
+
 ## Welcome Wagon gallery, 2027-01-01
 
 Taylor requested pressure in the jam levels. L_0-1 uses DA_Enemy_Strafer on the existing regular enemy at (-330, 5085, -2670) cm. The opening gunman and three suspect bindings are unchanged. The gallery introduces lateral movement where the player has space to dodge.
