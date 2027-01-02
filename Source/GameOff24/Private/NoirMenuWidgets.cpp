@@ -21,6 +21,8 @@
 #include "InputCoreTypes.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "NoirGameSettings.h"
+#include "NoirPlaySettings.h"
+#include "Components/ScaleBox.h"
 #include "NoirProgressSubsystem.h"
 
 #define LOCTEXT_NAMESPACE "NoirMenu"
@@ -467,7 +469,9 @@ void UNoirMainMenuWidget::BuildDefaultLayout()
 	const FVector2D MainSize(440.f, 62.f);
 	UNoirMenuButton* Play = AddMenuButton(Main, LOCTEXT("01", "01"), LOCTEXT("Play", "PLAY"), MainSize, 12.f);
 	ContinueMenuButton = AddMenuButton(Main, LOCTEXT("02", "02"), LOCTEXT("Continue", "CONTINUE"), MainSize, 12.f);
-	UNoirMenuButton* Quit = AddMenuButton(Main, LOCTEXT("03", "03"), LOCTEXT("Quit", "QUIT"), MainSize, 0.f);
+	SettingsMenuButton = AddMenuButton(Main, LOCTEXT("03", "03"), LOCTEXT("Settings", "SETTINGS"), MainSize, 12.f);
+	SettingsButton = SettingsMenuButton->GetButton();
+	UNoirMenuButton* Quit = AddMenuButton(Main, LOCTEXT("04", "04"), LOCTEXT("Quit", "QUIT"), MainSize, 0.f);
 	QuitMenuButton = Quit;
 	PlayButton = Play->GetButton();
 	ContinueButton = ContinueMenuButton->GetButton();
@@ -482,7 +486,16 @@ void UNoirMainMenuWidget::BuildDefaultLayout()
 	AddRow(Cases, Text(WidgetTree, LOCTEXT("CasesTitle", "CASE FILES"), 56, TEXT("Bold"), 80, White), 10.f);
 	AddRow(Cases, Bar(WidgetTree, FVector2D(72.f, 4.f), Red), 32.f);
 	UHorizontalBox* Chapters = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("LevelList"));
-	AddRow(Cases, Chapters, 0.f);
+	// Seven chapters must fit even at the smallest supported window size.
+	auto* Fit = WidgetTree->ConstructWidget<UScaleBox>();
+	Fit->SetStretch(EStretch::ScaleToFit);
+	Fit->SetStretchDirection(EStretchDirection::DownOnly);
+	Fit->AddChild(Chapters);
+	auto* Bounds = WidgetTree->ConstructWidget<USizeBox>();
+	Bounds->SetWidthOverride(1030.f);
+	Bounds->SetHeightOverride(345.f);
+	Bounds->AddChild(Fit);
+	AddRow(Cases, Bounds, 0.f);
 	LevelList = Chapters;
 }
 
@@ -493,6 +506,7 @@ void UNoirMainMenuWidget::NativeOnInitialized()
 	if (LevelSelectButton) LevelSelectButton->OnClicked.AddUniqueDynamic(this, &UNoirMainMenuWidget::HandlePlay);
 	if (ContinueButton) ContinueButton->OnClicked.AddUniqueDynamic(this, &UNoirMainMenuWidget::HandleContinue);
 	if (QuitButton) QuitButton->OnClicked.AddUniqueDynamic(this, &UNoirMainMenuWidget::HandleQuit);
+	if (SettingsButton) SettingsButton->OnClicked.AddUniqueDynamic(this, &UNoirMainMenuWidget::HandleSettings);
 	if (BackButton) BackButton->OnClicked.AddUniqueDynamic(this, &UNoirMainMenuWidget::HandleBack);
 }
 
@@ -516,10 +530,10 @@ void UNoirMainMenuWidget::NativeConstruct()
 			}
 		}
 		ContinueMenuButton->SetVisibility(bAnySolved ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
-		// Keep the numbering continuous when CONTINUE is hidden (01 PLAY, 02 QUIT).
+		if (SettingsMenuButton) SettingsMenuButton->SetIndexLabel(bAnySolved ? LOCTEXT("03", "03") : LOCTEXT("02", "02"));
 		if (QuitMenuButton)
 		{
-			QuitMenuButton->SetIndexLabel(bAnySolved ? LOCTEXT("03", "03") : LOCTEXT("02", "02"));
+			QuitMenuButton->SetIndexLabel(bAnySolved ? LOCTEXT("04", "04") : LOCTEXT("03", "03"));
 		}
 		if (bAnySolved && Progress->GetLevels().IsValidIndex(Progress->GetContinueLevelIndex()))
 		{
@@ -555,17 +569,20 @@ void UNoirMainMenuWidget::FillLevelList()
 	const TArray<FNoirLevelInfo>& Levels = Progress->GetLevels();
 	for (int32 i = 0; i < Levels.Num(); ++i)
 	{
-		// One column per chapter when the list is a horizontal box (the code layout); otherwise a flat list.
-		if (Columns && (!Column || !Levels[i].Chapter.EqualTo(ColumnChapter)))
+		// Keep Intake and the two jam chapters together. The five single-case chapters share the last column.
+		const FString Id = Levels[i].GetLevelId().ToString();
+		const bool bPurgatory = Id.Len() > 2 && Id.StartsWith(TEXT("L_")) && Id[2] >= '2' && Id[2] <= '9';
+		const FText Chapter = bPurgatory ? LOCTEXT("Purgatory", "Purgatory") : Levels[i].Chapter;
+		if (Columns && (!Column || !Chapter.EqualTo(ColumnChapter)))
 		{
-			ColumnChapter = Levels[i].Chapter;
+			ColumnChapter = Chapter;
 			Column = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 			UHorizontalBoxSlot* ColumnSlot = Columns->AddChildToHorizontalBox(Column);
-			ColumnSlot->SetPadding(FMargin(0.f, 0.f, 36.f, 0.f));
+			ColumnSlot->SetPadding(FMargin(0.f, 0.f, 12.f, 0.f));
 			ColumnSlot->SetVerticalAlignment(VAlign_Top);
 			const FText Header = ColumnChapter.IsEmpty() ? LOCTEXT("Cases", "CASES") : ColumnChapter.ToUpper();
 			AddRow(Column, Text(WidgetTree, Header, 11, TEXT("Regular"), 500, Grey), 8.f);
-			AddRow(Column, Bar(WidgetTree, FVector2D(380.f, 1.f), FLinearColor(1.f, 1.f, 1.f, 0.18f)), 14.f);
+			AddRow(Column, Bar(WidgetTree, FVector2D(244.f, 1.f), FLinearColor(1.f, 1.f, 1.f, 0.18f)), 14.f);
 		}
 		UNoirLevelEntryWidget* Entry = CreateWidget<UNoirLevelEntryWidget>(GetOwningPlayer(), LevelEntryClass);
 		if (!Entry)
@@ -574,7 +591,7 @@ void UNoirMainMenuWidget::FillLevelList()
 		}
 		if (Entry->MenuButton)
 		{
-			Entry->MenuButton->SetButtonSize(FVector2D(380.f, 46.f));
+			Entry->MenuButton->SetButtonSize(FVector2D(244.f, 46.f));
 		}
 		Entry->SetLevel(i);
 		if (Column)
@@ -617,6 +634,7 @@ void UNoirMainMenuWidget::ShowMainPanel()
 }
 
 void UNoirMainMenuWidget::HandlePlay() { ShowLevelSelect(); }
+void UNoirMainMenuWidget::HandleSettings() { UNoirSettingsWidget::Open(SettingsButton); }
 void UNoirMainMenuWidget::HandleBack() { ShowMainPanel(); }
 
 void UNoirMainMenuWidget::HandleContinue()
@@ -657,6 +675,25 @@ bool UNoirMainMenuWidget::FocusFirstButton()
 FReply UNoirMainMenuWidget::NativeOnPreviewKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
 {
 	const FKey Key = InKeyEvent.GetKey();
+	if (Key.IsGamepadKey())
+	{
+		UNoirMenuButton::bKeyboardNavigation = true;
+		TArray<UButton*> Buttons;
+		if (bLevelSelect)
+		{
+			for (auto* Entry : ObjectPtrDecay(Entries)) Buttons.Add(Entry->EntryButton);
+			Buttons.Add(BackButton);
+		}
+		else
+		{
+			Buttons.Add(PlayButton);
+			if (ContinueMenuButton && ContinueMenuButton->IsVisible()) Buttons.Add(ContinueButton);
+			Buttons.Add(SettingsButton);
+			Buttons.Add(QuitButton);
+		}
+		const FReply Reply = Navigate(InKeyEvent, Buttons);
+		if (Reply.IsEventHandled()) return Reply;
+	}
 	if (Key == EKeys::Escape || Key == EKeys::BackSpace || Key == EKeys::Gamepad_FaceButton_Right)
 	{
 		if (bLevelSelect)
@@ -673,7 +710,7 @@ FReply UNoirMainMenuWidget::NativeOnPreviewKeyDown(const FGeometry& InGeometry, 
 		const bool bWasKeyboard = UNoirMenuButton::bKeyboardNavigation;
 		UNoirMenuButton::bKeyboardNavigation = true;
 		bool bAnyFocused = PlayButton && PlayButton->HasKeyboardFocus();
-		for (UButton* Button : { ContinueButton.Get(), QuitButton.Get(), BackButton.Get() })
+		for (UButton* Button : { ContinueButton.Get(), SettingsButton.Get(), QuitButton.Get(), BackButton.Get() })
 		{
 			bAnyFocused |= Button && Button->HasKeyboardFocus();
 		}
@@ -705,6 +742,13 @@ void UNoirMainMenuWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
 			UNoirMenuButton::bKeyboardNavigation = false;
 		}
 		LastCursor = CursorPos;
+	}
+	// Slate can return focus to the viewport during startup. Wait until the first
+	// layout is ready, then establish the initial controller selection once.
+	if (IntroT < 1.f && IntroT + InDeltaTime / 0.6f >= 1.f && !HasAnyUserFocus() && !HasFocusedDescendants())
+	{
+		SetUserFocus(GetOwningPlayer());
+		FocusFirstButton();
 	}
 	IntroT = FMath::Min(1.f, IntroT + InDeltaTime / 0.6f);
 	const float Target = bLevelSelect ? 1.f : 0.f;
@@ -752,8 +796,8 @@ void UNoirMainMenuWidget::ApplyPanels()
 	}
 	if (HintText)
 	{
-		HintText->SetText(bLevelSelect ? LOCTEXT("HintCases", "↑↓  SELECT     ENTER  OPEN CASE     ESC  BACK")
-			: LOCTEXT("HintMain", "↑↓  SELECT     ENTER  CONFIRM"));
+		HintText->SetText(bLevelSelect ? LOCTEXT("HintCases", "D-PAD / ARROWS  SELECT     A / ENTER  OPEN     B / ESC  BACK")
+			: LOCTEXT("HintMain", "D-PAD / ARROWS  SELECT     A / ENTER  CONFIRM"));
 	}
 }
 

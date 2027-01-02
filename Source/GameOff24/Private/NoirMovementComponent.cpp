@@ -119,14 +119,23 @@ void UNoirMovementComponent::CalcVelocity(float DeltaTime, float Friction, bool 
 				Velocity += AlongSlope * SlideGravityScale * DeltaTime;
 			}
 		}
-		else if (TimeSinceLanded < LandingMomentumGraceTime)
+		else if (TimeSinceLanded < LandingMomentumGraceTime && !Acceleration.IsNearlyZero())
 		{
 			// Keep speed from the air for a moment so chained hops don't get scrubbed.
 			Friction = 0.f;
 			BrakingDeceleration = 0.f;
 		}
 	}
+	const double CarrySpeed = Velocity.Size2D();
 	Super::CalcVelocity(DeltaTime, Friction, bFluid, BrakingDeceleration);
+	// Keep the speed earned before a jump or slide when steering through a bend.
+	if ((IsFalling() || bIsSliding) && !Acceleration.IsNearlyZero() && Velocity.Size2D() > 1.0
+		&& Velocity.Size2D() < CarrySpeed && FVector::DotProduct(Velocity, Acceleration) > 0)
+	{
+		const double Scale = CarrySpeed / Velocity.Size2D();
+		Velocity.X *= Scale;
+		Velocity.Y *= Scale;
+	}
 	ApplyStrafe(DeltaTime);
 }
 
@@ -164,7 +173,13 @@ void UNoirMovementComponent::ApplyStrafe(float DeltaTime)
 	const float Input = static_cast<float>(FVector::DotProduct(Acceleration.GetSafeNormal2D(), Right)) * FMath::Clamp(AnalogInputModifier, 0.f, 1.f);
 	const float Side = static_cast<float>(FVector::DotProduct(Velocity, Right));
 	const float NewSide = ComputeStrafeSpeed(Side, Input, Target, Accel, DeltaTime);
-	Velocity += Right * (NewSide - Side);
+	if (NewSide == Side) return;
+	// Spend forward speed on the dodge instead of adding an uncapped diagonal boost.
+	const double Budget = FMath::Max(Velocity.Size2D(), static_cast<double>(Target));
+	const FVector Forward = FVector::CrossProduct(Right, FVector::UpVector);
+	const double Along = FVector::DotProduct(Velocity, Forward);
+	const double Remaining = FMath::Sqrt(FMath::Max(0.0, Budget * Budget - NewSide * NewSide));
+	Velocity += Right * (NewSide - Side) + Forward * (FMath::Clamp(Along, -Remaining, Remaining) - Along);
 }
 
 bool UNoirMovementComponent::IsValidLandingSpot(const FVector& CapsuleLocation, const FHitResult& Hit) const
@@ -355,7 +370,7 @@ bool UNoirMovementComponent::FindWall(FHitResult& OutHit, float& OutSide) const
 		return false;
 	}
 	const FVector Start = UpdatedComponent->GetComponentLocation();
-	const float Reach = CharacterOwner->GetCapsuleComponent()->GetScaledCapsuleRadius() + WallRunTraceDistance;
+	const float Reach = CharacterOwner->GetCapsuleComponent()->GetScaledCapsuleRadius() + WallRunTraceDistance + WallEntryAssist;
 	const FVector Right = CharacterOwner->GetActorRightVector();
 
 	for (const float Side : {1.f, -1.f})

@@ -1,5 +1,15 @@
 # Noir Runner: next steps
 
+## Demo integration
+
+The astra/demo-playtest branch includes the movement and controller work, Roll Call, demon animation, ink projectiles and case results. The editor opens on L_MainMenu. The local best is visible on results. See [menus](Features/menus.md) and [HUD](Features/hud.md) for the current test evidence.
+
+2027-01-01. First Night waterfront and the three Chapter 0 clue moves are in the integrated branch. See [pickup checks](Features/clues.md). Standalone campaign progression PASS 21/21 through the last return to the menu. [Screenshots](https://drive.google.com/file/d/1HUOLpv1k412wY3u69awtA5MI5Vuj0kTh/view). Tools/Tests/noir_campaign_test.py starts at L_T-1 with isolated saves and Steam offline. It uses invulnerability, teleporting to clues and one finish per map, direct damage and the Next Level action. This checks progression, not traversal or hand play. See Saved/AstraQA/FerryCampaign2/run.log.
+
+Win64 Development BuildCookRun PASS (Saved/AstraQA/PlayPack.log). All 21 maps and menu cooked. Packaged main menu and timed direct launches of L_T-1, L_0-1 and L_6-0 PASS. See [startup captures](https://drive.google.com/file/d/1xsqveKhih7sTvvWlsucKspyCxRPyY8uA/view) and [First Night at frame 47](https://drive.google.com/file/d/1_zxKFtWC4wF3quAvtZLC4Q183YgA8FvL/view). The first startup capture for L_T-1 preceded geometry display. Local launcher Saved/AstraQA/NoirRunnerPlay/Windows/Play Noir Runner.cmd keeps saves under NoirRunnerPlay/Player and uses -nosound. Full packaged traversal and human controller feel NOT RUN.
+
+The [L_0-1 gallery Strafer](Features/enemies.md) passed PIE after packaging. The L_0-2 Typewriter also passed PIE after packaging. L_0-3, L_1-0 and L_1-1 passed the [jam firing lane checks](Features/enemies.md) after packaging. Next design distinct layouts for L_1-2 through L_1-5 with their own encounters in order, starting with L_1-2. L_0-0 has no enemies. Keep the older notes below as history.
+
 Written 2026-12-05 by Claude after merging every open branch into `main` (Taylor, 2026-12-05: "push all to main"; Taylor, 2026-12-04: "leave a note on what needs to happen next"). Each item links to the doc that owns it. Status words follow [TESTING.md](TESTING.md): nothing below is claimed as hand-played.
 
 ## 1. Play it by hand (most important)

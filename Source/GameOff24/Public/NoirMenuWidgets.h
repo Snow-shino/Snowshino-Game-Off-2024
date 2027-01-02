@@ -149,6 +149,7 @@ public:
 	/** Old name kept for WBP children; the code layout has no separate level select button (Play opens it). */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> LevelSelectButton;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> QuitButton;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> SettingsButton;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UButton> BackButton;
 	/** Main buttons and title; slides out left when the case files open. */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UWidget> MainPanel;
@@ -173,6 +174,7 @@ private:
 	UFUNCTION() void HandlePlay();
 	UFUNCTION() void HandleContinue();
 	UFUNCTION() void HandleQuit();
+	UFUNCTION() void HandleSettings();
 	UFUNCTION() void HandleBack();
 	void FillLevelList();
 	void ApplyPanels();
@@ -182,6 +184,7 @@ private:
 	UPROPERTY() TArray<TObjectPtr<UNoirLevelEntryWidget>> Entries;
 	UPROPERTY() TObjectPtr<UNoirMenuButton> ContinueMenuButton;
 	UPROPERTY() TObjectPtr<UNoirMenuButton> QuitMenuButton;
+	UPROPERTY() TObjectPtr<UNoirMenuButton> SettingsMenuButton;
 	UPROPERTY() TObjectPtr<UTextBlock> HintText;
 
 	bool bLevelSelect = false;

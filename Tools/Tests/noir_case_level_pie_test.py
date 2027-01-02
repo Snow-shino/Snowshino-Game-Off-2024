@@ -142,6 +142,29 @@ def run():
     g.start_run()
     yield 0.3
     pawn().get_editor_property("health").set_editor_property("invulnerable", True)
+    if NAME == "L_0-1":
+        # The first mover in the long gallery must stay a regular hostile
+        # regardless of which suspect is picked as the killer.
+        mover, = [e for e in gun if e.get_editor_property("enemy_data").get_name() == "DA_Enemy_Strafer"]
+        origin = mover.get_actor_location()
+        spot = clear_spot_near(mover, origin, (1250.0, 900.0, 600.0))
+        result("gallery_sightline", spot is not None, str(spot))
+        if spot:
+            teleport(spot)
+            yield 0.1
+            look_at(origin)
+            yield from shot("01_gallery")
+            fired = False
+            travel = 0.0
+            for _ in range(60):
+                travel = max(travel, (mover.get_actor_location() - origin).length())
+                if not fired and any(b.get_owner() == mover for b in
+                                     unreal.GameplayStatics.get_all_actors_of_class(world(), unreal.NoirEnemyProjectile)):
+                    fired = True
+                    yield from shot("01_pressure")
+                yield 0.05
+            result("gallery_movement", travel > 100, "%.1f cm from first observation" % travel)
+            result("gallery_shot", fired, "projectile observed %s" % fired)
     killer = case.get_culprit_enemy()
     p("killer", killer.get_actor_label() if killer else None, case.get_culprit_name())
     clues = list(unreal.GameplayStatics.get_all_actors_of_class(world(), unreal.NoirClue))

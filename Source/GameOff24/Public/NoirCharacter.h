@@ -124,6 +124,9 @@ private:
 	void AttackReleased();
 	void AbilityPressed();
 	void Swap(const FInputActionValue& Value);
+	void SwapNext();
+	void SwapPrevious();
+	void UpdateGamepad(float DeltaSeconds);
 
 	UFUNCTION()
 	void HandleDied(AActor* Killer);
@@ -140,5 +143,6 @@ private:
 	float SmoothFOV = 0.f;
 
 	bool bJumpedSinceGrounded = false;
+	double BufferedJumpUntil = -1.0;
 	float CurrentRoll = 0.f;
 };

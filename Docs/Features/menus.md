@@ -33,3 +33,14 @@ New owner classes, flow and status: [GAME_SYSTEMS.md](../GAME_SYSTEMS.md). The B
 
 ### 2026-12-05: noir main menu (Claude, for Taylor's menu request)
 Source written: `UNoirMenuButton`, `UNoirScreenWipeWidget`; `UNoirMainMenuWidget` / `UNoirLevelEntryWidget` moved from `NoirWidgets.h` to `NoirMenuWidgets.h` and restyled (same `BindWidgetOptional` names, plus `ContinueButton`, `BackButton`, `MainPanel`, `LevelPanel`). PLAY now opens the case files instead of loading the continue level. Build / PIE status: see the PR.
+## Playtest settings (Taylor, 2026-12-31)
+
+Demo integration. The main menu assigns initial focus after its opening animation if Slate returned focus to the viewport. The player reads both sticks once in UpdateGamepad. IMC_Default maps mouse and keyboard controls. Verify controller navigation without manually assigning focus and compare borderless size with the selected monitor.
+
+PASS UE 5.8 editor build and 16/16 scripted controller checks in Demo3. The test navigated from startup without assigning focus, switched from 1920×1080 to 3840×2160 borderless and back to 1280×720 windowed, and entered First Night. The 12-frame 0.65 stick test turned 3.66 degrees after removing the duplicate bindings, down from 20.54. Physical controller feel NOT RUN. See Tools/Tests/noir_controls_test.py and [screenshots](https://drive.google.com/file/d/15lIQ8gIMeEdNKpDObdQ6wTx4cGZGhhF8/view?usp=drivesdk).
+
+Main menu and pause open the same settings panel. UNoirUserSettings owns saved preferences. Taylor, 2026-12-31. Each change takes effect and saves immediately. Back returns to the previous screen. Borderless uses the selected display desktop size. Windowed sizes fit its work area. The panel uses the existing black, white and red palette, supports mouse and pad, restores focus on return and keeps the run paused. With no display information, keep current display defaults. Check the panel, 21 case entries, pause, tutorial and results in standalone at 1280×720 with screenshots. Verify pad movement, look, card actions and timer start separately from physical controller feel.
+
+### Playtest results (Astra, 2026-12-31)
+
+Win64 editor build PASS. Standalone launched at L_MainMenu with -nosound. Two monitors and XInput slot 0 detected. The isolated Controls3 run passed stick movement and aim, jump, tutorial dismissal, pause, restart and return to 1280×720 from borderless. [Screenshots](https://drive.google.com/file/d/11C0Bm_q7bGjItdsTbenszzAv_DMejHtz/view). The script used a menu shortcut to reach settings. Controls4 FAIL on controller-only access to settings and starting the first case. Hand play, changing monitors, physical controller input and audio NOT RUN. See Saved/AstraQA/Controls3 and Controls4 for logs.

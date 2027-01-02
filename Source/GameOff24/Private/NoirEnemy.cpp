@@ -107,6 +107,12 @@ void ANoirEnemy::PlayIdle()
 {
 	if (EnemyData && EnemyData->IdleFlipbook)
 	{
+		if (EnemyData->AimFlipbook)
+		{
+			Sprite->SetRelativeScale3D(FVector::OneVector);
+			// The gun is painted on the billboard. Start just in front of its firing cel.
+			Muzzle->SetRelativeLocation(FVector(2.f, EnemyData->MuzzleSide, EnemyData->MuzzleHeight));
+		}
 		Sprite->SetFlipbook(EnemyData->IdleFlipbook);
 		Sprite->SetLooping(true);
 		Sprite->PlayFromStart();
@@ -214,6 +220,20 @@ void ANoirEnemy::SetWindUp(bool bOn)
 		return;
 	}
 	bWindingUp = bOn;
+	if (EnemyData && EnemyData->AimFlipbook && !IsDead())
+	{
+		if (bOn)
+		{
+			GetWorldTimerManager().ClearTimer(ShootAnimTimer);
+			Sprite->SetFlipbook(EnemyData->AimFlipbook);
+			Sprite->SetLooping(false);
+			Sprite->PlayFromStart();
+		}
+		else
+		{
+			PlayIdle();
+		}
+	}
 	const bool bTinted = SuspectState == ENoirSuspectState::Suspect || SuspectState == ENoirSuspectState::Exposed;
 	Sprite->SetSpriteColor(bOn && EnemyData ? EnemyData->WindUpColor : (bTinted ? SuspectTint : FLinearColor::White));
 }
@@ -263,7 +283,11 @@ void ANoirEnemy::Shoot(const APawn* Target)
 	BurstShotsLeft = FMath::Max(0, EnemyData->ShotsPerBurst - 1);
 	NextBurstShotTime = GetWorld()->GetTimeSeconds() + EnemyData->BurstInterval;
 	FireBullet(Target);
+	OnShot();
+}
 
+void ANoirEnemy::FireBullet(const APawn* Target)
+{
 	if (EnemyData->ShootFlipbook)
 	{
 		Sprite->SetFlipbook(EnemyData->ShootFlipbook);
@@ -272,11 +296,6 @@ void ANoirEnemy::Shoot(const APawn* Target)
 		GetWorldTimerManager().SetTimer(ShootAnimTimer, this, &ANoirEnemy::PlayIdle,
 			FMath::Max(0.05f, EnemyData->ShootFlipbook->GetTotalDuration()));
 	}
-	OnShot();
-}
-
-void ANoirEnemy::FireBullet(const APawn* Target)
-{
 	const FVector Start = Muzzle->GetComponentLocation();
 	FVector Aim = Target->GetActorLocation();
 	if (EnemyData->AimLead > 0.f)
@@ -324,6 +343,9 @@ void ANoirEnemy::SetupAsSuspect(const FText& Name, const FText& TraitsLine, cons
 void ANoirEnemy::SetSuspectState(ENoirSuspectState NewState, bool bShootBack)
 {
 	SuspectState = NewState;
+	// Cleared witnesses still take hits, but shouldn't stop a runner mid-route.
+	Capsule->SetCollisionResponseToChannel(ECC_Pawn,
+		NewState == ENoirSuspectState::Cleared ? ECR_Ignore : ECR_Block);
 	bHoldFire = NewState == ENoirSuspectState::Suspect || NewState == ENoirSuspectState::Cleared
 		|| (NewState == ENoirSuspectState::Exposed && !bShootBack);
 

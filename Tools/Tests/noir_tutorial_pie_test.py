@@ -1,7 +1,7 @@
 # Scripted PIE check of the tutorial tips with the new player (default level L_0-2, the slide tip).
 #   UnrealEditor.exe GameOff24.uproject -nosound <level path> -userdir=<own dir> -ExecCmds="py Tools/Tests/noir_tutorial_pie_test.py <level path>"
-# 1. Walks into the first ANoirTutorialTrigger: the tip shows, the game pauses, the run timer holds.
-# 2. Continue (what the button calls) closes it and unpauses; the trigger is gone.
+# 1. Walk into the first ANoirTutorialTrigger while the run timer keeps advancing.
+# 2. The tip expires automatically and the trigger is gone.
 # 3. Obstacle past the tip: from the same run-up spot, run straight on for 3 s standing, then again with a slide;
 #    records how far each gets. The slide should get further if a low obstacle is there.
 # 4. Tutorial card pickups (bShowTutorial) in the level: walking into one shows the card's tip.
@@ -155,18 +155,16 @@ def run():
     w = tip_widget()
     body = str(w.get_editor_property("body_text").get_text()) if w and w.get_editor_property("body_text") else None
     result("tip_shows_on_walk_in", shown and w is not None, "after %.1f s walking, text %r" % (t, body))
-    result("game_paused_timer_holds", paused and abs(t1 - t0) < 0.001, "paused %s, run time %.3f -> %.3f over 1 s" % (paused, t0, t1))
+    result("timer_runs_during_tip", not paused and t1 > t0, "paused %s, run time %.3f -> %.3f over 1 s" % (paused, t0, t1))
     yield from shot("01_tip")
 
-    # 2. Continue.
-    if w:
-        w.call_method("HandleContinue")
-    yield 0.3
+    # 2. Let the banner expire without pressing a button.
+    yield 3.2
     t2 = g.get_run_time()
     yield 0.5
     t3 = g.get_run_time()
     gone = len(unreal.GameplayStatics.get_all_actors_of_class(world(), unreal.NoirTutorialTrigger)) < len(triggers)
-    result("continue_closes_and_unpauses", not pc().is_tutorial_showing() and not unreal.GameplayStatics.is_game_paused(world())
+    result("tip_expires_automatically", not pc().is_tutorial_showing() and not unreal.GameplayStatics.is_game_paused(world())
            and t3 > t2, "showing %s, paused %s, timer %.3f -> %.3f, trigger gone %s" % (
                pc().is_tutorial_showing(), unreal.GameplayStatics.is_game_paused(world()), t2, t3, gone))
 

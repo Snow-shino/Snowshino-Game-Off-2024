@@ -84,13 +84,13 @@ def look_at(target):
     pawn().get_controller().set_control_rotation(unreal.Rotator(0, pitch, yaw))
 
 
-def clear_spot_near(target_actor, target_loc):
+def clear_spot_near(target_actor, target_loc, distances=(400., 250., 600., 150., 900., 1500.)):
     """A spot 150-1500 cm from the target, standing on a floor, with room for the capsule and a clear line
     from the camera (eye) height to the target."""
     ignore = [pawn(), target_actor]
     half = pawn().get_editor_property("capsule_component").get_editor_property("capsule_half_height")
     eye = pawn().get_editor_property("camera").get_world_location().z - pawn().get_actor_location().z
-    for dist in (400.0, 250.0, 600.0, 150.0, 900.0, 1500.0):
+    for dist in distances:
         for k in range(16):
             ang = math.radians(k * 22.5)
             for dz in (0.0, 300.0, -300.0):
@@ -122,6 +122,40 @@ def wait_for_world(timeout=60.0):
         yield 0.2
         t += 0.2
     return False
+
+
+def check_pressure(g, enemies, role):
+    guard, = [e for e in enemies if e.get_editor_property("enemy_data").get_name() == "DA_Enemy_" + role]
+    target = guard.get_actor_location()
+    distances = (3000., 2400., 1800., 1500., 1200., 900., 600.) if role == "Sniper" else (1500., 1200., 900., 600., 400.)
+    spot = clear_spot_near(guard, target, distances)
+    result("pressure_sightline", spot is not None, str(spot))
+    if not spot:
+        return
+    teleport(spot)
+    yield .1
+    look_at(target)
+    seen = {}
+    peak = 0
+    speed = 0.
+    start = g.get_run_time()
+    for _ in range(600):
+        now = g.get_run_time()
+        if now - start >= 4.0:
+            break
+        for bullet in actors_of(unreal.NoirEnemyProjectile):
+            if bullet.get_owner() == guard:
+                seen.setdefault(bullet.get_path_name(), now)
+                speed = max(speed, bullet.get_velocity().length())
+        peak = max(peak, sum(now - t <= .6 for t in seen.values()))
+        if peak >= 4 or (role == "Sniper" and seen):
+            break
+        yield 0.0
+    yield from shot("01_" + role)
+    if role == "Typewriter":
+        result("four_round_burst", peak == 4, "%d distinct rounds within 0.6 s" % peak)
+    else:
+        result("sniper_shot", speed >= 5900, "%.1f cm/s" % speed)
 
 
 def run():
@@ -171,6 +205,10 @@ def run():
         teleport(c.get_actor_location())
         yield 0.4
     result("clues_collected", g.get_clues_found() == len(clues), "%d/%d" % (g.get_clues_found(), len(clues)))
+
+    role = {"L_0-2": "Typewriter", "L_0-3": "Sniper", "L_1-0": "Typewriter", "L_1-1": "Typewriter"}.get(NAME)
+    if role:
+        yield from check_pressure(g, enemies, role)
 
     cards = pawn().get_editor_property("card_component")
     revolver = unreal.load_asset("/Game/BPS/Player/Cards/DA_Card_Revolver")

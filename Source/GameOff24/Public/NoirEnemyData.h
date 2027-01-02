@@ -105,6 +105,17 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")
 	TObjectPtr<UPaperFlipbook> IdleFlipbook;
 
+	/** Held during the warning, with the barrel pointing toward the player. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")
+	TObjectPtr<UPaperFlipbook> AimFlipbook;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")
+	float MuzzleHeight = 40.f;
+
+	/** Horizontal offset on the sprite plane, measured from the firing cel's pivot. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")
+	float MuzzleSide = 0.f;
+
 	/** Played once per shot, then back to idle. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")
 	TObjectPtr<UPaperFlipbook> ShootFlipbook;

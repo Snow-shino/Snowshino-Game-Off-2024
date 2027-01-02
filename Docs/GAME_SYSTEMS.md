@@ -75,6 +75,6 @@ Leaderboard hook: bind `UNoirProgressSubsystem::OnLevelCompletedNative` (C++) or
 - `GameDefaultMap` is `L_MainMenu` since 2026-12-05 (Taylor via the project chat: keep going, make the new menu the startup map). `EditorStartupMap` stays `L_prototype`.
 - All 10 game levels use the new systems (2026-12-05), checked by teleporting; nobody has played them through with mouse and keyboard yet. `L_prototype` still uses the old ones.
 - Clue names/descriptions are placeholders (the old clue data was empty): write them in `DA_NoirClue_<level>`.
-- Tutorial tips pause the game (the old `TBP_SlideTut` stopped the timer the same way). Card pickups with `bShowTutorial` show the card's `CardName` + `TutorialDesc`; the old card tip texts are kept as they were.
+- Taylor, 2026-12-31. Tutorial triggers and card pickups show a four-second banner while movement, combat and the timer continue. A new tip replaces the previous one. Pause dismisses the banner. Card pickups with `bShowTutorial` use `CardName` and `TutorialDesc`.
 - The level PIE test's aim at an enemy occasionally misses all 6 shots (seen once in `L_1-2`, passed on re-run); it then kills the enemy by damage and reports FAIL, so a FAIL there means "look", not "broken".
 - Seen in the 2026-12-05 PIE screenshots (polish, not blockers; the stale "still standing" message, the unlabelled counter and the black hand on the complete screen were fixed in 0c784db, the death burst shrunk to 0.25): the test map has no noir post-process, so it looks unlike a real level.

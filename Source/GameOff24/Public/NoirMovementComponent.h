@@ -169,6 +169,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Wall Run", meta = (ClampMin = "0"))
 	float WallRunTraceDistance = 45.f;
 
+	/** Extra reach on entry only. Once attached the normal contact distance applies. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Wall Run", meta = (ClampMin = "0"))
+	float WallEntryAssist = 35.f;
+
 	/** Surfaces whose normal Z is above this are floors/ceilings, not walls. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Noir|Wall Run", meta = (ClampMin = "0", ClampMax = "1"))
 	float WallRunMaxNormalZ = 0.3f;
