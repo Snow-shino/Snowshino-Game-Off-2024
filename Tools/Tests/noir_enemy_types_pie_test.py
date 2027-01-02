@@ -94,6 +94,10 @@ def run():
     aimed = set()
     fired = set()
     directed = set()
+    aligned = set()
+    ink = set()
+    # Expected lateral and vertical offsets from the Fire cel, in cm.
+    barrels = {"Gunman": (2, 24), "Strafer": (16, 19), "Typewriter": (1, 15), "Sniper": (1, 40)}
     first_shot_t = {}
     burst = {k: 0 for k in enemies}
     seen = {k: set() for k in enemies}
@@ -111,6 +115,13 @@ def run():
                 fired.add(k)
                 yield from shot("fire_" + k)
             for bullet in bullets_of(e):
+                muzzle = e.get_editor_property("muzzle").get_editor_property("relative_location")
+                side, height = barrels[k]
+                if abs(muzzle.x - 2) < 0.1 and abs(muzzle.y - side) < 1 and abs(muzzle.z - height) < 1:
+                    aligned.add(k)
+                mesh = bullet.get_editor_property("mesh")
+                if mesh.get_material(0).get_base_material().get_name() == "M_FX_Ink":
+                    ink.add(k)
                 target = pw.get_actor_location() - bullet.get_actor_location()
                 velocity = bullet.get_velocity()
                 dot = velocity.x * target.x + velocity.y * target.y + velocity.z * target.z
@@ -149,6 +160,8 @@ def run():
     result("aim_poses", aimed == set(TYPES), aimed)
     result("firing_poses", fired == set(TYPES), fired)
     result("shots_toward_player", directed == set(TYPES), directed)
+    result("fire_cel_barrels", aligned == set(TYPES), aligned)
+    result("ink_projectiles", ink == set(TYPES), ink)
     result("windup_flash", all(flashed[k] for k in enemies if datas[k].get_editor_property("wind_up_time") > 0.0), flashed)
     if "Sniper" in enemies:
         result("sniper_bullet_fast", datas["Sniper"].get_editor_property("projectile_speed") >
